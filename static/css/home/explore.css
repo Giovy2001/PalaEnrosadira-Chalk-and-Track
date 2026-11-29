@@ -17,7 +17,7 @@ body.explore-page .page {
   --explore-backdrop: var(--surface-container-high);
 
   position: fixed;
-  inset: 0 0 calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+  inset: 0 0 var(--nav-height);
   overflow: hidden;
   background: var(--explore-backdrop);
   touch-action: none;

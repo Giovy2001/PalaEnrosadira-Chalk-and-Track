@@ -105,7 +105,8 @@
   --duration-fast: 150ms;
   --duration: 200ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --nav-height: 4rem;
+  /* Altezza effettiva della nav: barra base + spazio sotto, safe area inclusa. */
+  --nav-height: max(5rem, calc(3.5rem + env(safe-area-inset-bottom, 0px)));
 
   /* --- Colori profilo (slot 1..8 = colorId 0..7) -------------------------- */
   --user-color-0: #ff9155;
@@ -129,9 +130,3 @@
 .middle { --hold-color: var(--hold-middle); }
 .zone { --hold-color: var(--hold-zone); }
 .top { --hold-color: var(--hold-top); }
-
-@media (max-width: 480px) {
-  :root {
-    --nav-height: 3.75rem;
-  }
-}

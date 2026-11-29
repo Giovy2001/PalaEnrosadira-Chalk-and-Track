@@ -144,6 +144,40 @@
   text-transform: uppercase;
 }
 
+/* Recupero profilo: intestazioni e campi ben distanziati. */
+.claim-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block: var(--space-10) var(--space-6);
+}
+
+.claim-page .alert {
+  margin-bottom: var(--space-5);
+}
+
+.claim-block__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.claim-block__head .section-title {
+  margin-bottom: 0;
+}
+
+.claim-form {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.claim-form > :last-child {
+  margin-top: var(--space-1);
+}
+
 .claim-note {
   min-height: 5rem;
 }
