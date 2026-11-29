@@ -55,9 +55,13 @@
       <textarea id="routeDescription" name="routeDescription" rows="4" placeholder="Descrizione della via"></textarea>
     </label>
 
-    {% if is_admin %}
-    <label class="field" for="routeAuthor">
-      <span class="cell-title">Pubblica come</span>
+    {% if is_admin and not route_object %}
+    <label class="field field--admin" for="routeAuthor">
+      <span class="cell-title admin-field__label">
+        <i class="fa-solid fa-user-pen" aria-hidden="true"></i>
+        Pubblica come
+        <span class="chip">Admin</span>
+      </span>
       <select id="routeAuthor" name="author" required>
         {% for user_name in authors %}
         <option value="{{ user_name }}" {% if user_name == author %}selected{% endif %}>{{ user_name }}</option>

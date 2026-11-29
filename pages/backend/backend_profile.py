@@ -251,14 +251,14 @@ def add_beta() -> ResponseReturnValue:
 
 
 def _managed_beta(data: dict) -> tuple[int, int] | tuple[None, None]:
-    """Verifica autore della route e appartenenza della beta (no IDOR)."""
+    """Verifica gestore della route (autore o admin) e appartenenza della beta."""
 
     conn = global_values.get_connection()
     try:
         route_id, beta_id = _beta_ids(data)
     except ValueError:
         return None, None
-    auth.require_author(route_id)  # 401/404/403 in caso di utente non autore
+    auth.require_author(route_id)  # 401/404/403 per chi non è autore o admin
     beta = sql_betas.get_beta(conn, beta_id)
     if beta is None or beta["route_id"] != route_id:
         return None, None
@@ -266,7 +266,7 @@ def _managed_beta(data: dict) -> tuple[int, int] | tuple[None, None]:
 
 
 def edit_beta() -> ResponseReturnValue:
-    """Modifica una beta appartenente a una route dell'autore."""
+    """Modifica una beta di una route gestita dall'autore o da un admin."""
 
     data = _json_body()
     route_id, beta_id = _managed_beta(data)
@@ -286,7 +286,7 @@ def edit_beta() -> ResponseReturnValue:
 
 
 def del_beta() -> ResponseReturnValue:
-    """Elimina una beta appartenente a una route dell'autore."""
+    """Elimina una beta di una route gestita dall'autore o da un admin."""
 
     data = _json_body()
     route_id, beta_id = _managed_beta(data)

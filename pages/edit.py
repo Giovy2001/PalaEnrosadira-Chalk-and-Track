@@ -14,7 +14,7 @@ from utils import auth
 
 
 def edit_holds(route_id: int) -> ResponseReturnValue:
-    """Sostituisce le prese di una route dopo la verifica di autore."""
+    """Sostituisce le prese di una route dopo la verifica di autore o admin."""
 
     conn = global_values.get_connection()
     route, _ = auth.require_author(route_id)
@@ -57,7 +57,7 @@ def edit_holds(route_id: int) -> ResponseReturnValue:
 
 
 def edit_name_description(route_id: int) -> ResponseReturnValue:
-    """Modifica nome, grado e descrizione della route indicata."""
+    """Modifica nome, grado e descrizione della route indicata (autore o admin)."""
 
     conn = global_values.get_connection()
     route, _ = auth.require_author(route_id)
@@ -68,11 +68,19 @@ def edit_name_description(route_id: int) -> ResponseReturnValue:
         description = request.form.get("routeDescription") or ""
         if not name:
             return render_template(
-                "save_route.html", route_object=route, error="Nome obbligatorio", grades=GRADES
+                "save_route.html",
+                route_object=route,
+                author=route["author"],
+                error="Nome obbligatorio",
+                grades=GRADES,
             ), 400
         if grade and grade not in GRADES:
             return render_template(
-                "save_route.html", route_object=route, error="Grado non valido", grades=GRADES
+                "save_route.html",
+                route_object=route,
+                author=route["author"],
+                error="Grado non valido",
+                grades=GRADES,
             ), 400
         sql_routes.edit_route(
             conn,

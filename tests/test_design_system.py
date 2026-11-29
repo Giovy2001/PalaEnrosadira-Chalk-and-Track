@@ -179,3 +179,51 @@ def test_legend_keeps_two_separate_columns_on_mobile():
     html = (TEMPLATES / "view.html").read_text(encoding="utf-8")
     assert html.count('class="legend-column"') == 2
     assert ">Colori<" in html and ">Lettere<" in html
+
+
+def test_admin_screens_share_the_visual_language():
+    for name in (
+        "admin/claims.html",
+        "admin/claim.html",
+        "admin/claim_decision.html",
+    ):
+        page = (TEMPLATES / name).read_text(encoding="utf-8")
+        assert 'class="page narrow-page admin-page"' in page, name
+        assert 'class="page-title"' not in page, name
+        assert '<h1 class="visually-hidden">' in page, name
+        assert "css/admin.css" in page, name
+
+
+def test_admin_status_labels_are_localized_and_colored():
+    macro = (TEMPLATES / "admin" / "partials" / "_macros.html").read_text(encoding="utf-8")
+    for label in ("In attesa", "Approvata", "Rifiutata", "Utilizzata"):
+        assert label in macro
+    admin = _css("admin.css")
+    for status in ("pending", "approved", "rejected", "redeemed"):
+        assert f".status-chip--{status}" in admin
+
+
+def test_profile_admin_shortcut_is_a_filled_button_with_room_around_it():
+    profile = (TEMPLATES / "home" / "profile.html").read_text(encoding="utf-8")
+    assert 'class="btn btn--secondary profile-admin-link"' in profile
+    assert "btn btn--ghost" not in profile.split("{% if is_admin %}")[1]
+    css = (STATIC / "css" / "home" / "profile.css").read_text(encoding="utf-8")
+    assert ".profile-admin-link {" in css
+    assert "margin-top: var(--space-3)" in css
+    assert ".profile-color-selector:hover" in css
+
+
+def test_admin_recovery_code_can_be_copied():
+    decision = (TEMPLATES / "admin" / "claim_decision.html").read_text(encoding="utf-8")
+    assert 'id="claimCode"' in decision
+    assert 'id="copyAdminCode"' in decision
+    script = (STATIC / "js" / "transfer_code.js").read_text(encoding="utf-8")
+    assert "copyAdminCode" in script
+    assert "claimCode" in script
+
+
+def test_admin_author_field_is_visually_distinct():
+    create = (TEMPLATES / "save_route.html").read_text(encoding="utf-8")
+    assert 'class="field field--admin"' in create
+    assert 'id="routeAuthor"' in create
+    assert "admin-field__label" in _css("create.css")

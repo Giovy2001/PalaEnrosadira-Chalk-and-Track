@@ -1,3 +1,28 @@
+# UPDATE #22 - Admin può gestire tutte le vie ✅
+
+    [x] `require_author` considera anche gli admin configurati: modifica nome,
+        grado, descrizione, prese ed eliminazione consentite su vie altrui
+    [x] Vista blocco: gli admin vedono gli stessi strumenti dell'autore, con
+        intestazione "Strumenti amministratore" e gestione bete abilitata
+    [x] In modifica il selettore "Pubblica come" resta nascosto: l'autore
+        originale non viene cambiato e non compare una select vuota
+    [x] Utenti non admin continuano a ricevere 403 sulle vie altrui
+    [x] Nuovi test di copertura per modifica, prese, eliminazione e bete
+
+# UPDATE #21 - Area admin sistemata graficamente ✅
+
+    [x] Accesso all'area admin nel profilo: pulsante pieno con sfondo secondario,
+        icone e bordi arrotondati, distaccato dal testo e dagli altri controlli
+    [x] Selettore colore del profilo più spaziato, con hover e stato attivo
+    [x] Elenco richieste: schede con avatar, stato colorato e azioni allineate;
+        contatore richieste e stato vuoto con messaggio dedicato
+    [x] Dettaglio richiesta: dati in riquadri leggibili, note separate e
+        decisioni affiancate con icone di conferma/rifiuto
+    [x] Esito approvazione: codice in risalto, pulsante copia e indicazioni chiare
+    [x] Titoli di pagina rimossi dalle schermate admin (mantenuti solo per gli
+        screen reader) e selettore "Pubblica come" reso blocco admin riconoscibile
+    [x] Nuovi test di guardia per la UI admin e stili condivisi
+
 # UPDATE #20 - Bozze foto e lente prese ✅
 
     [x] Nuova tabella `pending_images`: ogni foto caricata e non finalizzata

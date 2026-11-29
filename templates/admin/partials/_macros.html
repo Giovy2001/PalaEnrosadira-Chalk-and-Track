@@ -1,0 +1,9 @@
+{% macro status_chip(status) -%}
+  {% set labels = {
+    'pending': 'In attesa',
+    'approved': 'Approvata',
+    'rejected': 'Rifiutata',
+    'redeemed': 'Utilizzata'
+  } %}
+  <span class="status-chip status-chip--{{ status }}">{{ labels.get(status, status) }}</span>
+{%- endmacro %}

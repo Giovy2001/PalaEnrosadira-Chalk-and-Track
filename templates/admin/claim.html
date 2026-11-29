@@ -1,38 +1,67 @@
 {% extends "base.html" %}
+{% from "admin/partials/_macros.html" import status_chip %}
 {% block title %}Chalk &amp; Track - Richiesta #{{ request_data.request_id }}{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 {% endblock %}
 {% block content %}
-<div class="page narrow-page">
-  <header class="section">
-    <p class="eyebrow">Richiesta #{{ request_data.request_id }}</p>
-    <h1 class="page-title">Dettaglio recupero</h1>
+<div class="page narrow-page admin-page">
+  <header class="admin-head">
+    <p class="eyebrow admin-head__label">
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+      Amministrazione · Richiesta #{{ request_data.request_id }}
+    </p>
+    <h1 class="visually-hidden">Dettaglio recupero</h1>
   </header>
 
   {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
 
-  <section class="panel">
-    <p class="cell-title">Nome utente</p>
-    <p>{{ request_data.username }}</p>
-    <p class="cell-title">Stato</p>
-    <p><span class="chip">{{ request_data.status }}</span></p>
-    {% if request_data.note %}
-    <p class="cell-title">Note</p>
-    <p>{{ request_data.note }}</p>
-    {% endif %}
-    <p class="form-hint">Inviata il {{ request_data.created_at }}</p>
+  <section class="panel dossier">
+    <div class="dossier__head">
+      <span class="dossier__avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+      <div class="dossier__identity">
+        <p class="cell-title">Nome utente</p>
+        <p class="dossier__name">{{ request_data.username }}</p>
+      </div>
+      {{ status_chip(request_data.status) }}
+    </div>
+    <dl class="dossier__rows">
+      <div class="dossier__row">
+        <dt>Inviata il</dt>
+        <dd>{{ request_data.created_at }}</dd>
+      </div>
+      {% if request_data.note %}
+      <div class="dossier__row">
+        <dt>Note</dt>
+        <dd>{{ request_data.note }}</dd>
+      </div>
+      {% endif %}
+    </dl>
   </section>
 
   {% if request_data.status == 'pending' %}
-  <section class="panel">
-    <form method="POST" class="controls">
-      <button class="btn btn--secondary" type="submit" name="decision" value="approve">Approva</button>
-      <button class="btn btn--danger" type="submit" name="decision" value="reject">Rifiuta</button>
+  <section class="panel decision">
+    <p class="cell-title decision__title">Decisione</p>
+    <p class="form-hint decision__hint">Approvando generi un codice di recupero valido 30 giorni; rifiutando non viene creato alcun codice.</p>
+    <form method="POST" class="admin-actions">
+      <button class="btn btn--danger" type="submit" name="decision" value="reject">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        Rifiuta
+      </button>
+      <button class="btn btn--secondary" type="submit" name="decision" value="approve">
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+        Approva
+      </button>
     </form>
   </section>
   {% endif %}
 
-  <a class="back-link" href="{{ url_for('admin_claims') }}">Torna alle richieste</a>
+  <div class="admin-back">
+    <a class="back-link" href="{{ url_for('admin_claims') }}">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      Torna alle richieste
+    </a>
+  </div>
 </div>
 {% endblock %}

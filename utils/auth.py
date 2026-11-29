@@ -163,20 +163,28 @@ def require_user() -> str:
     return username
 
 
+def is_admin(username: str | None) -> bool:
+    """Restituisce True se l'utente è un amministratore configurato."""
+
+    return bool(username and username in settings.ADMIN_USERS)
+
+
 def require_author(route_id: int) -> tuple[dict, str]:
-    """Verifica che l'utente corrente sia l'autore della route.
+    """Verifica che l'utente corrente sia autore o amministratore della route.
+
+    Gli admin possono gestire anche le vie create da altri utenti.
 
     Raises:
         401: se non è presente un'identità valida.
         404: se la route non esiste.
-        403: se l'utente non è l'autore.
+        403: se l'utente non è autore né amministratore.
     """
 
     username = require_user()
     route = sql_routes.get_route(global_values.get_connection(), route_id)
     if route is None:
         abort(404)
-    if route["author"] != username:
+    if route["author"] != username and not is_admin(username):
         abort(403)
     return route, username
 

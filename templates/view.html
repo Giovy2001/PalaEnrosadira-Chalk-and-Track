@@ -8,7 +8,7 @@
 {% block scripts %}
 <script>
   window.holds = {{ holds | tojson }};
-  window.BETA_CAN_MANAGE = {{ is_author | tojson }};
+  window.BETA_CAN_MANAGE = {{ can_manage | tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/holds_handler.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/holds_viewer.js') }}" defer></script>
@@ -69,10 +69,12 @@
   </form>
   {% endif %}
 
-  {% if is_author %}
+  {% if can_manage %}
   <form method="POST" class="panel action-panel section">
     {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
-    <h2 class="section-title">Sei l'autore di questo blocco</h2>
+    <h2 class="section-title">
+      {% if is_author %}Sei l'autore di questo blocco{% else %}<i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Strumenti amministratore{% endif %}
+    </h2>
     <div class="controls">
       <button name="authorName" class="btn btn--secondary" type="submit">Modifica nome e descrizione</button>
       <button name="authorHolds" class="btn btn--secondary" type="submit">Modifica prese</button>
@@ -88,7 +90,7 @@
       <div class="beta" data-beta-id="{{ beta.beta_id }}">
         <strong>{{ beta.title }}</strong>
         <p>{{ beta.body }}</p>
-        {% if is_author %}
+        {% if can_manage %}
         <div class="beta-actions">
           <button type="button" class="btn btn--ghost beta-edit" data-beta-id="{{ beta.beta_id }}" data-title="{{ beta.title }}" data-body="{{ beta.body }}">Modifica</button>
           <button type="button" class="btn btn--danger beta-delete" data-beta-id="{{ beta.beta_id }}">Elimina</button>

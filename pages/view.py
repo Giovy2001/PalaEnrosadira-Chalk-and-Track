@@ -59,11 +59,13 @@ def view_route(route_id: int) -> ResponseReturnValue:
             return redirect(url_for("render_home_archive"))
         abort(400)
 
+    is_author = bool(username and username == route["author"])
     return render_template(
         "view.html",
         route=route,
         holds=sql_holds.get_holds(conn, route_id),
         betas=sql_betas.get_betas(conn, route_id),
-        is_author=bool(username and username == route["author"]),
+        is_author=is_author,
+        can_manage=is_author or auth.is_admin(username),
         current_user=username,
     )

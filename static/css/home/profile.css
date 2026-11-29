@@ -47,7 +47,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .profile-score {
@@ -78,7 +78,8 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 2.75rem;
-  padding: var(--space-2) var(--space-3);
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-4);
   border: 0;
   border-radius: var(--radius-full);
   background-color: var(--surface-container-high);
@@ -87,6 +88,17 @@
   font-size: var(--text-body-md);
   font-weight: 700;
   cursor: pointer;
+  transition: background-color var(--duration) var(--ease),
+              transform var(--duration-fast) var(--ease);
+}
+
+.profile-color-selector:hover {
+  background-color: var(--surface-container-highest);
+  transform: translateY(-1px);
+}
+
+.profile-color-selector:active {
+  transform: translateY(0);
 }
 
 .profile-color-active {
@@ -114,6 +126,11 @@
 
 .username-container {
   margin-top: var(--space-10);
+}
+
+/* Accesso all'area admin: pulsante pieno, staccato dal testo che lo precede. */
+.profile-admin-link {
+  margin-top: var(--space-3);
 }
 
 .profile-form {
