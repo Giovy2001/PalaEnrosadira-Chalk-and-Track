@@ -11,6 +11,8 @@ TABLE_STRUCTURE = ("beta_id", "route_id", "title", "body")
 
 
 def format_table(beta_object: tuple) -> dict:
+    """Converte una riga del database in dizionario."""
+
     return {
         column: beta_object[index]
         for index, column in enumerate(TABLE_STRUCTURE)
@@ -22,6 +24,8 @@ def format_table(beta_object: tuple) -> dict:
 
 
 def get_betas(conn: libsql.Connection, route_id: int) -> list[dict]:
+    """Restituisce le bete di una route, ordinate per ID."""
+
     betas = conn.cursor().execute(
         "SELECT * FROM betas WHERE route_id = ? ORDER BY beta_id", (route_id,)
     ).fetchall()
@@ -29,6 +33,8 @@ def get_betas(conn: libsql.Connection, route_id: int) -> list[dict]:
 
 
 def get_beta(conn: libsql.Connection, beta_id: int) -> dict | None:
+    """Restituisce una beta per ID, oppure None se non esiste."""
+
     beta = conn.cursor().execute(
         "SELECT * FROM betas WHERE beta_id = ?", (beta_id,)
     ).fetchone()
@@ -39,6 +45,8 @@ def get_beta(conn: libsql.Connection, beta_id: int) -> dict | None:
 
 
 def add_beta(conn: libsql.Connection, route_id: int, beta_data: dict) -> int:
+    """Inserisce una beta valida e ne restituisce l'ID."""
+
     title = beta_data.get("title")
     body = beta_data.get("body")
     if not isinstance(title, str) or not title.strip():
@@ -56,6 +64,8 @@ def add_beta(conn: libsql.Connection, route_id: int, beta_data: dict) -> int:
 def edit_beta(
     conn: libsql.Connection, beta_id: int, data_to_override: dict
 ) -> None:
+    """Aggiorna solo le colonne ammesse di una beta."""
+
     if not data_to_override:
         raise ValueError("Nessun dato da aggiornare")
     invalid = set(data_to_override) - EDITABLE_FIELDS
@@ -71,11 +81,15 @@ def edit_beta(
 
 
 def del_beta(conn: libsql.Connection, beta_id: int) -> None:
+    """Elimina una beta per ID."""
+
     with atomic(conn) as cursor:
         cursor.execute("DELETE FROM betas WHERE beta_id = ?", (beta_id,))
 
 
 def del_betas(conn: libsql.Connection, route_id: int) -> None:
+    """Elimina tutte le bete associate a una route."""
+
     with atomic(conn) as cursor:
         cursor.execute("DELETE FROM betas WHERE route_id = ?", (route_id,))
 
@@ -96,5 +110,7 @@ def create_table_sql(table_name: str = "betas") -> str:
 
 
 def init_betas_table(conn: libsql.Connection) -> None:
+    """Crea la tabella bete se non esiste già."""
+
     conn.cursor().execute(create_table_sql())
     conn.commit()

@@ -98,3 +98,30 @@ h1, h2, h3 {
     max-height: calc(100vh - 180px);
     object-fit: contain;
 }
+
+@media (max-width: 480px) {
+    .centerblock {
+        padding-inline: 0;
+    }
+
+    .explore-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .explore-card img {
+        height: 140px;
+    }
+
+    .explore-grid.fullscreen {
+        max-height: calc(100vh - 84px);
+    }
+
+    .explore-grid.fullscreen .explore-card {
+        min-height: calc(100vh - 84px);
+    }
+
+    .explore-grid.fullscreen .explore-card img {
+        max-height: calc(100vh - 164px);
+    }
+}

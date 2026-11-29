@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 
 import libsql
 
 
 @contextmanager
-def atomic(conn: libsql.Connection):
+def atomic(conn: libsql.Connection) -> Iterator[libsql.Cursor]:
     """Esegue le istruzioni in un blocco, con commit o rollback."""
 
     cursor = conn.cursor()

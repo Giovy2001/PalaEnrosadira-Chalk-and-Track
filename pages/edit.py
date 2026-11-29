@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 
-from flask import abort, redirect, render_template, request, url_for
+from flask import redirect, render_template, request, url_for
+from flask.typing import ResponseReturnValue
 
 import global_values
 from route_constants import GRADES
@@ -12,7 +13,9 @@ from scripts.database_sql import sql_holds, sql_routes
 from utils import auth
 
 
-def edit_holds(route_id: int):
+def edit_holds(route_id: int) -> ResponseReturnValue:
+    """Sostituisce le prese di una route dopo la verifica di autore."""
+
     conn = global_values.get_connection()
     route, _ = auth.require_author(route_id)
 
@@ -53,7 +56,9 @@ def edit_holds(route_id: int):
     )
 
 
-def edit_name_description(route_id: int):
+def edit_name_description(route_id: int) -> ResponseReturnValue:
+    """Modifica nome, grado e descrizione della route indicata."""
+
     conn = global_values.get_connection()
     route, _ = auth.require_author(route_id)
 

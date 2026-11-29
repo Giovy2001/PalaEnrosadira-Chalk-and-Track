@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from flask import jsonify, request
+from flask import abort, jsonify, request
+from flask.typing import ResponseReturnValue
 
 import global_values
 from route_constants import GRADES, POINTS_PER_COMPLETED_ROUTE
@@ -11,27 +12,31 @@ from utils import auth
 
 
 def _json_body() -> dict:
+    """Restituisce il body JSON come dizionario, anche se assente o malformato."""
+
     data = request.get_json(silent=True)
     return data if isinstance(data, dict) else {}
 
 
 def _public_user(user: dict) -> dict:
+    """Rimuove dall'utente i campi sensibili prima di inviarli al client."""
+
     return {key: value for key, value in user.items() if key != "auth_token_hash"}
 
 
-def _checked_username(data: dict) -> str | None:
-    """Restituisce l'utente autenticato, rifiutandoUsername contraffatti."""
+def _checked_username(data: dict) -> str:
+    """Restituisce l'utente autenticato, rifiutando username contraffatti."""
 
     username = auth.require_user()
     requested = data.get("username")
     if requested is not None and requested != username:
-        from flask import abort
-
         abort(403)
     return username
 
 
 def _completed_routes(user: dict) -> list[dict]:
+    """Traduce gli ID completati dell'utente in dati route leggibili."""
+
     conn = global_values.get_connection()
     completed: list[dict] = []
     for route_id in user.get("serialized_completed_routes") or []:
@@ -49,7 +54,9 @@ def _completed_routes(user: dict) -> list[dict]:
     return completed
 
 
-def update_color():
+def update_color() -> ResponseReturnValue:
+    """Aggiorna il colore del profilo dell'utente autenticato."""
+
     data = _json_body()
     username = _checked_username(data)
     color_id = data.get("color_id")
@@ -69,7 +76,9 @@ def update_color():
     return jsonify({"success": True, "color_id": color})
 
 
-def get_profile():
+def get_profile() -> ResponseReturnValue:
+    """Restituisce utente, blocchi creati e blocchi completati."""
+
     data = _json_body()
     username = _checked_username(data)
     conn = global_values.get_connection()
@@ -87,7 +96,9 @@ def get_profile():
     )
 
 
-def get_completed():
+def get_completed() -> ResponseReturnValue:
+    """Restituisce solo i blocchi completati dall'utente autenticato."""
+
     data = _json_body()
     username = _checked_username(data)
     user = sql_users.get_user(global_values.get_connection(), username)
@@ -96,7 +107,9 @@ def get_completed():
     return jsonify({"success": True, "completed": _completed_routes(user)})
 
 
-def complete_route():
+def complete_route() -> ResponseReturnValue:
+    """Segna un blocco come completato, assegnando i punti una sola volta."""
+
     data = _json_body()
     username = _checked_username(data)
     conn = global_values.get_connection()
@@ -141,6 +154,8 @@ def _search_text(data: dict, key: str, max_len: int) -> str | None:
 
 
 def _search_limit(data: dict) -> int:
+    """Valida e limita il numero massimo di risultati richiesti."""
+
     if "limit" not in data or data["limit"] is None or data["limit"] == "":
         return 50
     raw = data["limit"]
@@ -155,7 +170,9 @@ def _search_limit(data: dict) -> int:
     return limit
 
 
-def search_routes():
+def search_routes() -> ResponseReturnValue:
+    """Cerca blocchi per autore, nome e grado, con esclusioni opzionali."""
+
     data = _json_body()
     # Esplora e archivio sono pubblici in lettura: nessuna autorizzazione richiesta.
     try:
@@ -201,13 +218,17 @@ def _beta_payload(data: dict) -> dict:
 
 
 def _beta_ids(data: dict) -> tuple[int, int]:
+    """Estrae e valida gli ID di route e beta dal body della richiesta."""
+
     try:
         return int(data.get("route_id")), int(data.get("beta_id"))
     except (TypeError, ValueError) as exc:
         raise ValueError("Beta non valida") from exc
 
 
-def add_beta():
+def add_beta() -> ResponseReturnValue:
+    """Aggiunge una beta a un blocco esistente."""
+
     data = _json_body()
     _checked_username(data)
     conn = global_values.get_connection()
@@ -239,7 +260,9 @@ def _managed_beta(data: dict) -> tuple[int, int] | tuple[None, None]:
     return route_id, beta_id
 
 
-def edit_beta():
+def edit_beta() -> ResponseReturnValue:
+    """Modifica una beta appartenente a una route dell'autore."""
+
     data = _json_body()
     route_id, beta_id = _managed_beta(data)
     if route_id is None:
@@ -257,7 +280,9 @@ def edit_beta():
     )
 
 
-def del_beta():
+def del_beta() -> ResponseReturnValue:
+    """Elimina una beta appartenente a una route dell'autore."""
+
     data = _json_body()
     route_id, beta_id = _managed_beta(data)
     if route_id is None:

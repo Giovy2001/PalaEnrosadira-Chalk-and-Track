@@ -12,6 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!holdsLabel || !holdsForm || !holdContainer ||
       !holdTypeSelect || !holdUseSelect || !holdSize) return;
+  if (typeof window.createHold !== 'function' ||
+      typeof window.updateHoldStyle !== 'function' ||
+      typeof window.updateConstraintStyle !== 'function') return;
 
   const previousData = window.previous_data || {};
   let holds = [];
@@ -42,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function addExisting(data) {
-    const hold = createHold(data);
+    const hold = window.createHold(data);
     if (!hold) return;
     holds.push({ element: hold, data });
     addHoldEvents(hold);
@@ -96,8 +99,10 @@ document.addEventListener('DOMContentLoaded', () => {
     hold.setPointerCapture(pointerId);
 
     function move(moveEvent) {
-      const x = clamp((moveEvent.clientX - rect.left) / rect.width);
-      const y = clamp((moveEvent.clientY - rect.top) / rect.height);
+      const width = rect.width || 1;
+      const height = rect.height || 1;
+      const x = clamp((moveEvent.clientX - rect.left) / width);
+      const y = clamp((moveEvent.clientY - rect.top) / height);
       hold.style.left = `${x * 100}%`;
       hold.style.top = `${y * 100}%`;
       const found = holds.find((item) => item.element === hold);
@@ -126,10 +131,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const rect = holdContainer.getBoundingClientRect();
+    const width = rect.width || 1;
+    const height = rect.height || 1;
     const data = {
       hold_id: holdId++,
-      x: clamp((event.clientX - rect.left) / rect.width),
-      y: clamp((event.clientY - rect.top) / rect.height),
+      x: clamp((event.clientX - rect.left) / width),
+      y: clamp((event.clientY - rect.top) / height),
       size: holdSizeValue(),
       progression_id: holdTypeSelect.value,
       constraint_id: holdUseSelect.value
@@ -141,22 +148,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const found = holds.find((item) => item.element === selectedHold);
     if (!found) return;
     found.data.progression_id = holdTypeSelect.value;
-    updateHoldStyle(selectedHold, found.data);
+    window.updateHoldStyle(selectedHold, found.data);
   });
 
   holdUseSelect.addEventListener('change', () => {
     const found = holds.find((item) => item.element === selectedHold);
     if (!found) return;
     found.data.constraint_id = holdUseSelect.value;
-    updateConstraintStyle(selectedHold, found.data);
+    window.updateConstraintStyle(selectedHold, found.data);
   });
 
   holdSize.addEventListener('input', () => {
     const found = holds.find((item) => item.element === selectedHold);
     if (!found) return;
     found.data.size = holdSizeValue();
-    updateHoldStyle(selectedHold, found.data);
-    updateConstraintStyle(selectedHold, found.data);
+    window.updateHoldStyle(selectedHold, found.data);
+    window.updateConstraintStyle(selectedHold, found.data);
   });
 
   if (deleteBtn) {

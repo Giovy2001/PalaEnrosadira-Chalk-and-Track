@@ -28,6 +28,8 @@ TABLE_STRUCTURE = (
 
 
 def format_table(hold_object: tuple) -> dict:
+    """Converte una riga del database in dizionario."""
+
     return {
         column: hold_object[index]
         for index, column in enumerate(TABLE_STRUCTURE)
@@ -78,6 +80,8 @@ def validate_holds(holds_data: list) -> list[dict]:
 
 
 def get_holds(conn: libsql.Connection, route_id: int) -> list[dict]:
+    """Restituisce le prese di una route, ordinate per ID."""
+
     holds = conn.cursor().execute(
         "SELECT * FROM holds WHERE route_id = ? ORDER BY hold_id", (route_id,)
     ).fetchall()
@@ -87,7 +91,7 @@ def get_holds(conn: libsql.Connection, route_id: int) -> list[dict]:
 ### SETS
 
 
-def insert_holds(cursor, route_id: int, holds_data: list) -> None:
+def insert_holds(cursor: libsql.Cursor, route_id: int, holds_data: list) -> None:
     """Inserisce le prese utilizzando il cursor di una transazione in corso."""
 
     for hold in validate_holds(holds_data):
@@ -106,6 +110,8 @@ def insert_holds(cursor, route_id: int, holds_data: list) -> None:
 
 
 def add_holds(conn: libsql.Connection, route_id: int, holds_data: list) -> None:
+    """Aggiunge prese a una route in un'unica transazione."""
+
     with atomic(conn) as cursor:
         insert_holds(cursor, route_id, holds_data)
 
@@ -123,6 +129,8 @@ def edit_holds(conn: libsql.Connection, route_id: int, holds_data: list) -> None
 
 
 def del_holds(conn: libsql.Connection, route_id: int) -> None:
+    """Elimina tutte le prese di una route."""
+
     with atomic(conn) as cursor:
         cursor.execute("DELETE FROM holds WHERE route_id = ?", (route_id,))
 
@@ -146,5 +154,7 @@ def create_table_sql(table_name: str = "holds") -> str:
 
 
 def init_holds_table(conn: libsql.Connection) -> None:
+    """Crea la tabella prese se non esiste già."""
+
     conn.cursor().execute(create_table_sql())
     conn.commit()

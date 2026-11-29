@@ -6,6 +6,8 @@ in base alla configurazione *prima* che vengano registrate le route.
 
 from __future__ import annotations
 
+import libsql
+
 import settings
 from scripts import image_handler
 from scripts.database_sql import migrations, sql_init
@@ -36,7 +38,7 @@ def load_database(mode: str | None = None) -> None:
     migrations.run_migrations(conn)
 
 
-def get_connection():
+def get_connection() -> libsql.Connection:
     """Restituisce la connessione, inizializzandola se necessario."""
 
     if conn is None:

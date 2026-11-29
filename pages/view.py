@@ -5,9 +5,10 @@ from __future__ import annotations
 import logging
 
 from flask import abort, redirect, render_template, request, url_for
+from flask.typing import ResponseReturnValue
 
 import global_values
-from route_constants import GRADES, POINTS_PER_COMPLETED_ROUTE
+from route_constants import POINTS_PER_COMPLETED_ROUTE
 from scripts import image_handler
 from scripts.database_sql import sql_betas, sql_holds, sql_routes, sql_users
 from utils import auth
@@ -16,13 +17,17 @@ logger = logging.getLogger(__name__)
 
 
 def _load_route(route_id: int) -> dict:
+    """Carica la route o interrompe la richiesta con un 404."""
+
     route = sql_routes.get_route(global_values.get_connection(), route_id)
     if route is None:
         abort(404)
     return route
 
 
-def view_route(route_id: int):
+def view_route(route_id: int) -> ResponseReturnValue:
+    """Mostra la route e gestisce completamento, modifica ed eliminazione."""
+
     conn = global_values.get_connection()
     route = _load_route(route_id)
     username = auth.current_username()
@@ -61,5 +66,4 @@ def view_route(route_id: int):
         betas=sql_betas.get_betas(conn, route_id),
         is_author=bool(username and username == route["author"]),
         current_user=username,
-        grades=GRADES,
     )

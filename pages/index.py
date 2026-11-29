@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 from flask import render_template, request
+from flask.typing import ResponseReturnValue
 
 import global_values
 from route_constants import GRADES
 from scripts.database_sql import sql_routes
 
 
-def render_home_archive():
+def render_home_archive() -> ResponseReturnValue:
+    """Mostra l'archivio applicando i filtri di ricerca opzionali."""
+
     filters = {
         "author": (request.args.get("author") or "").strip(),
         "name": (request.args.get("name") or "").strip(),

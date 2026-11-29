@@ -21,6 +21,8 @@ _serializer = URLSafeTimedSerializer(settings.SECRET_KEY, salt="chalk-and-track-
 
 
 def _hash(token: str) -> str:
+    """Restituisce l'hash SHA-256 del token, usato senza esporlo nel DB."""
+
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
@@ -102,6 +104,8 @@ def login(username: str, token: str | None = None) -> None:
 
 
 def logout() -> None:
+    """Cancella l'identità e i dati temporanei dalla sessione."""
+
     session.clear()
 
 

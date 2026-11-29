@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from flask import redirect, render_template, request, session, url_for
+from flask.typing import ResponseReturnValue
 
 import global_values
 import settings
@@ -14,7 +15,9 @@ from scripts.database_sql import sql_holds, sql_routes
 from utils import auth
 
 
-def select_image():
+def select_image() -> ResponseReturnValue:
+    """Primo passaggio: carica e valida la foto della via."""
+
     if request.method == "POST":
         username = auth.require_user()
         upload = request.files.get("image")
@@ -39,7 +42,9 @@ def select_image():
     return render_template("select_image.html")
 
 
-def create_route():
+def create_route() -> ResponseReturnValue:
+    """Secondo passaggio: acquisisce e valida le prese selezionate."""
+
     image_url = session.get("pending_image_url")
     if not image_url:
         return redirect(url_for("select_image"))
@@ -75,7 +80,9 @@ def create_route():
     )
 
 
-def save_route():
+def save_route() -> ResponseReturnValue:
+    """Terzo passaggio: salva la route con nome, grado e descrizione."""
+
     image_url = session.get("pending_image_url")
     holds = session.get("pending_holds")
     username = auth.current_username()

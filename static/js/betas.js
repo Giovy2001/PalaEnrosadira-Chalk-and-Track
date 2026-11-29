@@ -7,6 +7,8 @@
   const routeId = Number(list.dataset.routeId);
   const form = document.getElementById('betaForm');
   const canManage = window.BETA_CAN_MANAGE === true;
+  const endpoints = window.API_URLS || {};
+  if (!Number.isInteger(routeId) || routeId <= 0) return;
 
   function showError(message) {
     if (typeof window.showUiError === 'function') {
@@ -68,7 +70,9 @@
   }
 
   async function request(url, payload) {
-    if (!url) throw new Error('Endpoint non disponibile');
+    if (!url || typeof window.appFetch !== 'function') {
+      throw new Error('Endpoint non disponibile');
+    }
     const response = await window.appFetch(url, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -92,7 +96,7 @@
       }
       try {
         renderBetas(
-          await request(window.API_URLS.addBeta, { route_id: routeId, title, body })
+          await request(endpoints.addBeta, { route_id: routeId, title, body })
         );
         form.reset();
       } catch (error) {
@@ -111,7 +115,7 @@
       clearError();
       try {
         renderBetas(
-          await request(window.API_URLS.delBeta, { route_id: routeId, beta_id: betaId })
+          await request(endpoints.delBeta, { route_id: routeId, beta_id: betaId })
         );
       } catch (error) {
         showError(error.message);
@@ -127,7 +131,7 @@
       clearError();
       try {
         renderBetas(
-          await request(window.API_URLS.editBeta, {
+          await request(endpoints.editBeta, {
             route_id: routeId,
             beta_id: betaId,
             title,

@@ -50,20 +50,28 @@ Il database locale si trova in `static/local_database/sql_database.db`.
 Per azzerarlo: `python static/local_database/wipe_database.py`.
 Le icone PWA e quelle dei 8 colori profilo si rigenerano con `python scripts/generate_icons.py`.
 
-### Test
+### Test e verifiche
 
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest -q
+python scripts/verify_deploy.py
 ```
 
 I test usano un database temporaneo e non toccano mai i dati locali.
+`verify_deploy.py` controlla dipendenze pinnate, workflow CI, `vercel.json`,
+`.env.example` e documentazione; con `--require-env` verifica anche le variabili
+sensibili presenti nella shell.
 
 ---
 
 ## Deploy su Vercel
 
-Configurare le variabili d'ambiente nel progetto Vercel:
+### Variabili d'ambiente
+
+Configurare queste variabili nel progetto Vercel (Environment Variables), per
+Production e Preview. Su Vercel `APP_ENV` non serve: `main.py` rileva
+automaticamente l'ambiente serverless e usa Turso + Blob.
 
 | Variabile | Descrizione |
 |---|---|
@@ -71,16 +79,48 @@ Configurare le variabili d'ambiente nel progetto Vercel:
 | `TURSO_DATABASE_URL` | URL del database Turso |
 | `TURSO_AUTH_TOKEN` | Token di autenticazione Turso |
 | `BLOB_READ_WRITE_TOKEN` | Token di Vercel Blob |
-| `CRON_SECRET` | Segreto per il cron di pulizia (se vuoto, cron disabilitato) |
-| `ALLOW_LEGACY_CLAIM` | `1` solo per la migrazione una tantum dei profili senza token |
+| `CRON_SECRET` | Segreto per il cron di pulizia; se vuoto il cron è disabilitato |
+| `ALLOW_LEGACY_CLAIM` | `1` solo per la migrazione una tantum dei profili senza token, poi `0` |
 
-Il deploy avviene dal branch configurato su Vercel. `main` e `develop` sono entrambi
-coperti dalla CI; verificare quale dei due è collegato alla produzione.
+Generare i segreti con:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Da dashboard: **Project Settings → Environment Variables**. In alternativa, con
+Vercel CLI (richiede il login e i permessi sul progetto):
+
+```bash
+vercel env add SECRET_KEY production
+vercel env add TURSO_DATABASE_URL production
+vercel env add TURSO_AUTH_TOKEN production
+vercel env add BLOB_READ_WRITE_TOKEN production
+vercel env add CRON_SECRET production
+```
+
+Non committare mai i valori reali: `.env` è ignorato da git e `.env.example`
+contiene solo segnaposto vuoti. Se un token è già stato esposto, ruotarlo.
+
+### Branch protetto e verifica
+
+- Collegare il deploy di produzione a un branch protetto (`main`, oppure
+  `develop` se è quello scelto come produzione); `unstable` è solo di sviluppo.
+- Su GitHub proteggere il branch richiedendo il passaggio del job `quality`
+  della CI (syntax check, verifica configurazione e pytest) prima del merge.
+- Dopo il merge, verificare il deploy con `GET /health`: deve rispondere
+  `{"status":"ok"}`.
+- Il cron `/api/database_cleanup` è chiamato da Vercel con il segreto configurato;
+  senza `CRON_SECRET` risponde 401 e non cancella nulla.
+
+Prima di un deploy manuale, con le variabili esportate nella shell:
+
+```bash
+python scripts/verify_deploy.py --require-env
+```
 
 Le migrazioni dello schema vengono applicate automaticamente all'avvio
 (`scripts/database_sql/migrations.py`): non è più necessario droppare le tabelle a mano.
-
-Endpoint di controllo: `GET /health`.
 
 ---
 

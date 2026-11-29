@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 import libsql
 
-from scripts.database_sql import sql_betas, sql_holds
+from scripts.database_sql import sql_holds
 from scripts.database_sql.transaction import atomic
 
 FUZZY_THRESHOLD = 0.6
@@ -32,10 +32,14 @@ TABLE_STRUCTURE = (
 
 
 def _today() -> str:
+    """Restituisce la data corrente UTC in formato ISO 8601."""
+
     return datetime.now(timezone.utc).date().isoformat()
 
 
 def format_table(route_object: tuple) -> dict:
+    """Converte una riga del database in dizionario."""
+
     return {
         column: route_object[index]
         for index, column in enumerate(TABLE_STRUCTURE)
@@ -47,6 +51,8 @@ def format_table(route_object: tuple) -> dict:
 
 
 def get_all_routes(conn: libsql.Connection) -> list[dict]:
+    """Restituisce tutte le route, dalla più recente alla più vecchia."""
+
     cursor = conn.cursor()
     routes = cursor.execute(
         "SELECT * FROM routes ORDER BY creation_date DESC, route_id DESC"
@@ -159,6 +165,8 @@ def search_routes(
 
 
 def get_route(conn: libsql.Connection, route_id: int) -> dict | None:
+    """Restituisce una route per ID, oppure None se non esiste."""
+
     cursor = conn.cursor()
     route = cursor.execute(
         "SELECT * FROM routes WHERE route_id = ?", (route_id,)
@@ -167,6 +175,8 @@ def get_route(conn: libsql.Connection, route_id: int) -> dict | None:
 
 
 def get_routes_from_author(conn: libsql.Connection, author: str) -> list[dict]:
+    """Restituisce tutte le route create da un autore."""
+
     if not author:
         return []
     return search_routes(conn, author=author)
@@ -178,6 +188,8 @@ def get_routes_from_author(conn: libsql.Connection, author: str) -> list[dict]:
 def edit_route(
     conn: libsql.Connection, route_id: int, data_to_override: dict
 ) -> None:
+    """Aggiorna solo le colonne ammesse di una route."""
+
     if not data_to_override:
         raise ValueError("Nessun dato da aggiornare")
     invalid = set(data_to_override) - EDITABLE_FIELDS
@@ -242,6 +254,8 @@ def del_route(conn: libsql.Connection, route_id: int) -> None:
 
 
 def init_routes_table(conn: libsql.Connection) -> None:
+    """Crea la tabella route se non esiste già."""
+
     conn.cursor().execute(
         """CREATE TABLE IF NOT EXISTS routes(
         route_id INTEGER PRIMARY KEY AUTOINCREMENT,

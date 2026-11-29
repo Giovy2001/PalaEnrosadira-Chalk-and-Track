@@ -33,10 +33,14 @@ SELECT_COLUMNS = ", ".join(TABLE_STRUCTURE)
 
 
 def _today() -> str:
+    """Restituisce la data corrente UTC in formato ISO 8601."""
+
     return datetime.now(timezone.utc).date().isoformat()
 
 
 def _validate_username(user_name: str) -> str:
+    """Rifiuta nomi non stringa, vuoti o con soli spazi."""
+
     if not isinstance(user_name, str) or not user_name.strip():
         raise ValueError("Nome utente non valido")
     return user_name.strip()
@@ -75,6 +79,8 @@ def format_table(user_object: tuple) -> dict:
 
 
 def get_all_users(conn: libsql.Connection) -> list[dict]:
+    """Restituisce tutti gli utenti presenti nel database."""
+
     cursor = conn.cursor()
     users = cursor.execute(f"SELECT {SELECT_COLUMNS} FROM users").fetchall()
     return [format_table(user) for user in users]
@@ -121,6 +127,8 @@ def edit_user(conn: libsql.Connection, user_name: str, data_to_override: dict) -
 def edit_completed_routes(
     conn: libsql.Connection, user_name: str, completed_routes: list
 ) -> None:
+    """Salva i blocchi completati e aggiorna la data dell'ultimo accesso."""
+
     if not isinstance(completed_routes, list):
         raise ValueError("I blocchi completati devono essere una lista")
     edit_user(
@@ -179,6 +187,8 @@ def add_user(conn: libsql.Connection, user_data: dict) -> None:
 
 
 def del_user(conn: libsql.Connection, user_name: str) -> None:
+    """Elimina un utente dal database."""
+
     conn.cursor().execute(
         "DELETE FROM users WHERE user_name = ?", (_validate_username(user_name),)
     )
@@ -189,6 +199,8 @@ def del_user(conn: libsql.Connection, user_name: str) -> None:
 
 
 def init_users_table(conn: libsql.Connection) -> None:
+    """Crea la tabella utenti se non esiste già."""
+
     conn.cursor().execute(
         """CREATE TABLE IF NOT EXISTS users(
         user_id INTEGER PRIMARY KEY AUTOINCREMENT,

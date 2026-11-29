@@ -1,6 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - Finalizza blocco{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">{% endblock %}
+{% block styles %}{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const existingRoute = {{ route_object | tojson if route_object else 'null' }};
+    if (!existingRoute || typeof existingRoute !== 'object') return;
+    const values = {
+      routeName: existingRoute.route_name || '',
+      routeDescription: existingRoute.route_description || '',
+      routeGrade: existingRoute.route_grade || ''
+    };
+    for (const [id, value] of Object.entries(values)) {
+      const field = document.getElementById(id);
+      if (field) field.value = value;
+    }
+  });
+</script>
+{% endblock %}
 {% block content %}
 <h3>Nome e Descrizione</h3>
 
@@ -29,13 +46,4 @@
     <button id="finish" class="default-button" type="submit">Salva</button>
   </div>
 </form>
-
-<script>
-  const existingRoute = {{ route_object | tojson if route_object else 'null' }};
-  if (existingRoute && typeof existingRoute === 'object') {
-    document.getElementById('routeName').value = existingRoute.route_name || '';
-    document.getElementById('routeDescription').value = existingRoute.route_description || '';
-    document.getElementById('routeGrade').value = existingRoute.route_grade || '';
-  }
-</script>
 {% endblock %}

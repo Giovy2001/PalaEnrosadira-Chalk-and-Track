@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - Seleziona prese{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/holds.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/create.css') }}">
 {% endblock %}
 {% block scripts %}
+<script>window.previous_data = {{ data | tojson }};</script>
 <script src="{{ url_for('static', filename='js/holds_handler.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/holds_selector.js') }}" defer></script>
 {% endblock %}
@@ -53,8 +53,4 @@
   </div>
   <input id="jsonHoldsHidden" name="jsonHolds" type="hidden">
 </form>
-
-<script>
-  window.previous_data = {{ data | tojson }};
-</script>
 {% endblock %}

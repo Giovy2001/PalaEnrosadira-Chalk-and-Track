@@ -6,6 +6,7 @@ import random
 from typing import Any
 
 from flask import render_template, request
+from flask.typing import ResponseReturnValue
 
 import global_values
 from scripts.database_sql import sql_routes, sql_users
@@ -26,7 +27,9 @@ def select_feed_routes(
     return head + tail
 
 
-def render_home_explore():
+def render_home_explore() -> ResponseReturnValue:
+    """Mostra il feed dei blocchi recenti non ancora completati."""
+
     conn = global_values.get_connection()
     username = auth.current_username()
 

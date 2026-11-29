@@ -53,6 +53,8 @@ def _profile_icon(color: str, size: int = 512) -> Image.Image:
 
 
 def _manifest(color: str, icon_id: int | None) -> dict:
+    """Costruisce il manifest PWA per il colore indicato."""
+
     icons = (
         [
             {
@@ -93,6 +95,8 @@ def _manifest(color: str, icon_id: int | None) -> dict:
 
 
 def _write_json(path: Path, data: dict) -> None:
+    """Scrive un file JSON con indentazione e newline finale."""
+
     path.write_text(
         json.dumps(data, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -100,6 +104,8 @@ def _write_json(path: Path, data: dict) -> None:
 
 
 def main() -> None:
+    """Rigenera icone PWA, favicon e manifest per gli otto colori profilo."""
+
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
     base_icon = _profile_icon(USER_COLORS[0])
 

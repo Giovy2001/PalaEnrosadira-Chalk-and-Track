@@ -18,7 +18,7 @@ os.environ["LOCAL_IMAGES_DIR"] = os.path.join(_TMP_DIR, "Images")
 
 import global_values  # noqa: E402
 from app import create_app  # noqa: E402
-from scripts.database_sql import sql_betas, sql_holds, sql_routes, sql_users  # noqa: E402
+from scripts.database_sql import sql_routes, sql_users  # noqa: E402
 
 _TABLES = ("betas", "holds", "routes", "users", "schema_migrations")
 

@@ -23,6 +23,8 @@ SCHEMA_VERSION = 4
 
 
 def _columns(conn: libsql.Connection, table: str) -> set[str]:
+    """Restituisce i nomi delle colonne di una tabella."""
+
     cursor = conn.cursor()
     try:
         rows = cursor.execute(f"PRAGMA table_info({table})").fetchall()
@@ -32,6 +34,8 @@ def _columns(conn: libsql.Connection, table: str) -> set[str]:
 
 
 def _table_exists(conn: libsql.Connection, table: str) -> bool:
+    """Verifica la presenza di una tabella nello schema."""
+
     cursor = conn.cursor()
     row = cursor.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name=?", (table,)
@@ -40,6 +44,8 @@ def _table_exists(conn: libsql.Connection, table: str) -> bool:
 
 
 def _table_sql(conn: libsql.Connection, table: str) -> str:
+    """Restituisce il DDL originale di una tabella, se disponibile."""
+
     row = conn.cursor().execute(
         "SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)
     ).fetchone()
@@ -47,10 +53,14 @@ def _table_sql(conn: libsql.Connection, table: str) -> str:
 
 
 def _has_on_delete_cascade(conn: libsql.Connection, table: str) -> bool:
+    """Indica se la tabella figlia ha già la foreign key con cascade."""
+
     return "ON DELETE CASCADE" in _table_sql(conn, table).upper()
 
 
 def _applied_versions(conn: libsql.Connection) -> set[int]:
+    """Elenca le migrazioni già applicate al database."""
+
     if not _table_exists(conn, "schema_migrations"):
         return set()
     cursor = conn.cursor()
@@ -59,6 +69,8 @@ def _applied_versions(conn: libsql.Connection) -> set[int]:
 
 
 def _enable_foreign_keys(conn: libsql.Connection) -> None:
+    """Attiva le foreign key dove supportate dal backend."""
+
     # Su Turso alcune PRAGMA possono essere rifiutate: non è fatale, le
     # cancellazioni vengono gestite esplicitamente nel codice.
     try:

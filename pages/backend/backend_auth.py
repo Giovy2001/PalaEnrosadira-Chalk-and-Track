@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from flask import jsonify, request
+from flask.typing import ResponseReturnValue
 
 import global_values
 import settings
@@ -10,7 +11,7 @@ from scripts.database_sql import sql_users
 from utils import auth
 
 
-def login():
+def login() -> ResponseReturnValue:
     """Accetta un token firmato; consente il primo accesso agli utenti storici.
 
     Gli utenti creati prima dell'introduzione dei token non ne hanno ancora
@@ -37,6 +38,8 @@ def login():
     return jsonify({"success": True, "username": username, "auth_token": token})
 
 
-def logout():
+def logout() -> ResponseReturnValue:
+    """Cancella la sessione lato server."""
+
     auth.logout()
     return jsonify({"success": True})

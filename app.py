@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import settings
 from flask import Flask, jsonify, render_template, request, session
+from flask.typing import ResponseReturnValue
 from werkzeug.exceptions import RequestEntityTooLarge
 
 import global_values
 from utils import auth
 
 
-def _error_response(status: int, message: str):
+def _error_response(status: int, message: str) -> ResponseReturnValue:
+    """Restituisce un errore JSON per le API e HTML per le pagine."""
+
     if request.path.startswith("/backend_") or request.path.startswith("/api/"):
         return jsonify({"success": False, "message": message}), status
     return (
@@ -22,6 +25,8 @@ def _error_response(status: int, message: str):
 
 
 def create_app() -> Flask:
+    """Crea e configura l'istanza Flask, registrando tutte le route."""
+
     global_values.load_database()
 
     app = Flask(__name__, static_folder="static", static_url_path="/static")
@@ -35,11 +40,15 @@ def create_app() -> Flask:
     from pages.home import home_explore, home_profile
 
     @app.before_request
-    def restore_session_from_token():
+    def restore_session_from_token() -> None:
+        """Ripristina l'identità da token o sessione prima di ogni richiesta."""
+
         auth.restore_from_request()
 
     @app.context_processor
-    def inject_auth_context():
+    def inject_auth_context() -> dict[str, object]:
+        """Espone identità e token ai template attraverso il contesto Jinja."""
+
         return {
             "current_user": auth.current_username(),
             "auth_token": session.get("auth_token"),
@@ -59,7 +68,9 @@ def create_app() -> Flask:
         )
 
     @app.errorhandler(RequestEntityTooLarge)
-    def upload_too_large(error):
+    def upload_too_large(error: RequestEntityTooLarge) -> ResponseReturnValue:
+        """Mostra un messaggio leggibile quando l'upload supera il limite."""
+
         message = (
             f"File troppo grande (massimo {settings.MAX_CONTENT_LENGTH // (1024 * 1024)} MB)"
         )
@@ -155,7 +166,9 @@ def create_app() -> Flask:
     )
 
     @app.get("/health")
-    def health():
+    def health() -> dict[str, str]:
+        """Endpoint di controllo per il deploy."""
+
         return {"status": "ok"}
 
     return app

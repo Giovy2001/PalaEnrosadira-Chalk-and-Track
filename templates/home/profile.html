@@ -4,6 +4,12 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
 {% endblock %}
 {% block scripts %}
+<script>
+  window.PROFILE_USER = {{ current_user | default(None) | tojson }};
+  window.GRADES = {{ grades | default([]) | tojson }};
+  window.PROFILE_ICON_TEMPLATE = {{ url_for('static', filename='icons/profile/Icon_0.png') | replace('Icon_0.png', 'Icon_{id}.png') | tojson }};
+  window.MANIFEST_URL_TEMPLATE = {{ url_for('static', filename='icons/site-color-0.webmanifest') | replace('site-color-0.webmanifest', 'site-color-{id}.webmanifest') | tojson }};
+</script>
 <script src="{{ url_for('static', filename='js/profile/profile_data_request.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/profile/profile-color-switcher.js') }}" defer></script>
 {% endblock %}
@@ -58,11 +64,4 @@
     <a class="default-button" href="{{ url_for('select_image') }}">Crea un nuovo blocco</a>
   </div>
 </section>
-
-<script>
-  window.PROFILE_USER = {{ current_user | tojson }};
-  window.GRADES = {{ grades | tojson }};
-  window.PROFILE_ICON_TEMPLATE = {{ url_for('static', filename='icons/profile/Icon_0.png') | replace('Icon_0.png', 'Icon_{id}.png') | tojson }};
-  window.MANIFEST_URL_TEMPLATE = {{ url_for('static', filename='icons/site-color-0.webmanifest') | replace('site-color-0.webmanifest', 'site-color-{id}.webmanifest') | tojson }};
-</script>
 {% endblock %}

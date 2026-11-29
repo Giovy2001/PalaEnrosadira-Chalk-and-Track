@@ -110,3 +110,27 @@ h1, h2, h3 {
   top: -2px;
   left: -4px;
 }
+
+@media (max-width: 480px) {
+  .archive-filters input,
+  .archive-filters select {
+    flex-basis: 100%;
+  }
+
+  .archive-filters .fuzzy-toggle {
+    flex: 1 1 100%;
+  }
+
+  .archive-filters .default-button {
+    width: 100%;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .card img {
+    height: 140px;
+  }
+}

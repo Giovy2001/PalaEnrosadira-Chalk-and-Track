@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from flask import make_response, redirect, render_template, request, url_for
+from flask.typing import ResponseReturnValue
 
 import global_values
 from route_constants import GRADES
@@ -10,7 +11,9 @@ from scripts.database_sql import sql_users
 from utils import auth
 
 
-def render_home_profile():
+def render_home_profile() -> ResponseReturnValue:
+    """Mostra il profilo oppure aggiorna il nome utente."""
+
     if request.method == "POST":
         current = auth.require_user()
         try:
@@ -48,7 +51,9 @@ def render_home_profile():
     )
 
 
-def render_create_user():
+def render_create_user() -> ResponseReturnValue:
+    """Crea un nuovo profilo utente o mostra il modulo di creazione."""
+
     if request.method == "POST":
         try:
             username = sql_users.validate_new_username(

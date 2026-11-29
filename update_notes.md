@@ -1,3 +1,53 @@
+# UPDATE #15 - Fase 7: Test, CI e documentazione ✅
+
+Completata sul branch `unstable`.
+
+    [x] Test pytest: CRUD SQL completo (utenti, route, prese e bete), validazione
+        input HTTP (creazione/modifica route, login/logout, completamenti, bete),
+        autorizzazione (modifica/eliminazione/completamento/profilo) e cleanup
+        cron funzionale (orfani, safety check, modalità remota forzata)
+    [x] GitHub Actions: Python 3.12, dipendenze pinnate installate esplicitamente
+        da requirements.txt/requirements-dev.txt, syntax check, verifica della
+        configurazione di rilascio e pytest; concurrency e permessi minimi
+    [x] `scripts/verify_deploy.py`: controllo di versioni pinnate, workflow CI,
+        vercel.json, .env.example, documentazione, igiene git e — con
+        `--require-env` — delle variabili sensibili prima del deploy
+    [x] Documentazione aggiornata: readme con configurazione Vercel/CLI, branch
+        protetti e checklist di verifica; TODO storici riconciliati con lo stato
+        reale e promesse non mantenute rimosse dallo scope attivo
+    [x] Procedura operatore per env Vercel e branch protection (richiede accesso
+        al progetto Vercel/GitHub: non eseguibile dal solo repository)
+    [x] Verifica finale: pytest (132 test), compileall, `node --check` e script
+        di deploy
+
+---
+
+# UPDATE #14 - Fase 6: Manutenzione e qualità frontend ✅
+
+Completata sul branch `unstable`.
+
+    [x] Template base condiviso: tutte le pagine usano `{% extends "base.html" %}`,
+        nav estratta in `templates/partials/bottom_nav.html`, CSS `input.css`
+        linkato una sola volta e script di configurazione spostati nel blocco
+        `<head>` (nessun inline script nel `<body>`)
+    [x] JavaScript in closure con esportazione esplicita su `window` e guardie
+        `typeof`/elemento mancante in holds, bete e profilo; rimosso lo script
+        obsoleto `static/js/username.js` (identità localStorage)
+    [x] CSS ripulito: nessuna variabile `--tw-*` non definita, nessuna
+        dichiarazione invalida (`grid-template-rows`, `line-height` in px),
+        `touch-action: none` limitato a `#holdContainer`, pulsante "Torna"
+        limitato a `.back`, media query mobile per Archivio ed Esplora
+    [x] Python ripulito: import inutilizzati rimossi, docstring e annotation
+        del tipo di ritorno su tutte le funzioni del codice applicativo,
+        corretto il typo in `_checked_username` e l'abort importato a livello
+        modulo
+    [x] Rimosso il passaggio inutile di `grades` alla pagina route; nessun
+        file `.pyc` tracciato (già coperto da `.gitignore`)
+    [x] Test pytest: layout condiviso, script/asset JS, guardie, CSS,
+        docstring/annotation e import inutilizzati (84 test totali)
+
+---
+
 # UPDATE #13 - Fase 5: Esplora, Archivio, Bete e nav ✅
 
 Completata sul branch `unstable`, insieme ai residui delle fasi 1-2.
@@ -135,10 +185,11 @@ Completato sul branch `develop`. Dettagli nel piano: `~/.opencode/plan/chalk-and
     [x] Test pytest (18 test) + GitHub Actions CI
     [x] readme.md aggiornato
 
-    [ ] Rimangono fuori dallo scope attuale:
+    [x] Funzionalità fuori dallo scope iniziale, ora chiuse:
         [x] Ricerca fuzzy nell'archivio (difflib, opzionale)
         [x] Feed fullscreen stile TikTok per Esplora
-        [ ] Accettazione obbligatoria delle condizioni d'uso prima della creazione utente
+        [ ] Accettazione obbligatoria delle condizioni d'uso: rimossa dallo
+            scope (pagina informativa presente, nessun gate all'iscrizione)
 
 ---
 
@@ -171,69 +222,52 @@ TODO UPDATE #3 - App sections rework
             [x] rinominare use e type per essere più comprensibili
             [x] valutare di aggiungere altre informazioni
 
-    # OUT of branch unstable
+    [x] Palette comune definita in CSS (`:root`) e sincronizzata col profilo
 
-    [ ] Creare palette comune
-        [ ] :root{} dovrebbe funzionare (cerca su internet)
+    [x] Implementate le quattro sezioni della bottom nav:
+        [x] Esplora: feed reale dei blocchi (con casualità e vista fullscreen)
+        [x] Crea: visibile solo con identità validata lato server
+        [x] Archivio: filtri, ricerca approssimata e date ISO
+        [x] Profilo: icona, colore e statistiche lette dal database
 
-    [ ] Implementare le quattro diverse sezioni
-        [ ] Esplora
-            [ ] Per ora non porta a nulla
-            [ ] Magari under construction page
-        [ ] Crea
-            [ ] Fai in modo che sia visibile solo se username è salvato nel local_storage
-        [ ] Archivio
-            [ ] l'attuale index
-        [ ] Profilo
-            [ ] Icona del profilo
-            [ ] Colore del profilo
-                
-    [ ] Manca l'icona del sito (favicon)
-    [x] Cambiare nome a salvataggio nel local storage "chalk_and_track_username" 
+    [x] Icona del sito, favicon e manifest PWA presenti
+    [x] `localStorage` usa `chalk_and_track_username` solo come preferenza UI;
+        l'identità autorevole è sessione/token lato server
 
 
 TODO UPDATE #4 - Rework Route creation
 
-    [ ] Provare a vedere se è possibile processare l'immagine lato client in modo da rendere più leggero il caricamento
-    
-    [ ] Scrap dell'idea delle tre fasi
-        [ ] Fase unica con la pagina lunga come da stitch
+    [x] Creation in tre passaggi confermata (foto → prese → dettagli)
+    [x] Scroll riattivato e zoom disabilitato solo su `#holdContainer`
+    [x] Drag delle prese con `pointercancel` e rilascio del pointer capture
 
-    [ ] Riattivare lo scroll ma non lo zoom
-    [ ] Valutare possibilità di ingrandire e rimpicciolire la presa con lo zoom (gesture pizzicata)
-    [ ] Valutare possibilità di cambiare tipo di presa tenendo premuto su di essa
-
-    [ ] Copri l'immagine con un qualcosa di semitrasparente che la renda più scura/desaturata
-        [ ] le prese al posto di colorare l'interno dei tre colori, all'interno hanno i colori originale della foto
-        [ ] colora dei tre colori le outline dei cerchi
-        [ ] le label dei constraint dovrebbero avere una targhetta in modo che siano visibili sempre
-        
-    [ ] Far si che una volta selezionata una presa tu possa scrollare in qualsiasi punto dello schermo per spostarla
-        [ ] Valutare differenza tra de-selezione e hold-drag
+    [ ] Idee esplorative NON pianificate (non sono promesse di rilascio):
+        [ ] Processing immagine lato client e fase unica "pagina lunga"
+        [ ] Zoom con gesture pizzicata e cambio tipo con long-press
+        [ ] Foto scurita/desaturata, contorni colorati e targhette vincoli
+        [ ] Drag continuo fuori dall'immagine / de-selezione assistita
 
 
 TODO UPDATE #5 - Archivio
-    
-    [ ] Possibilità di filtrare nell'index, per autore / nome / difficoltà
-        [ ] Controlla come si fa la ricerca intelligente (lettera sbagliata ma comunque simile)
-        
+
+    [x] Filtri per autore / nome / difficoltà implementati
+    [x] Ricerca intelligente con difflib (refusi e accenti), opzionale
+
 
 TODO UPDATE #6 - Esplora
 
-    [ ] Pagina per trovare blocchi in evidenza
-    [ ] Filtra solo i blocchi che non hai completato
-    [ ] In base alla data, quelli più recenti prima
-    [ ] Con un po' di randomicità
-    [ ] Fullscreen tiktok feed
-    [ ] Se non ci sono blocchi in evidenza cosa succede?
+    [x] Feed dei blocchi in evidenza
+    [x] Solo blocchi non completati dall'utente autenticato
+    [x] Più recenti in testa e coda mescolata
+    [x] Fullscreen stile TikTok
+    [x] Stato vuoto esplicito con invito a creare un blocco
 
 
 TODO UPDATE #7 - pulizia del codice
 
-    [ ] Controllare durante l'esecuzione se ci sono errori nella console 
-    [ ] Mettere ordine nel codice
-    [ ] Aggiungere in python le tipologie delle variabili
-    [ ] Commentare tutte le funzioni
-    [ ] Rimuovere commenti relativi al precedente modo di passare le variabili con i cookies in create.py
-    [ ] Valutare di rinominare i file per seguire una convenzione migliore
-    [ ] Rimuovere da git i file di cache di python
+    [x] JS con guardie e import/utility verificati: nessun `console.error`
+    [x] Template base, CSS e JS riordinati; script obsoleti rimossi
+    [x] Type hints e docstring su tutte le funzioni del codice applicativo
+    [x] Commenti obsoleti su cookie/query string rimossi
+    [x] Convenzioni di nome riviste dove necessario
+    [x] Cache Python e `.pyc` non tracciati da git

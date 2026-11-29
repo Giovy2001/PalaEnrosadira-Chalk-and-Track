@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlparse
@@ -16,22 +17,30 @@ upload_function_name: str = ""
 
 
 def init_glob_database() -> None:
+    """Configura Vercel Blob come backend di storage."""
+
     global upload_function_name
     upload_function_name = "blob"
 
 
 def init_local_database() -> None:
+    """Configura il filesystem locale come backend di storage."""
+
     global upload_function_name
     upload_function_name = "local"
 
 
 def _require_backend() -> str:
+    """Verifica che il backend di storage sia stato inizializzato."""
+
     if upload_function_name not in UPLOAD_FUNCTIONS:
         raise RuntimeError("ImageHandler non inizializzato o backend sconosciuto")
     return upload_function_name
 
 
 def _safe_name(image_full_name: str) -> str:
+    """Sanitizza il nome file ricevuto dal client."""
+
     name = Path(str(image_full_name or "image")).stem
     name = re.sub(r"[^A-Za-z0-9_-]+", "_", name).strip("_")
     return name[:60] or "image"
@@ -137,6 +146,8 @@ def local_commit(image_name: str, img: Image.Image) -> str:
 
 
 def blob_commit(image_name: str, img: Image.Image) -> str:
+    """Carica l'immagine su Vercel Blob e restituisce il suo URL."""
+
     buffer = BytesIO()
     img.save(buffer, format="JPEG", quality=85, optimize=True)
     response = vercel_blob.put(
@@ -163,4 +174,7 @@ def crop(img: Image.Image) -> Image.Image:
     return img.crop((left, top, left + new_width, top + new_height))
 
 
-UPLOAD_FUNCTIONS: dict = {"blob": blob_commit, "local": local_commit}
+UPLOAD_FUNCTIONS: dict[str, Callable[[str, Image.Image], str]] = {
+    "blob": blob_commit,
+    "local": local_commit,
+}

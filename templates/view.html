@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - {{ route.route_name }}{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/return_button.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/holds.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/view.css') }}">
 {% endblock %}
 {% block scripts %}
+<script>
+  window.holds = {{ holds | tojson }};
+  window.BETA_CAN_MANAGE = {{ is_author | tojson }};
+</script>
 <script src="{{ url_for('static', filename='js/holds_handler.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/holds_viewer.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/betas.js') }}" defer></script>
@@ -87,9 +90,4 @@
 {% endif %}
 
 <div class="back"><a class="default-button" href="{{ url_for('render_home_archive') }}">Torna all'archivio</a></div>
-
-<script>
-  window.holds = {{ holds | tojson }};
-  window.BETA_CAN_MANAGE = {{ is_author | tojson }};
-</script>
 {% endblock %}

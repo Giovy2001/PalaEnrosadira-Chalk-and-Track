@@ -45,26 +45,7 @@
 
   {% block content %}{% endblock %}
 
-  {% block nav %}
-  <nav class="bottom-nav">
-    <a class="nav-item{% if request.path == '/' %} active{% endif %}" href="{{ url_for('render_home_explore') }}">
-      <i class="fa-solid fa-fire fa-xl nav-icon"></i>
-      <span class="nav-label">Esplora</span>
-    </a>
-    <a class="nav-item{% if request.path.startswith('/select_image') or request.path.startswith('/create_route') or request.path.startswith('/save_route') %} active{% endif %}" id="create-button-hidden" href="{{ url_for('select_image') }}">
-      <i class="fa-solid fa-circle-plus fa-xl nav-icon"></i>
-      <span class="nav-label">Crea</span>
-    </a>
-    <a class="nav-item{% if request.path == '/archive' or request.path == '/use_condition' or request.path.startswith('/route_') or request.path.startswith('/edit_route_') or request.path.startswith('/edit_holds_') %} active{% endif %}" href="{{ url_for('render_home_archive') }}">
-      <i class="fa-solid fa-box-open fa-xl nav-icon"></i>
-      <span class="nav-label">Archivio</span>
-    </a>
-    <a class="nav-item{% if request.path == '/profile' or request.path == '/create_user' %} active{% endif %}" href="{{ url_for('render_home_profile') }}">
-      <i class="fa-solid fa-user fa-xl nav-icon"></i>
-      <span class="nav-label">Profilo</span>
-    </a>
-  </nav>
-  {% endblock %}
+  {% block nav %}{% include "partials/bottom_nav.html" %}{% endblock %}
 
   <script src="https://kit.fontawesome.com/4f9d6b6c17.js" crossorigin="anonymous"></script>
 </body>

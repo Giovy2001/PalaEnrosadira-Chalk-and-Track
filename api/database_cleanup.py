@@ -8,6 +8,7 @@ import logging
 import global_values
 import settings
 from flask import Flask, abort, jsonify, request
+from flask.typing import ResponseReturnValue
 from scripts import image_handler
 from scripts.database_sql import sql_routes
 
@@ -16,10 +17,14 @@ logger = logging.getLogger(__name__)
 
 
 def _normalize(url: str) -> str:
+    """Normalizza un percorso o URL per confronti case-insensitive."""
+
     return str(url).replace("\\", "/").lower()
 
 
 def database_cleanup() -> int:
+    """Rimuove route orfane e immagini non referenziate, contando le azioni."""
+
     conn = global_values.get_connection()
     images_urls = image_handler.list()
     database_entries = sql_routes.get_all_routes(conn)
@@ -57,7 +62,9 @@ app = Flask(__name__)
 
 
 @app.get("/api/database_cleanup")
-def init_cron():
+def init_cron() -> ResponseReturnValue:
+    """Esegue la pulizia solo se il segreto del cron è presente nella richiesta."""
+
     authorization = request.headers.get("Authorization", "")
     provided_secrets = (
         authorization.removeprefix("Bearer "),
