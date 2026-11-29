@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Chalk &amp; Track - Richiesta #{{ request_data.request_id }}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
+{% endblock %}
+{% block content %}
+<section class="profile-create-section">
+  <h2>Richiesta #{{ request_data.request_id }}</h2>
+
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+
+  <div class="username-container">
+    <p class="cell-title">Nome utente</p>
+    <p>{{ request_data.username }}</p>
+    <p class="cell-title">Stato</p>
+    <p>{{ request_data.status }}</p>
+    {% if request_data.note %}
+    <p class="cell-title">Note</p>
+    <p>{{ request_data.note }}</p>
+    {% endif %}
+    <p class="form-hint">Inviata il {{ request_data.created_at }}</p>
+  </div>
+
+  {% if request_data.status == 'pending' %}
+  <div class="controls">
+    <form method="POST">
+      <button class="default-button" type="submit" name="decision" value="approve">Approva</button>
+      <button class="default-button" type="submit" name="decision" value="reject">Rifiuta</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <a class="back-link" href="{{ url_for('admin_claims') }}">Torna alle richieste</a>
+</section>
+{% endblock %}

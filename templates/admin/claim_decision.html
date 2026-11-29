@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Chalk &amp; Track - Richiesta approvata{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
+{% endblock %}
+{% block content %}
+<section class="profile-create-section">
+  <h2>Richiesta approvata</h2>
+  <p class="form-hint">Passa questo codice a <strong>{{ request_data.username }}</strong>. Non verrà mostrato di nuovo.</p>
+  <code class="transfer-code" id="claimCode">{{ code }}</code>
+  <p class="form-hint">Valido per 30 giorni e utilizzabile una sola volta.</p>
+  <a class="back-link" href="{{ url_for('admin_claims') }}">Torna alle richieste</a>
+</section>
+{% endblock %}

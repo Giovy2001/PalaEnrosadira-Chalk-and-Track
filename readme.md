@@ -10,6 +10,8 @@ Web app semi-ufficiale di **PalaEnrosadira** per tracciare, esplorare e condivid
 - Creazione profilo e accesso mediante token firmato, con sessione lato server.
 - Profilo con punti, tag in base al punteggio, grado più elevato e blocchi creati/completati.
 - Cambio colore del profilo (8 colori) sincronizzato con il database.
+- Trasferimento del profilo tra dispositivi con codice monouso (utile per l'app aggiunta a Home su iOS).
+- Recupero ownership con richiesta approvata o rifiutata dagli admin configurati in `ADMIN_USERS`.
 
 ### 🧩 Blocchi di Boulder
 - Creazione in tre passaggi: foto → prese → nome/grado/descrizione.
@@ -81,6 +83,7 @@ automaticamente l'ambiente serverless e usa Turso + Blob.
 | `BLOB_READ_WRITE_TOKEN` | Token di Vercel Blob |
 | `CRON_SECRET` | Segreto per il cron di pulizia; se vuoto il cron è disabilitato |
 | `ALLOW_LEGACY_CLAIM` | `1` solo per la migrazione una tantum dei profili senza token, poi `0` |
+| `ADMIN_USERS` | Username separati da virgole autorizzati ad approvare i recuperi profilo; se vuoto l'area admin è disabilitata |
 
 Generare i segreti con:
 

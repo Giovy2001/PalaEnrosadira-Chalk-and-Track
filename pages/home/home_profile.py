@@ -46,6 +46,7 @@ def render_home_profile() -> ResponseReturnValue:
         "home/profile.html",
         username_created=request.args.get("username_created"),
         username_changed=request.args.get("username_changed"),
+        username_recovered=request.args.get("username_recovered"),
         error=request.args.get("error"),
         grades=GRADES,
     )
@@ -64,9 +65,18 @@ def render_create_user() -> ResponseReturnValue:
                 "create_user.html", username="", error=str(exc)
             ), 400
 
+        connection = global_values.get_connection()
+        if sql_users.get_user(connection, username).get("exist"):
+            return render_template(
+                "create_user.html",
+                username=username,
+                error="Questo nome utente è già in uso",
+                already_exists=True,
+            ), 400
+
         try:
             sql_users.add_user(
-                global_values.get_connection(),
+                connection,
                 {"user_name": username, "user_color": 0},
             )
         except ValueError as exc:
@@ -82,10 +92,7 @@ def render_create_user() -> ResponseReturnValue:
         )
         # Il token viene salvato anche lato client per ripristinare la sessione
         # dopo un cold start serverless o la scadenza del cookie.
-        response.set_cookie(
-            "chalk_and_track_token", token, samesite="Lax", max_age=60 * 60 * 24 * 30
-        )
-        return response
+        return auth.attach_token_cookie(response, token)
 
     return render_template(
         "create_user.html",

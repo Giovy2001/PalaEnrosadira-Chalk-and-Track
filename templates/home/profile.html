@@ -32,12 +32,19 @@
     <div class="username-container">
       <p class="cell-title user-title">Nome utente</p>
       {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+      {% if username_recovered %}<p class="form-hint" role="status">Profilo {{ username_recovered }} recuperato su questo dispositivo.</p>{% endif %}
       <form method="POST">
         {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
         <input type="text" id="usernameInput" class="username-input" name="username-input"
                value="{{ current_user or '' }}" placeholder="Scrivi il tuo nome" maxlength="40" required>
         <button class="default-button" type="submit">Aggiorna nome</button>
       </form>
+      <form method="POST" action="{{ url_for('transfer_code') }}">
+        {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+        <button class="default-button" type="submit">Codice per un altro dispositivo</button>
+      </form>
+      <p class="form-hint">Hai cambiato dispositivo? <a href="{{ url_for('claim_page') }}">Recupera un profilo</a>.</p>
+      {% if is_admin %}<a class="default-button" href="{{ url_for('admin_claims') }}">Richieste di recupero</a>{% endif %}
     </div>
   </div>
 </section>

@@ -140,6 +140,50 @@
     font-size: 1.1rem;
 }
 
+.claim-block h3 {
+    margin: 0 0 0.25rem;
+}
+
+.claim-note {
+    box-sizing: border-box;
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: vertical;
+    background-color: transparent;
+    color: var(--very-light);
+    font-family: 'Space Grotesk', sans-serif;
+    padding: 0.25rem 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.claim-note::placeholder {
+    color: var(--medium);
+}
+
+.transfer-code {
+    display: block;
+    overflow-wrap: anywhere;
+    background-color: var(--very-dark);
+    color: var(--primary-light);
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+    padding: 0.75rem;
+    margin: 0.5rem 0;
+}
+
+.claim-list {
+    list-style: none;
+    padding: 0;
+}
+
+.claim-status {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--light);
+}
+
 .controls {
     display: flex;
     gap: 0.5rem;

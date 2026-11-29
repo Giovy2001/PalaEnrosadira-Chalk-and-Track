@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import secrets
 from typing import Any
 
 import global_values
 import settings
-from flask import abort, request, session
+from flask import Response, abort, request, session
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from scripts.database_sql import sql_routes, sql_users
 
@@ -29,7 +30,9 @@ def _hash(token: str) -> str:
 def make_token(username: str) -> str:
     """Crea un token firmato per l'utente indicato."""
 
-    return _serializer.dumps({"u": username})
+    # Il nonce rende univoci anche due token emessi nello stesso secondo:
+    # senza di esso la rotazione del token poteva restituire il token vecchio.
+    return _serializer.dumps({"u": username, "n": secrets.token_urlsafe(8)})
 
 
 def verify_token(token: str | None) -> str | None:
@@ -64,6 +67,15 @@ def issue_token(username: str) -> str:
         global_values.get_connection(), username, {"auth_token_hash": _hash(token)}
     )
     return token
+
+
+def attach_token_cookie(response: Response, token: str) -> Response:
+    """Espone il token al client per ripristinare la sessione nei cold start."""
+
+    response.set_cookie(
+        "chalk_and_track_token", token, samesite="Lax", max_age=settings.TOKEN_MAX_AGE
+    )
+    return response
 
 
 def _raw_session_username() -> str | None:

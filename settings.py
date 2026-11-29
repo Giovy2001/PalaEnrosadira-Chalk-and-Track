@@ -57,3 +57,13 @@ ALLOWED_UPLOAD_FORMATS: dict[str, str] = {
 
 # Durata validità token di login (30 giorni).
 TOKEN_MAX_AGE: int = 60 * 60 * 24 * 30
+
+# Username autorizzati ad approvare le richieste di recupero profilo.
+# Separati da virgole; se vuoti nessuno può accedere all'area admin.
+ADMIN_USERS: tuple[str, ...] = tuple(
+    name.strip() for name in os.getenv("ADMIN_USERS", "").split(",") if name.strip()
+)
+
+# Durata dei codici monouso: trasferimento tra dispositivi e recupero admin.
+TRANSFER_CODE_TTL: int = 60 * 60
+CLAIM_CODE_TTL: int = 60 * 60 * 24 * 30

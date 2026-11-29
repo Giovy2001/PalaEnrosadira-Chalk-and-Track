@@ -12,6 +12,7 @@ from typing import Iterable
 import libsql
 
 from scripts.database_sql import (
+    sql_access,
     sql_betas,
     sql_holds,
     sql_routes,
@@ -19,7 +20,7 @@ from scripts.database_sql import (
 )
 from scripts.database_sql.transaction import atomic
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 def _columns(conn: libsql.Connection, table: str) -> set[str]:
@@ -153,11 +154,24 @@ def _migration_4(conn: libsql.Connection) -> None:
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_betas_route ON betas(route_id)")
 
 
+def _migration_5(conn: libsql.Connection) -> None:
+    """Aggiunge indici per codici monouso e richieste di recupero."""
+
+    statements: Iterable[str] = (
+        "CREATE INDEX IF NOT EXISTS idx_access_codes_username ON access_codes(username)",
+        "CREATE INDEX IF NOT EXISTS idx_claim_requests_username ON claim_requests(username)",
+        "CREATE INDEX IF NOT EXISTS idx_claim_requests_status ON claim_requests(status)",
+    )
+    for statement in statements:
+        conn.cursor().execute(statement)
+
+
 MIGRATIONS = {
     1: _migration_1,
     2: _migration_2,
     3: _migration_3,
     4: _migration_4,
+    5: _migration_5,
 }
 
 
@@ -169,6 +183,7 @@ def run_migrations(conn: libsql.Connection) -> None:
     sql_holds.init_holds_table(conn)
     sql_users.init_users_table(conn)
     sql_betas.init_betas_table(conn)
+    sql_access.init_access_tables(conn)
 
     conn.cursor().execute(
         "CREATE TABLE IF NOT EXISTS schema_migrations("

@@ -35,7 +35,7 @@ def create_app() -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = settings.MAX_CONTENT_LENGTH
     app.config["RUN_LOCALLY"] = global_values.RUN_LOCALLY
 
-    from pages import create, edit, index, use_condition, view
+    from pages import admin, claim, create, edit, index, use_condition, view
     from pages.backend import backend_auth, backend_profile
     from pages.home import home_explore, home_profile
 
@@ -49,9 +49,11 @@ def create_app() -> Flask:
     def inject_auth_context() -> dict[str, object]:
         """Espone identità e token ai template attraverso il contesto Jinja."""
 
+        username = auth.current_username()
         return {
-            "current_user": auth.current_username(),
+            "current_user": username,
             "auth_token": session.get("auth_token"),
+            "is_admin": bool(username and username in settings.ADMIN_USERS),
         }
 
     for status, message in (
@@ -115,6 +117,26 @@ def create_app() -> Flask:
     )
     app.add_url_rule(
         "/save_route", view_func=create.save_route, methods=["GET", "POST"]
+    )
+    app.add_url_rule("/claim", view_func=claim.claim_page, methods=["GET"])
+    app.add_url_rule("/claim/redeem", view_func=claim.redeem_code, methods=["POST"])
+    app.add_url_rule(
+        "/claim/request", view_func=claim.request_ownership, methods=["POST"]
+    )
+    app.add_url_rule("/transfer_code", view_func=claim.transfer_code, methods=["POST"])
+
+    # Area admin
+    app.add_url_rule(
+        "/admin/claims",
+        endpoint="admin_claims",
+        view_func=admin.claims,
+        methods=["GET"],
+    )
+    app.add_url_rule(
+        "/admin/claim/<int:request_id>",
+        endpoint="admin_claim_detail",
+        view_func=admin.claim_detail,
+        methods=["GET", "POST"],
     )
 
     # API JSON
