@@ -35,7 +35,7 @@
 
   <div class="grid">
     {% for route in routes %}
-    <a href="{{ url_for('view_route', route_id=route.route_id) }}" class="card route-card">
+    <a href="{{ url_for('view_route', route_id=route.route_id) }}" class="card route-card{% if route.archived %} route-card--archived{% endif %}">
       <span class="card__media">
         <img src="{{ route.image_url }}" alt="Foto della via {{ route.route_name }}" loading="lazy">
         <span class="route-card__overlay">

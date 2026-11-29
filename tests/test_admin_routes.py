@@ -38,6 +38,7 @@ def test_admin_sees_management_controls_on_foreign_route(
     assert "Strumenti amministratore" in html
     assert 'name="authorName"' in html
     assert 'name="authorHolds"' in html
+    assert 'name="authorArchive"' in html
     assert 'name="authorDelete"' in html
     assert "window.BETA_CAN_MANAGE = true" in html
 

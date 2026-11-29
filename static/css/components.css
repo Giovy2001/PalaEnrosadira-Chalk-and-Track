@@ -82,6 +82,12 @@
   box-shadow: none;
 }
 
+.btn--warning {
+  background: var(--warning);
+  color: var(--on-warning);
+  box-shadow: none;
+}
+
 .btn--block {
   width: 100%;
 }

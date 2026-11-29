@@ -19,7 +19,7 @@
   <section class="section route-hero">
     <div class="route-hero__media">
       <div id="holdContainer">
-        <img id="routeImage" src="{{ route.image_url }}" alt="Foto della via">
+        <img id="routeImage"{% if route.archived %} class="is-archived"{% endif %} src="{{ route.image_url }}" alt="Foto della via">
       </div>
       <div class="route-hero__scrim">
         <p class="eyebrow">Blocco &middot; {{ route.creation_date }}</p>
@@ -59,7 +59,7 @@
     </div>
   </section>
 
-  {% if current_user %}
+  {% if current_user and not route.archived %}
   <form method="POST" class="panel action-panel section">
     {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
     <button name="completeRoute" class="btn btn--secondary" type="submit">
@@ -78,6 +78,9 @@
     <div class="controls">
       <button name="authorName" class="btn btn--secondary" type="submit">Modifica nome e descrizione</button>
       <button name="authorHolds" class="btn btn--secondary" type="submit">Modifica prese</button>
+      <button name="authorArchive" class="btn btn--warning" type="submit">
+        {{ 'Ripristina blocco' if route.archived else 'Archivia blocco' }}
+      </button>
       <button name="authorDelete" class="btn btn--danger" type="submit" onclick="return confirm('Eliminare definitivamente questo blocco?');">Elimina blocco</button>
     </div>
   </form>

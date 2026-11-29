@@ -33,6 +33,11 @@ img#routeImage {
   margin: 0;
 }
 
+/* Le vie archiviate restano consultabili, ma la foto è in bianco e nero. */
+img#routeImage.is-archived {
+  filter: grayscale(1);
+}
+
 .route-hero__scrim {
   position: absolute;
   inset: auto 0 0;

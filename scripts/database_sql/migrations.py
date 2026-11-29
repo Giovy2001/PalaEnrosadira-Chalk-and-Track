@@ -21,7 +21,7 @@ from scripts.database_sql import (
 )
 from scripts.database_sql.transaction import atomic
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 
 def _columns(conn: libsql.Connection, table: str) -> set[str]:
@@ -176,6 +176,15 @@ def _migration_6(conn: libsql.Connection) -> None:
     )
 
 
+def _migration_7(conn: libsql.Connection) -> None:
+    """Aggiunge il flag che segna una via come archiviata."""
+
+    if "archived" not in _columns(conn, "routes"):
+        conn.cursor().execute(
+            "ALTER TABLE routes ADD COLUMN archived INTEGER NOT NULL DEFAULT 0"
+        )
+
+
 MIGRATIONS = {
     1: _migration_1,
     2: _migration_2,
@@ -183,6 +192,7 @@ MIGRATIONS = {
     4: _migration_4,
     5: _migration_5,
     6: _migration_6,
+    7: _migration_7,
 }
 
 

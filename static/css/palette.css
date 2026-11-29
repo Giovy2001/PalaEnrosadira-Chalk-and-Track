@@ -62,6 +62,10 @@
   --error-container: #9f0519;
   --on-error-container: #ffa8a3;
 
+  /* --- Arancione per l'archiviazione -------------------------------------- */
+  --warning: #ffb74d;
+  --on-warning: #402000;
+
   /* --- Raggi -------------------------------------------------------------- */
   --radius-sm: 0.25rem;
   --radius: 0.5rem;

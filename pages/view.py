@@ -35,6 +35,8 @@ def view_route(route_id: int) -> ResponseReturnValue:
     if request.method == "POST":
         if "completeRoute" in request.form:
             user = auth.require_user()
+            if route["archived"]:
+                abort(400)
             user_data = sql_users.get_user(conn, user)
             completed = list(user_data.get("serialized_completed_routes") or [])
             if route_id not in completed:
@@ -49,6 +51,12 @@ def view_route(route_id: int) -> ResponseReturnValue:
             return redirect(url_for("edit_name_description", route_id=route_id))
         if "authorHolds" in request.form:
             return redirect(url_for("edit_holds", route_id=route_id))
+        if "authorArchive" in request.form:
+            # Il pulsante inverte lo stato: permette anche di ripristinare una
+            # via archiviata per errore senza perdere i suoi dati.
+            archived = int(not route["archived"])
+            sql_routes.edit_route(conn, route_id, {"archived": archived})
+            return redirect(url_for("view_route", route_id=route_id))
         if "authorDelete" in request.form:
             image_url = route["image_url"]
             sql_routes.del_route(conn, route_id)  # transazione DB prima

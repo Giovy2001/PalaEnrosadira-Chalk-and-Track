@@ -31,6 +31,8 @@ def render_home_explore() -> ResponseReturnValue:
 
     conn = global_values.get_connection()
     routes = sql_routes.search_routes(
-        conn, excluded_ids=completed_route_ids(conn, auth.current_username())
+        conn,
+        excluded_ids=completed_route_ids(conn, auth.current_username()),
+        archived=False,
     )
     return render_template("home/explore.html", routes=routes, empty=not routes)

@@ -37,6 +37,10 @@
   aspect-ratio: 4 / 3;
 }
 
+.route-card--archived img {
+  filter: grayscale(1);
+}
+
 .card-date {
   display: block;
   padding: var(--space-3) var(--space-4) var(--space-4);
