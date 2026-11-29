@@ -143,6 +143,12 @@ def test_create_controls_share_row_and_form_fields_are_spaced():
     assert ".route-form" in create
 
 
+def test_grade_badge_uses_grade_not_v_grade():
+    for path in TEMPLATES.rglob("*.html"):
+        assert "V-grade" not in path.read_text(encoding="utf-8"), path
+    assert "<small>Grade</small>" in (TEMPLATES / "view.html").read_text(encoding="utf-8")
+
+
 def test_route_view_allows_pinch_zoom():
     view = _css("view.css")
     assert ".route-hero #holdContainer" in view

@@ -1,35 +1,53 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - Esplora{% endblock %}
+{% block viewport %}<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">{% endblock %}
+{% block body_class %} class="explore-page"{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/home/explore.css') }}">{% endblock %}
+{% block scripts %}
+<script>window.EXPLORE_ROUTES = {{ routes | tojson }};</script>
+<script src="{{ url_for('static', filename='js/explore.js') }}" defer></script>
+{% endblock %}
 {% block content %}
-<div class="page centerblock">
-  {% if not empty %}
-  <a class="btn btn--ghost fullscreen-toggle" href="{{ url_for('render_home_explore', fullscreen=(0 if fullscreen else 1)) }}">
-    <i class="fa-solid {% if fullscreen %}fa-grip{% else %}fa-expand{% endif %}" aria-hidden="true"></i>
-    {% if fullscreen %}Vista griglia{% else %}Schermo intero{% endif %}
-  </a>
-  {% endif %}
-
-  {% if empty %}
+{% if empty %}
+<main class="page explore-empty">
   <div class="panel panel--raised empty-panel">
     <span class="chip">Primo blocco</span>
     <p>Non ci sono blocchi da mostrare. Crea tu il primo!</p>
     <a class="btn btn--primary" href="{{ url_for('select_image') }}">Crea un blocco</a>
   </div>
-  {% else %}
-  <div class="explore-grid{% if fullscreen %} fullscreen{% endif %}">
-    {% for route in routes %}
-    <a href="{{ url_for('view_route', route_id=route.route_id) }}" class="explore-card route-card">
-      <span class="route-card__media">
-        <img src="{{ route.image_url }}" alt="Foto della via {{ route.route_name }}" loading="lazy">
-        <span class="route-card__overlay">
-          <span class="route-card__title">{{ route.route_name }}</span>
-          <span class="route-card__meta">{{ route.author }}{% if route.route_grade %} &middot; {{ route.route_grade }}{% endif %}</span>
-        </span>
-      </span>
+</main>
+{% else %}
+<main class="explore-feed" id="exploreFeed" aria-label="Feed dei blocchi">
+  <article class="explore-slide" data-route-id="{{ routes[0].route_id }}">
+    <div class="explore-slide__media">
+      <img src="{{ routes[0].image_url }}" alt="Foto della via {{ routes[0].route_name }}" draggable="false">
+    </div>
+    <div class="explore-slide__scrim" aria-hidden="true"></div>
+    <div class="explore-slide__info">
+      <div class="explore-slide__tag">
+        <i class="fa-solid fa-fire" aria-hidden="true"></i>
+        <span>Blocco</span>
+        {% if routes[0].route_grade %}<span class="grade-badge">{{ routes[0].route_grade }}</span>{% endif %}
+      </div>
+      <h1 class="explore-slide__title">{{ routes[0].route_name }}</h1>
+      <p class="explore-slide__author">
+        <i class="fa-solid fa-user" aria-hidden="true"></i>
+        Tracciato da {{ routes[0].author }}
+      </p>
+    </div>
+    <a class="explore-slide__open btn btn--primary"
+       href="{{ url_for('view_route', route_id=routes[0].route_id) }}"
+       aria-label="Apri la visualizzazione completa della via {{ routes[0].route_name }}">
+      <i class="fa-solid fa-expand" aria-hidden="true"></i>
+      <span>Apri la via</span>
     </a>
-    {% endfor %}
-  </div>
-  {% endif %}
-</div>
+  </article>
+
+  <p class="explore-hint" id="exploreHint" aria-hidden="true">
+    <i class="fa-solid fa-chevron-up"></i>
+    Scorri
+  </p>
+  <p class="visually-hidden" id="exploreLive" aria-live="polite"></p>
+</main>
+{% endif %}
 {% endblock %}

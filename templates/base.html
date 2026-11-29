@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% block viewport %}<meta name="viewport" content="width=device-width, initial-scale=1.0">{% endblock %}
   <meta name="theme-color" content="#0c0e10">
   <title>{% block title %}Chalk &amp; Track{% endblock %}</title>
 
@@ -39,7 +39,7 @@
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
-<body>
+<body{% block body_class %}{% endblock %}>
   <div class="background_color"></div>
   <div class="grain"></div>
 

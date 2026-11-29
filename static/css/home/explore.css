@@ -1,27 +1,179 @@
-/* Esplora: feed dei blocchi recenti. La shell resta gestita da body.css. */
+/* Esplora: feed verticale a schermo intero, in stile TikTok.
+   La barra di navigazione resta fuori dal feed e sempre visibile. */
 
-.centerblock {
-  text-align: center;
+body.explore-page {
+  height: 100vh;
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
 }
 
-.centerblock .section {
-  margin-block: var(--space-10) var(--space-8);
+body.explore-page .page {
+  max-width: none;
+  height: 100%;
 }
 
-.section-subtitle {
+.explore-feed {
+  --explore-backdrop: var(--surface-container-high);
+
+  position: fixed;
+  inset: 0 0 calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  background: var(--explore-backdrop);
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.explore-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--explore-backdrop);
+  transform: translateY(0);
+  transition: transform 320ms var(--ease);
+  will-change: transform;
+}
+
+.explore-slide.is-below {
+  transform: translateY(100%);
+}
+
+.explore-slide.is-above {
+  transform: translateY(-100%);
+}
+
+.explore-slide__media {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* La foto resta sempre intera e centrata, senza scroll e senza zoom. */
+.explore-slide__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Il bordo superiore della foto sfuma nello sfondo invece di tagliare netto. */
+.explore-slide__media::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16%;
+  background: linear-gradient(to bottom, var(--explore-backdrop), transparent);
+  pointer-events: none;
+}
+
+.explore-slide__scrim {
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--explore-backdrop) 88%, transparent)
+  );
+  pointer-events: none;
+}
+
+.explore-slide__info {
+  position: absolute;
+  left: max(var(--space-5), env(safe-area-inset-left, 0px));
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: min(30rem, calc(100% - 8rem));
+  text-shadow: 0 2px 12px rgb(0 0 0 / 65%);
+}
+
+.explore-slide__tag {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--tertiary);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.explore-slide__tag .grade-badge {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-body-md);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.explore-slide__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.explore-slide__author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
   color: var(--on-surface-variant);
-  font-size: var(--text-body-lg);
+  font-size: var(--text-body-md);
 }
 
-.centerblock h1,
-.centerblock h2,
-.centerblock h3 {
-  font-weight: inherit;
+.explore-slide__open {
+  position: absolute;
+  right: max(var(--space-5), env(safe-area-inset-right, 0px));
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  box-shadow: var(--shadow-warm);
 }
 
-.fullscreen-toggle {
-  margin-bottom: var(--space-4);
+.explore-hint {
+  position: absolute;
+  top: max(var(--space-4), env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--explore-backdrop) 55%, transparent);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity var(--duration) var(--ease);
+}
+
+.explore-feed.has-navigated .explore-hint {
+  opacity: 0;
+}
+
+.explore-empty {
+  display: grid;
+  place-items: center;
+}
+
+.explore-empty .empty-panel {
+  margin: 0;
 }
 
 .empty-panel {
@@ -30,7 +182,6 @@
   align-items: center;
   gap: var(--space-4);
   max-width: 24rem;
-  margin: var(--space-8) auto;
   text-align: center;
 }
 
@@ -39,55 +190,25 @@
   color: var(--on-surface-variant);
 }
 
-.explore-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: var(--space-4);
-  margin-top: var(--space-4);
-  text-align: left;
-}
-
-.explore-card {
-  min-height: 0;
-}
-
-.explore-card .route-card__media {
-  aspect-ratio: 4 / 3;
-}
-
-.explore-grid.fullscreen {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  max-height: calc(100vh - var(--nav-height) - var(--space-10));
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-}
-
-.explore-grid.fullscreen .explore-card {
-  scroll-snap-align: start;
-  min-height: calc(100vh - var(--nav-height) - var(--space-10));
-}
-
-.explore-grid.fullscreen .route-card__media {
-  height: 100%;
-  aspect-ratio: auto;
-}
-
-.explore-grid.fullscreen .route-card__media img {
-  object-fit: contain;
-}
-
 @media (max-width: 480px) {
-  .explore-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
+  .explore-slide__info {
+    left: var(--space-4);
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100% - 7rem);
   }
 
-  .explore-grid.fullscreen {
-    max-height: calc(100vh - var(--nav-height) - var(--space-8));
+  .explore-slide__title {
+    font-size: clamp(1.35rem, 7vw, 1.75rem);
   }
 
-  .explore-grid.fullscreen .explore-card {
-    min-height: calc(100vh - var(--nav-height) - var(--space-8));
+  .explore-slide__author {
+    font-size: var(--text-label-md);
+  }
+
+  .explore-slide__open {
+    right: var(--space-4);
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    padding-inline: var(--space-3);
+    font-size: var(--text-label-md);
   }
 }

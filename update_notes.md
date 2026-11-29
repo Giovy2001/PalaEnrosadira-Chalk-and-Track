@@ -303,10 +303,12 @@ TODO UPDATE #5 - Archivio
 
 TODO UPDATE #6 - Esplora
 
-    [x] Feed dei blocchi in evidenza
     [x] Solo blocchi non completati dall'utente autenticato
-    [x] Più recenti in testa e coda mescolata
-    [x] Fullscreen stile TikTok
+    [x] Esplora esclusivamente a schermo intero, senza vista griglia
+    [x] Feed stile TikTok: swipe/scorri verticale per cambiare blocco
+    [x] Blocco casuali senza fine: al termine la sequenza ricomincia
+    [x] Foto intera e centrata, senza scroll né zoom
+    [x] Titolo, tracciatore e pulsante per aprire la visualizzazione completa
     [x] Stato vuoto esplicito con invito a creare un blocco
 
 
