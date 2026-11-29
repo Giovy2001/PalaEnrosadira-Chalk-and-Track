@@ -313,13 +313,20 @@
 .legend {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-4);
 }
 
 .legend-column {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+}
+
+.legend-column__title {
+  margin: 0 0 var(--space-1);
 }
 
 .legend-item {
@@ -353,6 +360,15 @@
   }
 
   .legend {
-    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .legend-column {
+    padding: var(--space-3);
+  }
+
+  .legend-item {
+    gap: var(--space-2);
+    font-size: var(--text-label-md);
   }
 }

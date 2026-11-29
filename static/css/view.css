@@ -17,6 +17,15 @@
   display: block;
 }
 
+/* In vista le prese sono solo lette: il pinch-zoom deve restare disponibile. */
+.route-hero #holdContainer {
+  touch-action: pan-y pinch-zoom;
+}
+
+.route-hero .hold {
+  touch-action: auto;
+}
+
 img#routeImage {
   display: block;
   width: 100%;

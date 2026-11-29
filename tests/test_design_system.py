@@ -100,6 +100,7 @@ def test_nav_icon_sits_one_text_height_above_label():
     nav = _css("bottom-nav.css")
     assert "height: 1.5rem" in nav
     assert "gap: 1em" in nav
+    assert "line-height: var(--leading-label-md)" in nav
     assert "padding: var(--space-3) var(--space-2) var(--space-1)" in nav
 
 
@@ -140,3 +141,21 @@ def test_create_controls_share_row_and_form_fields_are_spaced():
     assert "#holdsForm .controls" in create
     assert "flex-wrap: nowrap" in create
     assert ".route-form" in create
+
+
+def test_route_view_allows_pinch_zoom():
+    view = _css("view.css")
+    assert ".route-hero #holdContainer" in view
+    assert "touch-action: pan-y pinch-zoom" in view
+    assert ".route-hero .hold" in view
+    assert "touch-action: none" in _css("create.css")
+
+
+def test_legend_keeps_two_separate_columns_on_mobile():
+    components = _css("components.css")
+    assert "grid-template-columns: repeat(2, minmax(0, 1fr))" in components
+    assert ".legend-column__title" in components
+    assert ".legend-column" in components
+    html = (TEMPLATES / "view.html").read_text(encoding="utf-8")
+    assert html.count('class="legend-column"') == 2
+    assert ">Colori<" in html and ">Lettere<" in html

@@ -1,3 +1,12 @@
+# UPDATE #19 - Vista blocco e legenda ✅
+
+    [x] Pinch-zoom riabilitato nella vista del blocco: `touch-action` sovrascritto
+        solo dentro `.route-hero`, mantenendo il drag bloccato in creazione
+    [x] Legenda sempre su due colonne separate ("Colori" e "Lettere"), anche su
+        telefono, con pannelli distinti e intestazioni dedicate
+    [x] Nav: dimensione del testo e gap impostati su 0 per ridurre lo spazio tra
+        l'icona e il testo
+
 # UPDATE #18 - Allineamenti UI ✅
 
     [x] Bottom nav: icona abbassata e distanziata dall'etichetta di una dimensione
