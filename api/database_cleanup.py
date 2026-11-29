@@ -1,16 +1,17 @@
-"""Serverless cron: rimuove route orfane e immagini non referenziate."""
+"""Serverless cron: rimuove bozze scadute e immagini non referenziate."""
 
 from __future__ import annotations
 
 import hmac
 import logging
+from datetime import datetime, timedelta, timezone
 
 import global_values
 import settings
 from flask import Flask, abort, jsonify, request
 from flask.typing import ResponseReturnValue
 from scripts import image_handler
-from scripts.database_sql import sql_routes
+from scripts.database_sql import sql_pending, sql_routes
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -22,38 +23,90 @@ def _normalize(url: str) -> str:
     return str(url).replace("\\", "/").lower()
 
 
+def _parse_timestamp(value: object) -> datetime | None:
+    """Converte un timestamp ISO in UTC, oppure None se non valido."""
+
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 def database_cleanup() -> int:
-    """Rimuove route orfane e immagini non referenziate, contando le azioni."""
+    """Rimuove bozze scadute e immagini orfane, contando le azioni."""
 
     conn = global_values.get_connection()
-    images_urls = image_handler.list()
-    database_entries = sql_routes.get_all_routes(conn)
-    # Se l'elenco immagini è vuoto per un errore temporaneo del backend, non
-    # cancellare tutte le route: è più sicuro non fare nulla e riprovare.
-    if database_entries and not images_urls:
+    try:
+        items = image_handler.list_items()
+    except RuntimeError:
+        # Un elenco parziale non può essere usato per cancellare file.
+        logger.warning("Elenco immagini incompleto: pulizia annullata")
+        return 0
+
+    routes = sql_routes.get_all_routes(conn)
+    drafts = sql_pending.get_all(conn)
+    # Se l'elenco immagini è vuoto per un errore temporaneo del backend,
+    # non cancellare nulla: è più sicuro non fare nulla e riprovare.
+    if (routes or drafts) and not items:
         logger.warning("Nessuna immagine trovata: pulizia annullata")
         return 0
+
     database_urls = {
         _normalize(entry["image_url"])
-        for entry in database_entries
+        for entry in routes
         if entry.get("image_url")
     }
+    draft_urls = {
+        _normalize(draft["image_url"])
+        for draft in drafts
+        if draft.get("image_url")
+    }
+    protected = database_urls | draft_urls
+    normalized_items = {_normalize(item["url"]): item for item in items}
+    cutoff = datetime.now(timezone.utc) - timedelta(
+        days=settings.PENDING_IMAGE_TTL_DAYS
+    )
 
     cleanup_actions = 0
-    for entry in database_entries:
-        image_url = entry.get("image_url")
-        if not image_url:
+    for draft in drafts:
+        created = _parse_timestamp(draft.get("created_at"))
+        if created is None or created >= cutoff:
             continue
-        if _normalize(image_url) not in {_normalize(url) for url in images_urls}:
-            logger.info("Cancello route orfana %s", entry["route_id"])
-            sql_routes.del_route(conn, entry["route_id"])
+        url = draft["image_url"]
+        normalized = _normalize(url)
+        # Una foto finalizzata non va mai cancellata: togliamo solo la bozza.
+        if normalized in database_urls or normalized not in normalized_items:
+            logger.info("Cancello bozza orfana %s", draft["draft_id"])
+            sql_pending.delete(conn, draft["draft_id"])
             cleanup_actions += 1
-
-    for url in images_urls:
-        if _normalize(url) not in database_urls:
-            logger.info("Cancello immagine orfana %s", url)
+            continue
+        logger.info("Cancello bozza scaduta %s", draft["draft_id"])
+        sql_pending.delete(conn, draft["draft_id"])
+        try:
             image_handler.delete(url)
-            cleanup_actions += 1
+        except (ValueError, RuntimeError):
+            logger.warning("Impossibile eliminare l'immagine %s", url, exc_info=True)
+        cleanup_actions += 1
+
+    for item in items:
+        url = item["url"]
+        if _normalize(url) in protected:
+            continue
+        uploaded = _parse_timestamp(item.get("uploaded_at"))
+        if uploaded is None or uploaded >= cutoff:
+            continue
+        logger.info("Cancello immagine orfana %s", url)
+        try:
+            image_handler.delete(url)
+        except (ValueError, RuntimeError):
+            logger.warning("Impossibile eliminare l'immagine %s", url, exc_info=True)
+            continue
+        cleanup_actions += 1
 
     return cleanup_actions
 

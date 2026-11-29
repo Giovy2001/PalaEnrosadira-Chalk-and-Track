@@ -143,6 +143,20 @@ def test_create_controls_share_row_and_form_fields_are_spaced():
     assert ".route-form" in create
 
 
+def test_upload_page_keeps_readable_spacing():
+    create = _css("create.css")
+    html = (TEMPLATES / "select_image.html").read_text(encoding="utf-8")
+    assert 'class="page narrow-page upload-page"' in html
+    for selector in (
+        ".upload-page .stepper",
+        ".upload-page #uploadForm",
+        ".upload-page .form-hint",
+        ".upload-page .draft-grid",
+        ".upload-page #imageInput:focus-visible",
+    ):
+        assert selector in create
+
+
 def test_grade_badge_uses_grade_not_v_grade():
     for path in TEMPLATES.rglob("*.html"):
         assert "V-grade" not in path.read_text(encoding="utf-8"), path

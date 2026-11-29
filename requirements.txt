@@ -4,3 +4,4 @@ itsdangerous==2.2.0
 libsql==0.1.11
 vercel_blob==0.4.2
 Pillow==12.1.1
+python-dotenv==1.2.4

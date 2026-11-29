@@ -174,6 +174,18 @@ def get_route(conn: libsql.Connection, route_id: int) -> dict | None:
     return format_table(route) if route else None
 
 
+def has_image_url(conn: libsql.Connection, image_url: str) -> bool:
+    """Indica se l'immagine è già usata da una route finalizzata."""
+
+    if not image_url:
+        return False
+    cursor = conn.cursor()
+    row = cursor.execute(
+        "SELECT 1 FROM routes WHERE image_url = ? LIMIT 1", (image_url,)
+    ).fetchone()
+    return row is not None
+
+
 def get_routes_from_author(conn: libsql.Connection, author: str) -> list[dict]:
     """Restituisce tutte le route create da un autore."""
 

@@ -8,8 +8,8 @@ body {
   display: none;
 }
 
-.upload-info {
-  margin-block: var(--space-3);
+.upload-page .upload-info {
+  margin: 0;
 }
 
 /* Annulla e Continua condividono forma e dimensione. */
@@ -21,6 +21,70 @@ body {
 .controls--split .btn {
   flex: 1 1 0;
   min-width: 0;
+}
+
+/* Upload: ritmo verticale, input invitante e testo mai attaccato ai controlli. */
+.upload-page .stepper {
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+}
+
+.upload-page .stepper li {
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
+.upload-page .alert--error {
+  margin-bottom: var(--space-5);
+}
+
+.upload-page #uploadForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.upload-page .upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.upload-page .upload-label i {
+  color: var(--primary);
+  font-size: var(--text-body-md);
+}
+
+.upload-page #imageInput {
+  min-height: 3.25rem;
+  padding: var(--space-3);
+  border: 1px dashed color-mix(in srgb, var(--outline-variant) 60%, transparent);
+  background-color: var(--surface-container-highest);
+}
+
+.upload-page #imageInput:hover {
+  border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+}
+
+.upload-page #imageInput:focus-visible {
+  border-color: color-mix(in srgb, var(--secondary) 65%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--secondary) 15%, transparent);
+}
+
+.upload-page #imageInput::file-selector-button {
+  min-height: 2.5rem;
+  margin-right: var(--space-4);
+}
+
+.upload-page .form-hint {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+.upload-page .controls--split .btn {
+  white-space: nowrap;
 }
 
 /* Spaziatura regolare tra le intestazioni e il campo precedente. */
@@ -113,6 +177,61 @@ img#routeImage {
 
 .route-author strong {
   color: var(--on-surface);
+}
+
+.upload-page .draft-panel {
+  margin-top: var(--space-6);
+}
+
+.draft-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upload-page .draft-grid {
+  margin-top: var(--space-4);
+}
+
+.draft-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+  overflow: hidden;
+}
+
+.draft-card__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 7 / 10;
+  object-fit: cover;
+  background-color: var(--surface-container-lowest);
+}
+
+.draft-card__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.draft-card__actions form {
+  display: flex;
+  min-width: 0;
+}
+
+.draft-card__actions .btn {
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--space-3);
 }
 
 @media (max-width: 480px) {

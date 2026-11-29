@@ -25,6 +25,7 @@ _TABLES = (
     "betas",
     "claim_requests",
     "holds",
+    "pending_images",
     "routes",
     "users",
     "schema_migrations",

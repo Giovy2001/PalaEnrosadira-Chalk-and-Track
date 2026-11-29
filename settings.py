@@ -10,6 +10,12 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+# Carica .env solo se presente. Le variabili già esportate nella shell (o
+# iniettate da Vercel) hanno sempre la priorità: override resta disattivato.
+load_dotenv()
+
 # Vercel imposta sempre VERCEL o VERCEL_ENV. Se siamo serverless la modalità
 # predefinita è produzione, indipendentemente da APP_ENV.
 IS_VERCEL: bool = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
@@ -27,6 +33,10 @@ if not SECRET_KEY:
 
 # Per il cron di pulizia: se non impostato, l'endpoint è disabilitato.
 CRON_SECRET: str = os.getenv("CRON_SECRET", "")
+
+# Le bozze di immagini e gli upload orfani vengono rimossi solo dopo questo
+# numero di giorni: evita di cancellare una foto mentre è ancora in creazione.
+PENDING_IMAGE_TTL_DAYS: int = max(1, int(os.getenv("PENDING_IMAGE_TTL_DAYS", "7")))
 
 # Migrazione una tantum: consente a un profilo storico senza token di reclamare
 # il proprio username. Di default attivo solo in locale: in produzione va

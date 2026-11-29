@@ -12,9 +12,11 @@ Web app semi-ufficiale di **PalaEnrosadira** per tracciare, esplorare e condivid
 - Cambio colore del profilo (8 colori) sincronizzato con il database.
 - Trasferimento del profilo tra dispositivi con codice monouso (utile per l'app aggiunta a Home su iOS).
 - Recupero ownership con richiesta approvata o rifiutata dagli admin configurati in `ADMIN_USERS`.
+- Admin: pubblicazione di blocchi per conto di qualsiasi utente, con attribuzione dei punti al tracciatore scelto.
 
 ### 🧩 Blocchi di Boulder
 - Creazione in tre passaggi: foto → prese → nome/grado/descrizione.
+- Foto caricate ma non finalizzate restano come bozze: riprendi o scarta dalla fase foto.
 - Selezione e drag delle prese con tipologia (start, middle, zone, top) e vincoli (piede, solo mani, ecc.).
 - Grado opzionale, modificabile in seguito.
 - Visualizzazione dettagli con legenda e bete: gli utenti autenticati possono aggiungerle, solo l'autore del blocco può modificarle ed eliminarle.
@@ -33,7 +35,7 @@ Web app semi-ufficiale di **PalaEnrosadira** per tracciare, esplorare e condivid
 
 **Frontend**: HTML + Jinja2 (template base condiviso), CSS statici, JavaScript vanilla.
 
-**Deploy**: Vercel serverless (`@vercel/python`), cron settimanale di pulizia.
+**Deploy**: Vercel serverless (`@vercel/python`), cron settimanale di pulizia delle bozze scadute e dei blob orfani.
 
 ---
 
@@ -46,6 +48,10 @@ pip install -r requirements-dev.txt
 cp .env.example .env            # compilare SECRET_KEY (obbligatoria anche in locale)
 python main.py                  # http://127.0.0.1:8080
 ```
+
+Il file `.env` viene caricato automaticamente all'avvio. Le variabili già
+presenti nella shell hanno la priorità su quelle del file; su Vercel non serve
+un `.env`: le variabili vanno configurate nel pannello del progetto.
 
 La modalità locale viene rilevata da `APP_ENV=local` (predefinito fuori da Vercel).
 Il database locale si trova in `static/local_database/sql_database.db`.
@@ -82,8 +88,9 @@ automaticamente l'ambiente serverless e usa Turso + Blob.
 | `TURSO_AUTH_TOKEN` | Token di autenticazione Turso |
 | `BLOB_READ_WRITE_TOKEN` | Token di Vercel Blob |
 | `CRON_SECRET` | Segreto per il cron di pulizia; se vuoto il cron è disabilitato |
+| `PENDING_IMAGE_TTL_DAYS` | Giorni di grazia prima che bozze e blob orfani siano eliminati (default 7) |
 | `ALLOW_LEGACY_CLAIM` | `1` solo per la migrazione una tantum dei profili senza token, poi `0` |
-| `ADMIN_USERS` | Username separati da virgole autorizzati ad approvare i recuperi profilo; se vuoto l'area admin è disabilitata |
+| `ADMIN_USERS` | Username separati da virgole autorizzati ad approvare i recuperi profilo e a pubblicare vie per conto di altri utenti; se vuoto l'area admin è disabilitata |
 
 Generare i segreti con:
 

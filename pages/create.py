@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 
 from flask import redirect, render_template, request, session, url_for
 from flask.typing import ResponseReturnValue
@@ -11,8 +12,24 @@ import global_values
 import settings
 from route_constants import GRADES, POINTS_PER_CREATED_ROUTE
 from scripts import image_handler
-from scripts.database_sql import sql_holds, sql_routes, sql_users
+from scripts.database_sql import sql_holds, sql_pending, sql_routes, sql_users
 from utils import auth
+
+logger = logging.getLogger(__name__)
+
+
+def _select_image_page(
+    error: str | None = None, status: int = 200
+) -> ResponseReturnValue:
+    """Renderizza la fase foto con le bozze dell'utente corrente."""
+
+    username = auth.current_username()
+    drafts = (
+        sql_pending.get_for_author(global_values.get_connection(), username)
+        if username
+        else []
+    )
+    return render_template("select_image.html", drafts=drafts, error=error), status
 
 
 def select_image() -> ResponseReturnValue:
@@ -22,24 +39,64 @@ def select_image() -> ResponseReturnValue:
         username = auth.require_user()
         upload = request.files.get("image")
         if upload is None or not upload.filename:
-            return render_template(
-                "select_image.html", error="Seleziona un'immagine prima di continuare"
-            ), 400
+            return _select_image_page("Seleziona un'immagine prima di continuare", 400)
         if (upload.mimetype or "").lower() not in settings.ALLOWED_UPLOAD_FORMATS:
-            return render_template(
-                "select_image.html",
-                error="Formato immagine non supportato: usa JPEG, PNG, WebP, GIF o AVIF",
-            ), 400
+            return _select_image_page(
+                "Formato immagine non supportato: usa JPEG, PNG, WebP, GIF o AVIF", 400
+            )
         try:
             image_url = image_handler.put(upload.filename, upload.read())
         except (ValueError, RuntimeError) as exc:
-            return render_template("select_image.html", error=str(exc)), 400
+            return _select_image_page(str(exc), 400)
+
+        conn = global_values.get_connection()
+        try:
+            draft = sql_pending.add(conn, username, image_url)
+        except (ValueError, RuntimeError) as exc:
+            image_handler.delete(image_url)
+            return _select_image_page(str(exc), 400)
 
         session["pending_image_url"] = image_url
+        session["pending_draft_id"] = draft["draft_id"]
         session.pop("pending_holds", None)
         return redirect(url_for("create_route"))
 
-    return render_template("select_image.html")
+    return _select_image_page()
+
+
+def resume_image(draft_id: int) -> ResponseReturnValue:
+    """Riprende una bozza di immagine portando al posizionamento prese."""
+
+    draft, _ = auth.require_draft_author(draft_id)
+    session["pending_image_url"] = draft["image_url"]
+    session["pending_draft_id"] = draft["draft_id"]
+    session.pop("pending_holds", None)
+    sql_pending.touch(global_values.get_connection(), draft_id)
+    return redirect(url_for("create_route"))
+
+
+def discard_image(draft_id: int) -> ResponseReturnValue:
+    """Scarta una bozza: rimuove il record e poi l'immagine salvata."""
+
+    draft, _ = auth.require_draft_author(draft_id)
+    conn = global_values.get_connection()
+    if sql_routes.has_image_url(conn, draft["image_url"]):
+        return _select_image_page(
+            "Questa foto è già associata a una via: non può essere scartata.", 400
+        )
+
+    sql_pending.delete(conn, draft_id)
+    try:
+        image_handler.delete(draft["image_url"])
+    except (ValueError, RuntimeError):
+        # Il cron rimuoverà eventuali residui: la bozza è già stata tolta dal DB.
+        logger.warning("Impossibile eliminare l'immagine della bozza %s", draft_id, exc_info=True)
+
+    if session.get("pending_draft_id") == draft_id:
+        session.pop("pending_image_url", None)
+        session.pop("pending_draft_id", None)
+        session.pop("pending_holds", None)
+    return redirect(url_for("select_image"))
 
 
 def create_route() -> ResponseReturnValue:
@@ -72,12 +129,64 @@ def create_route() -> ResponseReturnValue:
                 error=f"Prese non valide: {exc}",
             ), 400
 
+        draft_id = session.get("pending_draft_id")
+        if draft_id:
+            sql_pending.touch(global_values.get_connection(), draft_id)
         session["pending_holds"] = validated
         return redirect(url_for("save_route"))
 
     return render_template(
         "create_route.html", data={"image_url": image_url, "holds_array": []}
     )
+
+
+def _is_admin(username: str | None) -> bool:
+    """Indica se l'utente corrente può pubblicare per conto di altri."""
+
+    return bool(username and username in settings.ADMIN_USERS)
+
+
+def _author_choices(viewer: str | None) -> list[str]:
+    """Restituisce gli utenti selezionabili come autore (solo per gli admin)."""
+
+    if not _is_admin(viewer):
+        return []
+    users = sql_users.get_all_users(global_values.get_connection())
+    names = {user["user_name"] for user in users if user.get("user_name")}
+    return sorted(names, key=str.casefold)
+
+
+def _resolve_author(
+    viewer: str, requested_author: str | None
+) -> tuple[str | None, str | None]:
+    """Sceglie l'autore della via: l'admin può indicare un altro utente."""
+
+    requested = (requested_author or "").strip()
+    if not _is_admin(viewer) or not requested:
+        return viewer, None
+
+    user = sql_users.get_user(global_values.get_connection(), requested)
+    if not user.get("exist"):
+        return None, "Utente selezionato non valido"
+    return user["user_name"], None
+
+
+def _render_save_route(
+    viewer: str | None,
+    selected_author: str | None,
+    error: str | None = None,
+    status: int = 200,
+) -> ResponseReturnValue:
+    """Renderizza la finalizzazione con la lista autori corretta per il ruolo."""
+
+    return render_template(
+        "save_route.html",
+        route_object=None,
+        error=error,
+        author=selected_author or viewer,
+        authors=_author_choices(viewer),
+        grades=GRADES,
+    ), status
 
 
 def save_route() -> ResponseReturnValue:
@@ -88,35 +197,28 @@ def save_route() -> ResponseReturnValue:
     username = auth.current_username()
 
     if request.method == "POST":
-        username = auth.require_user()
+        viewer = auth.require_user()
+        author, author_error = _resolve_author(viewer, request.form.get("author"))
+        if author_error:
+            return _render_save_route(viewer, viewer, author_error, 400)
+
         route_name = (request.form.get("routeName") or "").strip()
         grade = request.form.get("routeGrade") or None
         description = request.form.get("routeDescription") or ""
 
         if not route_name:
-            return render_template(
-                "save_route.html",
-                route_object=None,
-                error="Il nome della via è obbligatorio",
-                author=username,
-                grades=GRADES,
-            ), 400
+            return _render_save_route(
+                viewer, author, "Il nome della via è obbligatorio", 400
+            )
         if grade and grade not in GRADES:
-            return render_template(
-                "save_route.html",
-                route_object=None,
-                error="Grado non valido",
-                author=username,
-                grades=GRADES,
-            ), 400
+            return _render_save_route(viewer, author, "Grado non valido", 400)
         if not image_url or not isinstance(holds, list) or not holds:
-            return render_template(
-                "save_route.html",
-                route_object=None,
-                error="Sessione di creazione scaduta: ricarica la foto e le prese",
-                author=username,
-                grades=GRADES,
-            ), 400
+            return _render_save_route(
+                viewer,
+                author,
+                "Sessione di creazione scaduta: ricarica la foto e le prese",
+                400,
+            )
 
         try:
             conn = global_values.get_connection()
@@ -124,30 +226,24 @@ def save_route() -> ResponseReturnValue:
                 conn,
                 {
                     "route_name": route_name,
-                    "author": username,  # l'autore viene dalla sessione, non dal form
+                    "author": author,
                     "route_grade": grade,
                     "route_description": description,
                     "image_url": image_url,
                 },
                 holds,
             )
-            sql_users.add_points(conn, username, POINTS_PER_CREATED_ROUTE)
+            # Punti attribuiti all'autore a cui viene intestata la via.
+            sql_users.add_points(conn, author, POINTS_PER_CREATED_ROUTE)
+            draft_id = session.get("pending_draft_id")
+            if draft_id:
+                sql_pending.delete(conn, draft_id)
         except ValueError as exc:
-            return render_template(
-                "save_route.html",
-                route_object=None,
-                error=str(exc),
-                author=username,
-                grades=GRADES,
-            ), 400
+            return _render_save_route(viewer, author, str(exc), 400)
 
         session.pop("pending_image_url", None)
+        session.pop("pending_draft_id", None)
         session.pop("pending_holds", None)
         return redirect(url_for("render_home_archive"))
 
-    return render_template(
-        "save_route.html",
-        route_object=None,
-        author=username,
-        grades=GRADES,
-    )
+    return _render_save_route(username, username)

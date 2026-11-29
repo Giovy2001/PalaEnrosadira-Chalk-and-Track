@@ -15,12 +15,13 @@ from scripts.database_sql import (
     sql_access,
     sql_betas,
     sql_holds,
+    sql_pending,
     sql_routes,
     sql_users,
 )
 from scripts.database_sql.transaction import atomic
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 
 def _columns(conn: libsql.Connection, table: str) -> set[str]:
@@ -166,12 +167,22 @@ def _migration_5(conn: libsql.Connection) -> None:
         conn.cursor().execute(statement)
 
 
+def _migration_6(conn: libsql.Connection) -> None:
+    """Aggiunge l'indice per le bozze di immagini per autore e data."""
+
+    conn.cursor().execute(
+        "CREATE INDEX IF NOT EXISTS idx_pending_images_author_created "
+        "ON pending_images(author, created_at)"
+    )
+
+
 MIGRATIONS = {
     1: _migration_1,
     2: _migration_2,
     3: _migration_3,
     4: _migration_4,
     5: _migration_5,
+    6: _migration_6,
 }
 
 
@@ -184,6 +195,7 @@ def run_migrations(conn: libsql.Connection) -> None:
     sql_users.init_users_table(conn)
     sql_betas.init_betas_table(conn)
     sql_access.init_access_tables(conn)
+    sql_pending.init_pending_images_table(conn)
 
     conn.cursor().execute(
         "CREATE TABLE IF NOT EXISTS schema_migrations("

@@ -55,7 +55,19 @@
       <textarea id="routeDescription" name="routeDescription" rows="4" placeholder="Descrizione della via"></textarea>
     </label>
 
+    {% if is_admin %}
+    <label class="field" for="routeAuthor">
+      <span class="cell-title">Pubblica come</span>
+      <select id="routeAuthor" name="author" required>
+        {% for user_name in authors %}
+        <option value="{{ user_name }}" {% if user_name == author %}selected{% endif %}>{{ user_name }}</option>
+        {% endfor %}
+      </select>
+      <span class="field__hint">La via e i punti saranno attribuiti all'utente selezionato.</span>
+    </label>
+    {% else %}
     <p class="route-author">Tracciatore: <strong>{{ author or current_user or 'Anonimo' }}</strong></p>
+    {% endif %}
 
     <div class="controls">
       <button id="finish" class="btn btn--primary" type="submit">

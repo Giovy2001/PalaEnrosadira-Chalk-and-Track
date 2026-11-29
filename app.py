@@ -108,6 +108,14 @@ def create_app() -> Flask:
         "/select_image", view_func=create.select_image, methods=["GET", "POST"]
     )
     app.add_url_rule(
+        "/resume_image_<int:draft_id>", view_func=create.resume_image, methods=["GET"]
+    )
+    app.add_url_rule(
+        "/discard_image_<int:draft_id>",
+        view_func=create.discard_image,
+        methods=["POST"],
+    )
+    app.add_url_rule(
         "/create_route", view_func=create.create_route, methods=["GET", "POST"]
     )
     app.add_url_rule(

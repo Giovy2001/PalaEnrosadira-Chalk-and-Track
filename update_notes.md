@@ -1,3 +1,23 @@
+# UPDATE #20 - Bozze foto e lente prese ✅
+
+    [x] Nuova tabella `pending_images`: ogni foto caricata e non finalizzata
+        diventa una bozza con autore e data, visibile nella fase "Seleziona foto"
+    [x] Bozze riprendibili dalla fase prese e scartabili con verifica di autore;
+        la foto non viene cancellata se è già usata da una via
+    [x] Finalizzazione: rimossa solo la bozza, l'immagine resta perché ora è
+        referenziata dalla route
+    [x] Cron di pulizia più sicuro: mai cancellate route, solo bozze scadute e
+        blob orfani con almeno 7 giorni di età (`PENDING_IMAGE_TTL_DAYS`)
+    [x] Pulizia annullata se l'elenco immagini è vuoto o la paginazione incompleta
+    [x] Lente di ingrandimento fissa (120 px) per la presa selezionata: foto
+        ingrandita + anello + constraint, visibile in creazione e modifica
+    [x] Schermata di caricamento foto rivista: spaziature coerenti tra stepper,
+        errori, input, messaggi, pulsanti e bozze; hint più leggibili, input
+        file con bordo tratteggiato e focus visibile
+    [x] Finalizzazione: gli admin possono scegliere qualsiasi utente come
+        tracciatore della via; nome, grado e punti vengono attribuiti
+        all'utente selezionato, con validazione lato server
+
 # UPDATE #19 - Vista blocco e legenda ✅
 
     [x] Pinch-zoom riabilitato nella vista del blocco: `touch-action` sovrascritto
