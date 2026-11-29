@@ -354,6 +354,46 @@
   font-weight: 700;
 }
 
+/* --- Link alle condizioni di utilizzo ------------------------------------- */
+.use-condition {
+  margin-top: var(--space-8);
+  text-align: center;
+}
+
+.use-condition__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color var(--duration) var(--ease),
+              color var(--duration) var(--ease);
+}
+
+.use-condition__link:hover {
+  background-color: var(--surface-container-high);
+  color: var(--primary);
+}
+
+.use-condition__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-highest);
+  color: var(--on-surface);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  line-height: 1;
+}
+
 @media (max-width: 480px) {
   .panel {
     padding: var(--space-4);

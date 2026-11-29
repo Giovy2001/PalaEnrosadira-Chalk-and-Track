@@ -45,34 +45,6 @@
   line-height: var(--leading-label-md);
 }
 
-.use-condition {
-  margin-top: var(--space-8);
-  text-align: center;
-}
-
-.use-condition a {
-  color: var(--on-surface-variant);
-  font-size: var(--text-body-md);
-  text-decoration: none;
-}
-
-.use-condition a:hover {
-  color: var(--primary);
-}
-
-.icon {
-  display: inline-grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: var(--radius-full);
-  background-color: var(--surface-container-highest);
-  color: var(--on-surface);
-  font-size: var(--text-label-md);
-  font-weight: 700;
-  vertical-align: -0.2em;
-}
-
 @media (max-width: 480px) {
   .archive-filters .field,
   .archive-filters .fuzzy-toggle,

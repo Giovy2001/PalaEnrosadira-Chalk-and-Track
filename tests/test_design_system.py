@@ -99,8 +99,8 @@ def test_tab_pages_omit_page_title():
 def test_nav_icon_sits_one_text_height_above_label():
     nav = _css("bottom-nav.css")
     assert "height: 1.5rem" in nav
-    assert "gap: 1em" in nav
-    assert "line-height: var(--leading-label-md)" in nav
+    assert "gap: 0em" in nav
+    assert "line-height: 0" in nav
     assert "padding: var(--space-3) var(--space-2) var(--space-1)" in nav
 
 

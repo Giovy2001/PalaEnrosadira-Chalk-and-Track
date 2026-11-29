@@ -50,8 +50,6 @@
     {% endfor %}
   </div>
 
-  <div class="use-condition">
-    <a href="{{ url_for('render_use_condition') }}"><span class="icon">i</span> Condizioni di utilizzo</a>
-  </div>
+  {% include "partials/use_condition_link.html" %}
 </div>
 {% endblock %}

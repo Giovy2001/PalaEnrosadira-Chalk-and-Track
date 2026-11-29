@@ -5,37 +5,80 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/return_button.css') }}">
 {% endblock %}
 {% block content %}
-<div class="page narrow-page">
-  <header class="section">
+<div class="page terms-page">
+  <h1 class="visually-hidden">Condizioni di utilizzo</h1>
+
+  <header class="terms-head">
     <p class="eyebrow">Documenti</p>
-    <h1 class="page-title">Condizioni di utilizzo</h1>
-    <p class="section-subtitle">Ultimo aggiornamento: 01/01/2026</p>
+    <p class="terms-updated">Ultimo aggiornamento: 01/01/2026</p>
   </header>
 
-  <article class="panel prose">
-    <h2 class="section-title">1. Accettazione dei termini</h2>
-    <p>Utilizzando questa applicazione accetti di rispettare le presenti condizioni di utilizzo.</p>
+  <div class="terms-grid">
+    <section class="panel terms-section terms-section--lead">
+      <div class="terms-section__head">
+        <span class="terms-section__number" aria-hidden="true">01</span>
+        <h2 class="terms-section__title">Accettazione dei termini</h2>
+      </div>
+      <div class="terms-section__body">
+        <p>Utilizzando questa applicazione accetti di rispettare le presenti condizioni di utilizzo.</p>
+      </div>
+    </section>
 
-    <h2 class="section-title">2. Uso consentito</h2>
-    <p>L'utente si impegna a utilizzare l'applicazione in modo lecito e conforme alle normative vigenti.</p>
+    <section class="panel terms-section">
+      <div class="terms-section__head">
+        <span class="terms-section__number" aria-hidden="true">02</span>
+        <h2 class="terms-section__title">Uso consentito</h2>
+      </div>
+      <div class="terms-section__body">
+        <p>L'utente si impegna a utilizzare l'applicazione in modo lecito e conforme alle normative vigenti.</p>
+      </div>
+    </section>
 
-    <h2 class="section-title">3. Contenuti vietati</h2>
-    <p>È severamente vietato:</p>
-    <ul>
-      <li>Caricare o condividere immagini che ritraggono persone identificabili senza il loro consenso.</li>
-      <li>Pubblicare informazioni personali proprie o di terzi.</li>
-      <li>Caricare contenuti offensivi, illegali o che violino diritti di terzi.</li>
-    </ul>
+    <section class="panel terms-section">
+      <div class="terms-section__head">
+        <span class="terms-section__number" aria-hidden="true">03</span>
+        <h2 class="terms-section__title">Contenuti vietati</h2>
+      </div>
+      <div class="terms-section__body">
+        <p>È severamente vietato:</p>
+        <ul>
+          <li>Caricare o condividere immagini che ritraggono persone identificabili senza il loro consenso.</li>
+          <li>Pubblicare informazioni personali proprie o di terzi.</li>
+          <li>Caricare contenuti offensivi, illegali o che violino diritti di terzi.</li>
+        </ul>
+      </div>
+    </section>
 
-    <h2 class="section-title">4. Responsabilità dell'utente</h2>
-    <p>L'utente è l'unico responsabile dei contenuti caricati e condivisi tramite l'applicazione.</p>
+    <section class="panel terms-section">
+      <div class="terms-section__head">
+        <span class="terms-section__number" aria-hidden="true">04</span>
+        <h2 class="terms-section__title">Responsabilità dell'utente</h2>
+      </div>
+      <div class="terms-section__body">
+        <p>L'utente è l'unico responsabile dei contenuti caricati e condivisi tramite l'applicazione.</p>
+      </div>
+    </section>
 
-    <h2 class="section-title">5. Limitazione di responsabilità</h2>
-    <p>Il gestore non è responsabile per danni derivanti dall'uso improprio del servizio.</p>
+    <section class="panel terms-section">
+      <div class="terms-section__head">
+        <span class="terms-section__number" aria-hidden="true">05</span>
+        <h2 class="terms-section__title">Limitazione di responsabilità</h2>
+      </div>
+      <div class="terms-section__body">
+        <p>Il gestore non è responsabile per danni derivanti dall'uso improprio del servizio.</p>
+      </div>
+    </section>
 
-    <h2 class="section-title">6. Modifiche</h2>
-    <p>Ci riserviamo il diritto di modificare queste condizioni in qualsiasi momento.</p>
-  </article>
+    <section class="panel terms-section">
+      <div class="terms-section__head">
+        <span class="terms-section__number" aria-hidden="true">06</span>
+        <h2 class="terms-section__title">Modifiche</h2>
+      </div>
+      <div class="terms-section__body">
+        <p>Ci riserviamo il diritto di modificare queste condizioni in qualsiasi momento.</p>
+      </div>
+    </section>
+  </div>
 </div>
 
 <div class="back"><a class="default-button" href="{{ url_for('render_home_archive') }}">Torna all'archivio</a></div>
