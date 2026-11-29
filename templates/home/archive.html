@@ -4,41 +4,54 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home/archive.css') }}">
 {% endblock %}
 {% block content %}
-<div class="title">
-  <h1>PalaEnrosadira</h1>
-  <h3>Chalk &amp; Track &middot; Archivio</h3>
-</div>
+<div class="page">
+  <form class="archive-filters panel" method="GET">
+    <label class="field">
+      <span class="cell-title">Nome</span>
+      <input type="text" name="name" placeholder="Cerca per nome" value="{{ filters.name }}" aria-label="Cerca per nome">
+    </label>
+    <label class="field">
+      <span class="cell-title">Autore</span>
+      <input type="text" name="author" placeholder="Autore" value="{{ filters.author }}" aria-label="Autore">
+    </label>
+    <label class="field">
+      <span class="cell-title">Grado</span>
+      <select name="grade" aria-label="Grado">
+        <option value="">Tutti i gradi</option>
+        {% for grade in grades %}
+        <option value="{{ grade }}"{% if filters.grade == grade %} selected{% endif %}>{{ grade }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="fuzzy-toggle">
+      <input type="checkbox" name="fuzzy" value="1"{% if filters.fuzzy %} checked{% endif %}>
+      Ricerca approssimata
+    </label>
+    <button class="btn btn--primary" type="submit">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      Filtra
+    </button>
+  </form>
 
-<form class="archive-filters" method="GET">
-  <input type="text" name="name" placeholder="Cerca per nome" value="{{ filters.name }}" aria-label="Cerca per nome">
-  <input type="text" name="author" placeholder="Autore" value="{{ filters.author }}" aria-label="Autore">
-  <select name="grade" aria-label="Grado">
-    <option value="">Tutti i gradi</option>
-    {% for grade in grades %}
-    <option value="{{ grade }}"{% if filters.grade == grade %} selected{% endif %}>{{ grade }}</option>
+  <div class="grid">
+    {% for route in routes %}
+    <a href="{{ url_for('view_route', route_id=route.route_id) }}" class="card route-card">
+      <span class="card__media">
+        <img src="{{ route.image_url }}" alt="Foto della via {{ route.route_name }}" loading="lazy">
+        <span class="route-card__overlay">
+          <span class="route-card__title">{{ route.route_name }}</span>
+          <span class="route-card__meta">{{ route.author }}{% if route.route_grade %} &middot; {{ route.route_grade }}{% endif %}</span>
+        </span>
+      </span>
+      <time class="card-date" datetime="{{ route.creation_date }}">{{ route.creation_date }}</time>
+    </a>
+    {% else %}
+    <p class="empty-state">Nessun blocco trovato. Prova a modificare i filtri.</p>
     {% endfor %}
-  </select>
-  <label class="fuzzy-toggle">
-    <input type="checkbox" name="fuzzy" value="1"{% if filters.fuzzy %} checked{% endif %}>
-    Ricerca approssimata
-  </label>
-  <button class="default-button" type="submit">Filtra</button>
-</form>
+  </div>
 
-<div class="grid">
-  {% for route in routes %}
-  <a href="{{ url_for('view_route', route_id=route.route_id) }}" class="card">
-    <img src="{{ route.image_url }}" alt="Foto della via {{ route.route_name }}">
-    <div class="card-title">{{ route.route_name }}</div>
-    <div class="card-author">{{ route.author }}{% if route.route_grade %} &middot; {{ route.route_grade }}{% endif %}</div>
-    <time class="card-date" datetime="{{ route.creation_date }}">{{ route.creation_date }}</time>
-  </a>
-  {% else %}
-  <p class="empty-state">Nessun blocco trovato. Prova a modificare i filtri.</p>
-  {% endfor %}
-</div>
-
-<div class="use-condition">
-  <a href="{{ url_for('render_use_condition') }}"><span class="icon">i</span> Condizioni di utilizzo</a>
+  <div class="use-condition">
+    <a href="{{ url_for('render_use_condition') }}"><span class="icon">i</span> Condizioni di utilizzo</a>
+  </div>
 </div>
 {% endblock %}

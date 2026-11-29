@@ -1,127 +1,93 @@
-/* Esplora: feed dei blocchi recenti. La body resta gestita da body.css. */
+/* Esplora: feed dei blocchi recenti. La shell resta gestita da body.css. */
 
 .centerblock {
-    text-align: center;
-    max-width: 900px;
-    margin: 0 auto;
+  text-align: center;
 }
 
-.title {
-    text-align: center;
-    margin-bottom: 1rem;
+.centerblock .section {
+  margin-block: var(--space-10) var(--space-8);
 }
 
-h1, h2, h3 {
-    margin-top: 0;
-    margin-bottom: 0;
-    font-weight: inherit;
+.section-subtitle {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-lg);
 }
 
-.container-under {
-    background-color: var(--dark);
-    color: var(--very-light);
-    border-left: 4px solid var(--secondary);
-    margin: 2rem auto;
-    max-width: 24rem;
-    padding: 2rem;
-    text-align: center;
-    font-size: 1.1rem;
-    letter-spacing: -0.5px;
-}
-
-.shadow {
-    box-shadow: 0 0 30px color-mix(in srgb, var(--secondary-light) 10%, transparent);
-}
-
-.explore-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
-    margin-top: 1rem;
-}
-
-.explore-card {
-    display: flex;
-    flex-direction: column;
-    background-color: var(--dark);
-    border: 2px solid white;
-    color: var(--very-light);
-    text-decoration: none;
-    overflow: hidden;
-    transition: transform 0.2s;
-}
-
-.explore-card:hover {
-    transform: scale(1.02);
-}
-
-.explore-card img {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-}
-
-.explore-card-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.5rem 0.75rem;
-    text-align: left;
-}
-
-.explore-card-body span {
-    font-size: 0.8rem;
-    color: var(--light);
+.centerblock h1,
+.centerblock h2,
+.centerblock h3 {
+  font-weight: inherit;
 }
 
 .fullscreen-toggle {
-    display: inline-block;
-    margin-top: 0.5rem;
-    font-size: 0.85rem;
+  margin-bottom: var(--space-4);
+}
+
+.empty-panel {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 24rem;
+  margin: var(--space-8) auto;
+  text-align: center;
+}
+
+.empty-panel p {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  text-align: left;
+}
+
+.explore-card {
+  min-height: 0;
+}
+
+.explore-card .route-card__media {
+  aspect-ratio: 4 / 3;
 }
 
 .explore-grid.fullscreen {
-    grid-template-columns: 1fr;
-    gap: 0;
-    max-height: calc(100vh - 90px);
-    overflow-y: auto;
-    scroll-snap-type: y mandatory;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-height: calc(100vh - var(--nav-height) - var(--space-10));
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
 }
 
 .explore-grid.fullscreen .explore-card {
-    scroll-snap-align: start;
-    min-height: calc(100vh - 90px);
+  scroll-snap-align: start;
+  min-height: calc(100vh - var(--nav-height) - var(--space-10));
 }
 
-.explore-grid.fullscreen .explore-card img {
-    height: auto;
-    max-height: calc(100vh - 180px);
-    object-fit: contain;
+.explore-grid.fullscreen .route-card__media {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.explore-grid.fullscreen .route-card__media img {
+  object-fit: contain;
 }
 
 @media (max-width: 480px) {
-    .centerblock {
-        padding-inline: 0;
-    }
+  .explore-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
 
-    .explore-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
+  .explore-grid.fullscreen {
+    max-height: calc(100vh - var(--nav-height) - var(--space-8));
+  }
 
-    .explore-card img {
-        height: 140px;
-    }
-
-    .explore-grid.fullscreen {
-        max-height: calc(100vh - 84px);
-    }
-
-    .explore-grid.fullscreen .explore-card {
-        min-height: calc(100vh - 84px);
-    }
-
-    .explore-grid.fullscreen .explore-card img {
-        max-height: calc(100vh - 164px);
-    }
+  .explore-grid.fullscreen .explore-card {
+    min-height: calc(100vh - var(--nav-height) - var(--space-8));
+  }
 }

@@ -3,38 +3,35 @@
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
 {% endblock %}
+{% block scripts %}
+<script>
+  window.TRANSFER_CODE = {{ code | tojson if code else 'null' }};
+</script>
+<script src="{{ url_for('static', filename='js/transfer_code.js') }}" defer></script>
+{% endblock %}
 {% block content %}
-<section class="profile-create-section">
-  <h2>Codice di trasferimento</h2>
+<div class="page narrow-page">
+  <header class="section">
+    <p class="eyebrow">Sincronizzazione</p>
+    <h1 class="page-title">Codice di trasferimento</h1>
+  </header>
 
   {% if error %}
-  <p class="form-error" role="alert">{{ error }}</p>
+  <p class="alert alert--error" role="alert">{{ error }}</p>
   {% else %}
-  <p class="form-hint">Apri l'app installata, scegli <strong>Recupera profilo</strong> e incolla questo codice. Così anche la PWA avrà accesso a <strong>{{ username }}</strong> senza perdere il profilo attuale.</p>
-  <code class="transfer-code" id="transferCode">{{ code }}</code>
-  <div class="controls">
-    <button class="default-button" id="copyTransferCode" type="button">Copia codice</button>
-  </div>
-  <p class="form-hint">Valido per un'ora e utilizzabile una sola volta.</p>
-  <script>
-    document.getElementById('copyTransferCode').addEventListener('click', async () => {
-      const code = {{ code | tojson }};
-      const button = document.getElementById('copyTransferCode');
-      try {
-        await navigator.clipboard.writeText(code);
-        button.textContent = 'Copiato';
-      } catch (_) {
-        const range = document.createRange();
-        range.selectNodeContents(document.getElementById('transferCode'));
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        button.textContent = 'Seleziona e copia';
-      }
-    });
-  </script>
+  <section class="panel">
+    <p class="form-hint">Apri l'app installata, scegli <strong>Recupera profilo</strong> e incolla questo codice. Così anche la PWA avrà accesso a <strong>{{ username }}</strong> senza perdere il profilo attuale.</p>
+    <code class="transfer-code" id="transferCode">{{ code }}</code>
+    <div class="controls">
+      <button class="btn btn--primary" id="copyTransferCode" type="button">
+        <i class="fa-solid fa-copy" aria-hidden="true"></i>
+        Copia codice
+      </button>
+    </div>
+    <p class="form-hint">Valido per un'ora e utilizzabile una sola volta.</p>
+  </section>
   {% endif %}
 
   <a class="back-link" href="{{ url_for('render_home_profile') }}">Torna al profilo</a>
-</section>
+</div>
 {% endblock %}

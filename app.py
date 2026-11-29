@@ -16,12 +16,7 @@ def _error_response(status: int, message: str) -> ResponseReturnValue:
 
     if request.path.startswith("/backend_") or request.path.startswith("/api/"):
         return jsonify({"success": False, "message": message}), status
-    return (
-        f"<!doctype html><title>Errore {status}</title>"
-        f"<h1>{status}</h1><p>{message}</p>"
-        f'<a href="/archive">Torna all\'archivio</a>',
-        status,
-    )
+    return render_template("error.html", status=status, message=message), status
 
 
 def create_app() -> Flask:

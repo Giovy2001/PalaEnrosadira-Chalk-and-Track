@@ -4,23 +4,27 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
 {% endblock %}
 {% block content %}
-<section class="profile-create-section">
-  <div class="username-container">
-    <p class="cell-title user-title">Nome utente</p>
-    <p class="form-hint">Scegli il nome con cui saranno firmati i tuoi blocchi.</p>
+<div class="page narrow-page">
+  <header class="section">
+    <p class="eyebrow">Benvenuto</p>
+    <h1 class="page-title">Crea profilo</h1>
+    <p class="section-subtitle">Scegli il nome con cui saranno firmati i tuoi blocchi.</p>
+  </header>
 
-    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <section class="panel">
+    {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
     {% if already_exists %}
-    <p class="form-hint">Se è il tuo profilo, <a href="{{ url_for('claim_page') }}">recupera l'account</a>.</p>
+    <p class="alert alert--info">Se è il tuo profilo, <a href="{{ url_for('claim_page') }}">recupera l'account</a>.</p>
     {% endif %}
 
-    <form method="POST">
-      <input type="text" name="username-input" id="usernameInput" class="username-input"
-             placeholder="Scrivi il tuo nome" value="{{ username or '' }}" required maxlength="40">
-      <div class="controls">
-        <button class="default-button" type="submit">Crea profilo utente</button>
-      </div>
+    <form method="POST" class="profile-form">
+      <label class="field">
+        <span class="cell-title">Nome utente</span>
+        <input type="text" name="username-input" id="usernameInput" class="username-input"
+               placeholder="Scrivi il tuo nome" value="{{ username or '' }}" required maxlength="40">
+      </label>
+      <button class="btn btn--primary" type="submit">Crea profilo utente</button>
     </form>
-  </div>
-</section>
+  </section>
+</div>
 {% endblock %}

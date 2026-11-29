@@ -137,10 +137,11 @@
     const form = document.getElementById('uploadForm');
     const input = document.getElementById('imageInput');
     const button = document.getElementById('next1');
+    const buttonLabelElement = document.getElementById('next1Label');
     const info = document.getElementById('uploadInfo');
     if (!form || !input || !button) return;
 
-    const buttonLabel = button.textContent;
+    const buttonLabel = buttonLabelElement ? buttonLabelElement.textContent : button.textContent;
 
     form.addEventListener('submit', async (event) => {
       const file = input.files && input.files[0];
@@ -148,7 +149,8 @@
 
       event.preventDefault();
       button.disabled = true;
-      button.textContent = 'Elaborazione…';
+      if (buttonLabelElement) buttonLabelElement.textContent = 'Elaborazione…';
+      else button.textContent = 'Elaborazione…';
 
       let processed = null;
       try {
@@ -165,7 +167,8 @@
         showInfo(info, 'Anteprima non disponibile: viene inviata la foto originale.');
       } finally {
         button.disabled = false;
-        button.textContent = buttonLabel;
+        if (buttonLabelElement) buttonLabelElement.textContent = buttonLabel;
+        else button.textContent = buttonLabel;
         // submit() nativo: mantiene redirect, sessione e pagine di errore del server.
         form.submit();
       }

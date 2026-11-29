@@ -1,3 +1,19 @@
-body {
-    padding-bottom: 80px;
+/* Condizioni di utilizzo: testo lungo, gerarchia netta, nessuna linea. */
+
+.prose .section-title {
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-3);
+}
+
+.prose .section-title:first-child {
+  margin-top: 0;
+}
+
+.prose ul {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-6);
+}
+
+.prose li::marker {
+  color: var(--primary);
 }

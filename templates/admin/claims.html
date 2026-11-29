@@ -4,20 +4,23 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
 {% endblock %}
 {% block content %}
-<section class="profile-create-section">
-  <h2>Richieste di recupero</h2>
+<div class="page narrow-page">
+  <header class="section">
+    <p class="eyebrow">Amministrazione</p>
+    <h1 class="page-title">Richieste di recupero</h1>
+  </header>
 
-  {% if rejected %}<p class="form-hint" role="status">Richiesta #{{ rejected }} rifiutata.</p>{% endif %}
+  {% if rejected %}<p class="alert alert--info" role="status">Richiesta #{{ rejected }} rifiutata.</p>{% endif %}
 
   {% if requests %}
   <ul class="claim-list">
     {% for item in requests %}
-    <li class="username-container">
+    <li class="panel">
       <strong>{{ item.username }}</strong>
       <span class="claim-status">{{ item.status }}</span>
       <p class="form-hint">{{ item.created_at }}{% if item.note %} — {{ item.note }}{% endif %}</p>
       {% if item.status == 'pending' %}
-      <a class="default-button" href="{{ url_for('admin_claim_detail', request_id=item.request_id) }}">Esamina</a>
+      <a class="btn btn--primary" href="{{ url_for('admin_claim_detail', request_id=item.request_id) }}">Esamina</a>
       {% else %}
       <a class="back-link" href="{{ url_for('admin_claim_detail', request_id=item.request_id) }}">Dettaglio</a>
       {% endif %}
@@ -25,9 +28,9 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="form-hint">Nessuna richiesta presente.</p>
+  <p class="alert alert--info">Nessuna richiesta presente.</p>
   {% endif %}
 
   <a class="back-link" href="{{ url_for('render_home_profile') }}">Torna al profilo</a>
-</section>
+</div>
 {% endblock %}

@@ -1,0 +1,358 @@
+/* Componenti condivisi: The Gear Set, The Rack, badge, alert e stepper. */
+
+/* --- Bottoni: The Gear Set ------------------------------------------------ */
+.btn,
+.default-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-xl);
+  font-family: var(--font-brand);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-fast) var(--ease),
+              filter var(--duration-fast) var(--ease),
+              box-shadow var(--duration) var(--ease),
+              background-color var(--duration) var(--ease);
+}
+
+.btn:hover,
+.default-button:hover {
+  filter: brightness(1.07);
+}
+
+.btn:active,
+.default-button:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.default-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.btn--primary,
+.default-button {
+  background: linear-gradient(135deg, var(--primary-dim), var(--primary));
+  color: var(--on-primary);
+  box-shadow: var(--shadow-warm);
+}
+
+.btn--primary:hover,
+.default-button:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.btn--secondary {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  box-shadow: var(--shadow-cool);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--on-surface-variant);
+  box-shadow: none;
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-4);
+  min-height: 0;
+}
+
+.btn--ghost:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  min-height: 0;
+}
+
+.btn--danger {
+  background: var(--error-container);
+  color: var(--on-error-container);
+  box-shadow: none;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* Gruppo di azioni condiviso tra tutte le pagine. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* --- Pannelli ------------------------------------------------------------- */
+.panel {
+  background-color: var(--surface-container-low);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+}
+
+.panel + .panel {
+  margin-top: var(--space-4);
+}
+
+.panel--raised {
+  background-color: var(--surface-container-high);
+}
+
+/* --- Alert e stati vuoti -------------------------------------------------- */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+.alert--error,
+.form-error {
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+  border: 0;
+}
+
+.alert--success {
+  background-color: var(--secondary-fixed);
+  color: var(--on-secondary-fixed);
+}
+
+.alert--info {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+}
+
+.empty-state {
+  color: var(--on-surface-variant);
+  font-style: italic;
+  margin: 0;
+}
+
+/* --- Card: The Rack ------------------------------------------------------- */
+.route-card,
+.card,
+.explore-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-container-low);
+  color: var(--on-surface);
+  text-decoration: none;
+  transition: background-color var(--duration) var(--ease),
+              transform var(--duration) var(--ease),
+              box-shadow var(--duration) var(--ease);
+}
+
+.route-card:hover,
+.card:hover,
+.explore-card:hover {
+  background-color: var(--surface-container-high);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-warm);
+}
+
+.route-card__media,
+.card__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background-color: var(--surface-container);
+}
+
+.route-card__media img,
+.card__media img,
+.explore-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.route-card__overlay {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-8) var(--space-4) var(--space-3);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--surface) 94%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.route-card__title {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  line-height: var(--leading-body-lg);
+  overflow-wrap: anywhere;
+}
+
+.route-card__meta {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+/* --- Chip, badge, metadata ------------------------------------------------ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  line-height: var(--leading-label-md);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.grade-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md) var(--radius-xl) var(--radius-md) var(--radius-xl);
+  background-color: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--on-surface);
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+}
+
+.grade-badge small {
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* --- Stepper -------------------------------------------------------------- */
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.stepper li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+}
+
+.stepper li::before {
+  content: attr(data-step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-highest);
+  color: var(--on-surface);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+}
+
+.stepper li[aria-current="step"] {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  font-weight: 700;
+}
+
+.stepper li[aria-current="step"]::before {
+  background-color: var(--on-primary-container);
+  color: var(--primary-container);
+}
+
+/* --- Legenda -------------------------------------------------------------- */
+.legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.legend-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+}
+
+.legend .dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--hold-color, var(--secondary)) 24%, transparent);
+  box-shadow: inset 0 0 0 2px var(--hold-color, var(--secondary));
+}
+
+.legend .use_character {
+  width: 1.75rem;
+  flex: none;
+  text-align: center;
+  color: var(--on-surface);
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

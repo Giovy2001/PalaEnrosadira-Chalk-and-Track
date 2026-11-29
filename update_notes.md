@@ -1,3 +1,41 @@
+# UPDATE #18 - Allineamenti UI ✅
+
+    [x] Bottom nav: icona abbassata e distanziata dall'etichetta di una dimensione
+        del testo (1em), con il gruppo spostato verso il basso nel pulsante
+    [x] Spaziatura superiore uniforme in tutte le tab: gestita dalla shell (.page),
+        con annullamento dei margini del primo figlio e hero via ancora a filo
+    [x] Titoli rimossi anche da "Seleziona prese" e "Finalizza blocco"
+    [x] Profilo: rimossa la causa reale del disallineamento (`.panel + .panel`
+        aggiungeva un margine alla seconda cella); etichette e valori ora partono
+        dalla stessa quota; "Punteggio" allineato alla cima dell'immagine profilo
+
+# UPDATE #17 - Rifiniture UI ✅
+
+    [x] Titoli rimossi dalle tab Esplora, Crea (fase 1) e Archivio per una UI più pulita
+    [x] Bottom nav: icone rialzate e target più alti, senza sovrapposizione col testo
+    [x] Profilo: le due celle statistiche ora hanno sempre la stessa altezza
+    [x] Dettaglio blocco: foto a tutto schermo senza bordi con fade verso lo sfondo,
+        "Segna come completato" a piena larghezza, pulsanti autore con sfondo e centrati
+    [x] Creazione blocco: Annulla/Continua con stessa forma, Presa/Finalizza affiancati,
+        spaziatura corretta tra le intestazioni dei campi
+
+# UPDATE #16 - Design system The Vertical Tactical ✅
+
+    [x] `design.md` aggiunto come fonte di verità: token riconciliati, regole
+        No-Line, tonal layering, gradiente anodizzato e scale tipografiche
+    [x] Palette riscritta in `palette.css` (surface, on-*, fixed, raggi, spaziature,
+        ombra calda, 8 colori profilo ricalibrati) e icone PWA rigenerate
+    [x] Shell condivisa: Arimo, grain al 2%, selezione testo ripristinata,
+        focus-visible e bottom nav senza bordi
+    [x] Componenti comuni in `components.css`: bottoni primary/secondary/ghost/danger,
+        card con titolo sovrapposto, alert, chip, grade badge, stepper e legenda
+    [x] UI uniforme su esplora, archivio, profilo, auth/admin, creazione in 3 step,
+        dettaglio via in modalità scura e pagine di errore con layout condiviso
+    [x] Bete modificate inline senza `prompt()`; prese e legenda usano gli stessi
+        token semantici
+    [x] `static/css/index.css` rimosso (non linkato); nuovi test di guardia del
+        design system; pytest 154 test e verify_deploy superati
+
 # UPDATE #15 - Fase 7: Test, CI e documentazione ✅
 
 Completata sul branch `unstable`.

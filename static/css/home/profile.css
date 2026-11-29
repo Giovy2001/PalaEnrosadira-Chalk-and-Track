@@ -1,270 +1,281 @@
-/* Stili del profilo: solo le classi usate dai template, senza utility Tailwind
-   copiate a mano (che facevano riferimento a variabili --tw-* non definite). */
+/* Profilo: identità, statistiche e liste. Pannelli base in components.css. */
 
-.profile-create-section {
-    max-width: 520px;
-    margin: 0 auto;
+.profile-hero {
+  margin-block: var(--space-10) var(--space-6);
 }
 
-.relative {
-    position: relative;
+.profile-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
 }
 
-.profile-image-container {
-    position: relative;
-    margin: 1.5rem;
-    width: 8rem;
-    height: 8rem;
-    background-color: var(--dark);
-    display: flex;
-    align-items: center;
+.profile-avatar {
+  position: relative;
+  flex: none;
+  width: 8rem;
+  height: 8rem;
 }
 
 .profile-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  background-color: var(--surface-container-high);
 }
 
 .profile-tag {
-    position: absolute;
-    bottom: -0.75rem;
-    right: -1rem;
-    background-color: var(--primary);
-    padding: 0.25rem 0.75rem;
-    color: var(--very-light);
-    font-style: italic;
-    font-weight: 700;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
+  position: absolute;
+  right: -0.75rem;
+  bottom: -0.75rem;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm) var(--radius-md) var(--radius-sm) var(--radius-md);
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  font-style: italic;
+  line-height: var(--leading-label-md);
+  letter-spacing: 0.1em;
+}
+
+.profile-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.profile-score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.profile-score strong {
+  font-size: var(--text-display-lg);
+  font-weight: 700;
+  line-height: var(--leading-display-lg);
+  letter-spacing: -0.02em;
+  color: var(--primary);
+}
+
+.profile-score span {
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--on-surface-variant);
 }
 
 .profile-color-selector {
-    position: absolute;
-    left: -1.5rem;
-    display: flex;
-    flex-direction: column;
-    background-color: var(--very-dark);
-    padding: 0.5rem;
-    border: none;
-    cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+  font-family: var(--font-brand);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .profile-color-active {
-    width: 2rem;
-    height: 2rem;
-    background-color: var(--user-color-1);
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-full);
+  background-color: var(--user-color-1);
+  box-shadow: inset 0 0 0 2px var(--surface);
 }
 
-.profile-color-customize {
-    width: 2rem;
-    height: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--dark);
-    color: var(--very-light);
+.username-container,
+.cell-grid {
+  position: relative;
+  overflow: hidden;
 }
 
-.score-container {
-    position: absolute;
-    left: 0;
-    bottom: -2.75rem;
-    display: flex;
-    align-items: baseline;
-    gap: 0.25rem;
-    white-space: nowrap;
-}
-
-.score {
-    color: var(--very-light);
-    margin: 0;
-    font-style: italic;
-    font-size: 1.5rem;
-}
-
-.score-unit {
-    margin: 0;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    color: var(--light);
+.username-container::before,
+.cell-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.25rem;
+  background-color: var(--secondary);
 }
 
 .username-container {
-    background-color: var(--dark);
-    margin-top: 3.5rem;
-    margin-bottom: 1.5rem;
-    padding: 0.75rem 1rem;
-    border-left: 4px solid var(--secondary);
+  margin-top: var(--space-10);
+}
+
+.profile-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+.profile-form .field {
+  flex: 1 1 8rem;
 }
 
 .form-hint {
-    color: var(--light);
-    font-size: 0.9rem;
-    margin: 0.25rem 0 0.75rem;
-}
-
-.cell-title {
-    display: flex;
-    align-items: center;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    letter-spacing: 0.05em;
-    color: var(--light);
-    padding-left: 0.25rem;
-}
-
-.user-title {
-    margin: 0 0 0.5rem;
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
 }
 
 .username-input {
-    border: none;
-    outline: none;
-    color: var(--primary-light);
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 1.5rem;
-    box-sizing: border-box;
-    width: 100%;
-    background-color: transparent;
-    padding: 0.25rem 0.5rem;
-    margin: 0 0 0.5rem;
+  font-size: var(--text-body-lg);
+  font-weight: 700;
 }
 
 .username-input::placeholder {
-    color: var(--medium);
-    font-style: italic;
-    text-transform: uppercase;
-    font-size: 1.1rem;
-}
-
-.claim-block h3 {
-    margin: 0 0 0.25rem;
+  font-style: italic;
+  text-transform: uppercase;
 }
 
 .claim-note {
-    box-sizing: border-box;
-    width: 100%;
-    border: none;
-    outline: none;
-    resize: vertical;
-    background-color: transparent;
-    color: var(--very-light);
-    font-family: 'Space Grotesk', sans-serif;
-    padding: 0.25rem 0.5rem;
-    margin-bottom: 0.5rem;
+  min-height: 5rem;
 }
 
-.claim-note::placeholder {
-    color: var(--medium);
-}
-
-.transfer-code {
-    display: block;
-    overflow-wrap: anywhere;
-    background-color: var(--very-dark);
-    color: var(--primary-light);
-    font-size: 1.25rem;
-    letter-spacing: 0.05em;
-    padding: 0.75rem;
-    margin: 0.5rem 0;
-}
-
-.claim-list {
-    list-style: none;
-    padding: 0;
-}
-
-.claim-status {
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    letter-spacing: 0.05em;
-    color: var(--light);
-}
-
-.controls {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
+.transfer-code,
+#transferCode,
+#claimCode {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-highest);
+  color: var(--primary);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: var(--text-body-lg);
+  letter-spacing: 0.05em;
 }
 
 .stat-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(7rem, 1fr);
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+/* Le celle sono sorelle in griglia: non applicare il margine dei pannelli in flusso. */
+.stat-grid .panel + .panel,
+.claim-list .panel + .panel {
+  margin-top: 0;
+}
+
+/* Etichette e valori occupano sempre la stessa fascia nelle due celle. */
+.stat-grid .cell-title {
+  min-height: 1em;
+  line-height: 1em;
 }
 
 .cell-grid {
-    background-color: var(--dark);
-    color: var(--very-light);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 6rem;
-    padding: 0.75rem 1rem;
-    border-left: 4px solid var(--secondary);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
 .cell-value {
-    font-weight: 700;
-    font-size: 1.75rem;
-    color: var(--primary-light);
-    margin: 0.25rem 0 0;
+  margin: auto 0 0;
+  color: var(--primary);
+  font-size: var(--text-headline-md);
+  font-weight: 700;
+  line-height: var(--leading-headline-md);
 }
 
 .profile-lists {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
 }
 
-.profile-lists h3 {
-    font-size: 0.9rem;
-    letter-spacing: 0.1em;
-    color: var(--primary-light);
-    margin: 0 0 0.5rem;
+.profile-lists .section-title {
+  margin-bottom: var(--space-4);
 }
 
 .route-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
 .route-list-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding: 0.6rem 0.75rem;
-    background-color: var(--dark);
-    border-left: 3px solid var(--primary);
-    text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+  text-decoration: none;
+}
+
+.route-list-item:hover {
+  background-color: var(--surface-container-highest);
 }
 
 .route-list-item span {
-    font-size: 0.8rem;
-    color: var(--light);
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
 }
 
-.empty-state {
-    opacity: 0.7;
-    font-style: italic;
-    margin: 0;
+.claim-block + .claim-block {
+  margin-top: var(--space-6);
 }
 
-.form-error {
-    color: var(--warning-light);
-    border: 1px solid var(--warning);
-    padding: 0.5rem 0.75rem;
-    margin: 0.5rem 0;
+.claim-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
 }
 
-@media (min-width: 720px) {
-    .profile-lists {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.claim-status {
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+@media (min-width: 45rem) {
+  .profile-lists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-identity {
+    gap: var(--space-6);
+  }
+
+  .profile-avatar {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .profile-score strong {
+    font-size: 2.5rem;
+  }
+
+  .stat-grid {
+    gap: var(--space-2);
+  }
 }

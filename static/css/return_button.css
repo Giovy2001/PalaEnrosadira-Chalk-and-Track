@@ -1,22 +1,19 @@
-/* Solo il pulsante "Torna" e' ancorato in basso: gli altri .default-button
-   devono restare nel flusso normale (create.css, view.css, ...). */
+/* Solo il pulsante "Torna" è flottante; gli altri .default-button restano nel flusso. */
+
 .back {
-    position: fixed;
-    bottom: 76px;
-    left: 0;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    z-index: 900;
+  position: fixed;
+  bottom: calc(var(--nav-height) + var(--space-3) + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - var(--space-10)), 32rem);
+  z-index: 900;
 }
 
 .back .default-button {
-    width: 89.8%;
-}
-
-.back-link {
-    display: inline-block;
-    margin-top: 10px;
-    color: var(--primary-light);
-    text-decoration: underline;
+  width: 100%;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--on-surface);
+  box-shadow: var(--shadow-warm);
 }

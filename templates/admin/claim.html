@@ -4,32 +4,35 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
 {% endblock %}
 {% block content %}
-<section class="profile-create-section">
-  <h2>Richiesta #{{ request_data.request_id }}</h2>
+<div class="page narrow-page">
+  <header class="section">
+    <p class="eyebrow">Richiesta #{{ request_data.request_id }}</p>
+    <h1 class="page-title">Dettaglio recupero</h1>
+  </header>
 
-  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
 
-  <div class="username-container">
+  <section class="panel">
     <p class="cell-title">Nome utente</p>
     <p>{{ request_data.username }}</p>
     <p class="cell-title">Stato</p>
-    <p>{{ request_data.status }}</p>
+    <p><span class="chip">{{ request_data.status }}</span></p>
     {% if request_data.note %}
     <p class="cell-title">Note</p>
     <p>{{ request_data.note }}</p>
     {% endif %}
     <p class="form-hint">Inviata il {{ request_data.created_at }}</p>
-  </div>
+  </section>
 
   {% if request_data.status == 'pending' %}
-  <div class="controls">
-    <form method="POST">
-      <button class="default-button" type="submit" name="decision" value="approve">Approva</button>
-      <button class="default-button" type="submit" name="decision" value="reject">Rifiuta</button>
+  <section class="panel">
+    <form method="POST" class="controls">
+      <button class="btn btn--secondary" type="submit" name="decision" value="approve">Approva</button>
+      <button class="btn btn--danger" type="submit" name="decision" value="reject">Rifiuta</button>
     </form>
-  </div>
+  </section>
   {% endif %}
 
   <a class="back-link" href="{{ url_for('admin_claims') }}">Torna alle richieste</a>
-</section>
+</div>
 {% endblock %}

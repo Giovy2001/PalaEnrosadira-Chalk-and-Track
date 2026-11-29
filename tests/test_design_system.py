@@ -1,0 +1,142 @@
+"""Verifiche del design system The Vertical Tactical."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STATIC = ROOT / "static"
+TEMPLATES = ROOT / "templates"
+
+
+def _css(name: str) -> str:
+    """Legge un file CSS come testo."""
+
+    return (STATIC / "css" / name).read_text(encoding="utf-8")
+
+
+def test_palette_defines_complete_token_set():
+    palette = _css("palette.css")
+    for token in (
+        "--surface-container-lowest:",
+        "--surface-container-high:",
+        "--on-primary:",
+        "--secondary-dim:",
+        "--on-secondary-container:",
+        "--tertiary-fixed:",
+        "--error-container:",
+        "--radius-xl:",
+        "--text-display-lg:",
+        "--space-24:",
+        "--shadow-warm:",
+        "--user-color-8:",
+    ):
+        assert token in palette
+
+
+def test_legacy_fonts_are_not_referenced():
+    sources = [TEMPLATES / "base.html"]
+    sources.extend((STATIC / "css").rglob("*.css"))
+    for path in sources:
+        text = path.read_text(encoding="utf-8")
+        assert "Space Grotesk" not in text, path
+        assert "Fredoka" not in text, path
+        assert "Major Mono Display" not in text, path
+
+
+def test_arimo_is_loaded_once():
+    base = (TEMPLATES / "base.html").read_text(encoding="utf-8")
+    assert base.count("family=Arimo") == 1
+    assert "filename='css/components.css'" in base
+
+
+def test_button_variants_are_shared():
+    components = _css("components.css")
+    for selector in (".btn--primary", ".btn--secondary", ".btn--ghost", ".btn--danger"):
+        assert selector in components
+    assert (STATIC / "css" / "view.css").read_text(encoding="utf-8").count(".default-button") == 0
+
+
+def test_route_view_stays_dark():
+    view = _css("view.css")
+    assert "#DCD3C8" not in view
+    assert "background-color: #161616" not in view
+    assert "route-hero__scrim" in view
+
+
+def test_hold_colors_share_semantic_tokens():
+    palette = _css("palette.css")
+    holds = _css("holds.css")
+    for token in ("--hold-start:", "--hold-middle:", "--hold-zone:", "--hold-top:"):
+        assert token in palette
+    assert "var(--hold-color" in holds
+
+
+def test_error_page_uses_shared_layout(client):
+    response = client.get("/route_999999")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 404
+    assert 'class="bottom-nav"' in html
+    assert "Errore 404" in html
+
+
+def test_transfer_code_script_is_served(client):
+    assert client.get("/static/js/transfer_code.js").status_code == 200
+
+
+def test_tab_pages_omit_page_title():
+    for name in (
+        "home/explore.html",
+        "home/archive.html",
+        "select_image.html",
+        "create_route.html",
+        "save_route.html",
+    ):
+        page = (TEMPLATES / name).read_text(encoding="utf-8")
+        assert 'class="page-title"' not in page, name
+
+
+def test_nav_icon_sits_one_text_height_above_label():
+    nav = _css("bottom-nav.css")
+    assert "height: 1.5rem" in nav
+    assert "gap: 1em" in nav
+    assert "padding: var(--space-3) var(--space-2) var(--space-1)" in nav
+
+
+def test_tab_top_spacing_comes_from_shell_only():
+    body = _css("body.css")
+    assert "padding: var(--space-3) var(--space-5)" in body
+    assert ".page > :first-child" in body
+    assert ".page > .route-hero:first-child" in _css("view.css")
+
+
+def test_profile_stat_cells_stretch_equally():
+    profile = (STATIC / "css" / "home" / "profile.css").read_text(encoding="utf-8")
+    assert "grid-auto-rows: minmax(7rem, 1fr)" in profile
+    assert "height: 100%" in profile
+    assert ".stat-grid .cell-title" in profile
+    assert ".stat-grid .panel + .panel" in profile
+    assert "align-items: flex-start" in profile
+
+
+def test_route_hero_is_full_bleed_and_actions_centered():
+    view = _css("view.css")
+    assert "width: 100vw" in view
+    assert "margin-inline: calc(50% - 50vw)" in view
+    assert 'button[name="completeRoute"]' in view
+    html = (TEMPLATES / "view.html").read_text(encoding="utf-8")
+    assert 'name="authorHolds" class="btn btn--secondary"' in html
+
+
+def test_controls_group_is_shared():
+    assert ".controls {" in _css("components.css")
+    profile = (STATIC / "css" / "home" / "profile.css").read_text(encoding="utf-8")
+    assert ".controls {" not in profile
+
+
+def test_create_controls_share_row_and_form_fields_are_spaced():
+    create = _css("create.css")
+    assert ".controls--split" in create
+    assert "#holdsForm .controls" in create
+    assert "flex-wrap: nowrap" in create
+    assert ".route-form" in create

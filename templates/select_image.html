@@ -4,22 +4,32 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/create.css') }}">
 {% endblock %}
 {% block content %}
-<h2>Creazione Blocco</h2>
-<h3>Seleziona Foto</h3>
+<div class="page narrow-page">
+  <ol class="stepper" aria-label="Passaggi creazione blocco">
+    <li data-step="1" aria-current="step">Foto</li>
+    <li data-step="2">Prese</li>
+    <li data-step="3">Dettagli</li>
+  </ol>
 
-{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
 
-<form id="uploadForm" method="POST" enctype="multipart/form-data">
-  {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
-  <label for="imageInput">Foto della via</label>
-  <input type="file" name="image" accept="image/*" id="imageInput" required>
-  <p id="uploadInfo" class="upload-info" role="status" aria-live="polite" hidden></p>
-  <h4>Non chiudere la pagina mentre carica l'immagine nel database</h4>
-  <div class="controls">
-    <button id="next1" class="default-button" type="submit">Continua</button>
-  </div>
-</form>
-<a class="back-link" href="{{ url_for('render_home_archive') }}">Annulla</a>
+  <form id="uploadForm" method="POST" enctype="multipart/form-data" class="panel">
+    {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+    <label class="field" for="imageInput">
+      <span class="cell-title">Foto della via</span>
+      <input type="file" name="image" accept="image/*" id="imageInput" required>
+    </label>
+    <p id="uploadInfo" class="alert alert--info upload-info" role="status" aria-live="polite" hidden></p>
+    <p class="form-hint">Non chiudere la pagina mentre l'immagine viene caricata nel database.</p>
+    <div class="controls controls--split">
+      <a class="btn btn--secondary" href="{{ url_for('render_home_archive') }}">Annulla</a>
+      <button id="next1" class="btn btn--primary" type="submit">
+        <span id="next1Label">Continua</span>
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </form>
+</div>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/image_preprocess.js') }}" defer></script>

@@ -14,61 +14,70 @@
 <script src="{{ url_for('static', filename='js/profile/profile-color-switcher.js') }}" defer></script>
 {% endblock %}
 {% block content %}
-<section>
-  <div class="relative">
-    <div class="profile-image-container">
-      <img class="profile-image" id="profile-image" src="{{ url_for('static', filename='icons/profile/Icon_0.png') }}" alt="Icona del profilo">
-      <div class="profile-tag" id="profile-tag">NEW</div>
-      <div class="score-container">
-        <p class="username-input score" id="profile-score">0</p>
-        <p class="username-input score-unit">punti</p>
+<div class="page">
+  <section class="section profile-hero">
+    <div class="profile-identity">
+      <div class="profile-avatar">
+        <img class="profile-image" id="profile-image" src="{{ url_for('static', filename='icons/profile/Icon_0.png') }}" alt="Icona del profilo">
+        <span class="profile-tag" id="profile-tag">NEW</span>
       </div>
-      <button class="profile-color-selector" type="button" onclick="switch_profile_color()" aria-label="Cambia colore del profilo">
-        <div class="profile-color-active" id="profile-color-active"></div>
-        <div class="profile-color-customize"><i class="fa-solid fa-palette"></i></div>
-      </button>
+      <div class="profile-summary">
+        <p class="cell-title">Punteggio</p>
+        <p class="profile-score"><strong id="profile-score">0</strong><span>punti</span></p>
+        <button class="profile-color-selector" type="button" onclick="switch_profile_color()" aria-label="Cambia colore del profilo">
+          <span class="profile-color-active" id="profile-color-active" aria-hidden="true"></span>
+          <i class="fa-solid fa-palette" aria-hidden="true"></i>
+          <span>Colore</span>
+        </button>
+      </div>
     </div>
 
-    <div class="username-container">
-      <p class="cell-title user-title">Nome utente</p>
-      {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
-      {% if username_recovered %}<p class="form-hint" role="status">Profilo {{ username_recovered }} recuperato su questo dispositivo.</p>{% endif %}
-      <form method="POST">
+    <div class="username-container panel">
+      <p class="cell-title">Nome utente</p>
+      {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
+      {% if username_recovered %}<p class="alert alert--success" role="status">Profilo {{ username_recovered }} recuperato su questo dispositivo.</p>{% endif %}
+      <form method="POST" class="profile-form">
         {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
-        <input type="text" id="usernameInput" class="username-input" name="username-input"
-               value="{{ current_user or '' }}" placeholder="Scrivi il tuo nome" maxlength="40" required>
-        <button class="default-button" type="submit">Aggiorna nome</button>
+        <label class="field">
+          <span class="visually-hidden">Nome utente</span>
+          <input type="text" id="usernameInput" class="username-input" name="username-input"
+                 value="{{ current_user or '' }}" placeholder="Scrivi il tuo nome" maxlength="40" required>
+        </label>
+        <button class="btn btn--primary" type="submit">Aggiorna nome</button>
       </form>
-      <form method="POST" action="{{ url_for('transfer_code') }}">
+      <form method="POST" action="{{ url_for('transfer_code') }}" class="profile-form">
         {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
-        <button class="default-button" type="submit">Codice per un altro dispositivo</button>
+        <button class="btn btn--ghost" type="submit">
+          <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+          Codice per un altro dispositivo
+        </button>
       </form>
       <p class="form-hint">Hai cambiato dispositivo? <a href="{{ url_for('claim_page') }}">Recupera un profilo</a>.</p>
-      {% if is_admin %}<a class="default-button" href="{{ url_for('admin_claims') }}">Richieste di recupero</a>{% endif %}
+      {% if is_admin %}<a class="btn btn--ghost" href="{{ url_for('admin_claims') }}">Richieste di recupero</a>{% endif %}
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="stat-grid">
-  <div class="cell-grid">
-    <p class="cell-title">Blocchi creati</p>
-    <h3 class="cell-value" id="stat-created-n">0</h3>
-  </div>
-  <div class="cell-grid">
-    <p class="cell-title">Grado più elevato</p>
-    <h3 class="cell-value" id="stat-created-hardest">-</h3>
-  </div>
-</section>
+  <section class="stat-grid section" aria-label="Statistiche">
+    <div class="cell-grid panel">
+      <p class="cell-title">Blocchi creati</p>
+      <p class="cell-value" id="stat-created-n">0</p>
+    </div>
+    <div class="cell-grid panel">
+      <p class="cell-title">Grado più elevato</p>
+      <p class="cell-value" id="stat-created-hardest">-</p>
+    </div>
+  </section>
 
-<section class="profile-lists">
-  <div>
-    <h3>BLOCCHI COMPLETATI</h3>
-    <div id="completedList" class="route-list"><p class="empty-state">Nessun blocco completato.</p></div>
-  </div>
-  <div>
-    <h3>I MIEI BLOCCHI</h3>
-    <div id="myRoutesList" class="route-list"><p class="empty-state">Non hai ancora creato blocchi.</p></div>
-    <a class="default-button" href="{{ url_for('select_image') }}">Crea un nuovo blocco</a>
-  </div>
-</section>
+  <section class="profile-lists section">
+    <div class="panel">
+      <h2 class="section-title">Blocchi completati</h2>
+      <div id="completedList" class="route-list"><p class="empty-state">Nessun blocco completato.</p></div>
+    </div>
+    <div class="panel">
+      <h2 class="section-title">I miei blocchi</h2>
+      <div id="myRoutesList" class="route-list"><p class="empty-state">Non hai ancora creato blocchi.</p></div>
+      <a class="btn btn--primary btn--block" href="{{ url_for('select_image') }}">Crea un nuovo blocco</a>
+    </div>
+  </section>
+</div>
 {% endblock %}

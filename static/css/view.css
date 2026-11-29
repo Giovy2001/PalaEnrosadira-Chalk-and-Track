@@ -1,132 +1,135 @@
-/* La vista del blocco usa un tema chiaro per leggere meglio le prese. */
-body {
-    background-color: #DCD3C8;
-    color: #161616;
+/* Dettaglio blocco: tutto in modalità scura, con foto e testo sovrapposto. */
+
+.page > .route-hero:first-child {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  margin-top: calc(-1 * var(--space-3));
+  margin-bottom: var(--space-6);
 }
 
-.default-button {
-    background-color: #161616;
-    border-color: #161616;
-    color: white;
+.route-hero__media {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-container-lowest);
 }
 
-.grain {
-    mix-blend-mode: soft-light;
-    opacity: 1;
-}
-
-.background_color {
-    background-color: #DCD3C8;
-}
-
-/* Header - Titolo, autore e descrizione */
-.title {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.4;
-}
-
-.author, .description {
-    font-size: medium;
-    margin-bottom: 10px;
-}
-
-.container {
-    margin: 10px 0;
-    border: 2px solid #161616;
-    padding: 10px;
-}
-
-h1, h2 {
-    margin: 0;
-    margin-top: 10px;
+#holdContainer {
+  display: block;
 }
 
 img#routeImage {
-    max-width: 100%;
-    height: auto;
-    position: relative;
-    display: block;
-    margin: 0 auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
 }
 
-/* Legenda */
-.legend {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+.route-hero__scrim {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-5) var(--space-5);
+  background: linear-gradient(
+    to top,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--surface) 92%, transparent) 40%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
-.legend-column {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.route-hero__scrim .eyebrow {
+  margin: 0;
 }
 
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 16px;
+.route-hero__scrim .page-title {
+  margin: 0;
 }
 
-.label {
-    font-size: 0.9rem;
+.route-hero__meta {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
 }
 
-.dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex: none;
+.action-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  flex-direction: column;
+  align-items: stretch;
 }
 
-.use_character {
-    width: 24px;
-    text-align: center;
-    font-weight: bold;
+.action-panel button[name="completeRoute"] {
+  width: 100%;
 }
 
-.dot.start { background-color: rgba(0, 255, 13, 0.5); }
-.dot.middle { background-color: rgba(0, 153, 255, 0.5); }
-.dot.zone { background-color: rgba(255, 170, 0, 0.6); }
-.dot.top { background-color: rgba(255, 0, 0, 0.5); }
+.action-panel .section-title,
+.action-panel .controls {
+  width: 100%;
+}
 
-/* Azioni */
-.action-forms {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+.action-panel .controls {
+  justify-content: center; 
+}
+
+.action-panel .controls .btn {
+  width: 100%;
 }
 
 .beta {
-    border-left: 3px solid var(--primary);
-    background: rgba(0, 0, 0, 0.05);
-    padding: 0.5rem 0.75rem;
-    margin-bottom: 0.5rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+  margin-bottom: var(--space-4);
+}
+
+.beta:last-child {
+  margin-bottom: 0;
+}
+
+.beta strong {
+  color: var(--on-surface);
 }
 
 .beta p {
-    white-space: pre-wrap;
-    margin: 0.25rem 0 0;
+  margin: var(--space-2) 0 0;
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  white-space: pre-wrap;
 }
 
 .beta-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .beta-form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin: 1rem 0 0;
-    max-width: 32rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  max-width: 32rem;
 }
 
-.spacer {
-    height: 20px;
+.beta-form .section-title {
+  margin-bottom: 0;
+}
+
+.beta-form .controls {
+  margin-top: 0;
+}
+
+@media (max-width: 480px) {
+  .route-hero__scrim {
+    padding-inline: var(--space-4);
+  }
 }

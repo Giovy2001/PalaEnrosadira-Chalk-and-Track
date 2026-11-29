@@ -1,136 +1,91 @@
-.title {
-  text-align: center;
-}
+/* Archivio: filtri e griglia dei blocchi. Card base in components.css. */
 
-h1, h2, h3 {
-  margin-top: 0;
-  margin-bottom: 0;
-  font-weight: inherit;
+.section-subtitle {
+  margin: 0;
+  color: var(--on-surface-variant);
 }
 
 .archive-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0;
+  align-items: end;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
 }
 
-.archive-filters input,
-.archive-filters select {
-  flex: 1 1 140px;
-  min-width: 0;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-}
-
-.card {
-  display: block;
-  background: transparent;
-  border: 2px solid white;
-  border-radius: 0;
-  outline: none;
-  overflow: hidden;
-  text-decoration: none;
-  color: white;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.card:hover {
-  transform: scale(1.03);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
-}
-
-.card img {
-  display: block;
-  margin: 6px;
-  width: calc(100% - 12px);
-  height: 200px;
-  object-fit: cover;
-}
-
-.card-title {
-  padding: 6px 10px 0;
-  font-weight: bold;
-  line-height: 1.3;
-  white-space: normal;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  margin: 0;
-}
-
-.card-author {
-  padding: 0 10px 10px;
-  line-height: 1.4;
-  font-size: small;
-  color: var(--light);
-  margin: 0;
+.archive-filters .field {
+  flex: 1 1 12rem;
 }
 
 .archive-filters .fuzzy-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-2);
   flex: 0 0 auto;
-  font-size: 0.9rem;
+  min-height: 2.75rem;
+  font-size: var(--text-body-md);
+  font-weight: 400;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-4);
+}
+
+.grid .card__media {
+  aspect-ratio: 4 / 3;
 }
 
 .card-date {
   display: block;
-  padding: 0 10px 10px;
-  font-size: 0.75rem;
-  color: var(--light);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  line-height: var(--leading-label-md);
 }
 
 .use-condition {
-  margin-top: 20px;
-  width: 100%;
-  text-decoration: none;
-  color: inherit;
+  margin-top: var(--space-8);
   text-align: center;
-  line-height: 1.5;
+}
+
+.use-condition a {
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  text-decoration: none;
+}
+
+.use-condition a:hover {
+  color: var(--primary);
 }
 
 .icon {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background-color: white;
-  color: #161616;
-  font-size: 12px;
-  font-weight: bold;
-  position: relative;
-  top: -2px;
-  left: -4px;
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-highest);
+  color: var(--on-surface);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  vertical-align: -0.2em;
 }
 
 @media (max-width: 480px) {
-  .archive-filters input,
-  .archive-filters select {
-    flex-basis: 100%;
-  }
-
-  .archive-filters .fuzzy-toggle {
+  .archive-filters .field,
+  .archive-filters .fuzzy-toggle,
+  .archive-filters .btn {
     flex: 1 1 100%;
   }
 
-  .archive-filters .default-button {
+  .archive-filters .btn {
     width: 100%;
   }
 
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .card img {
-    height: 140px;
+    gap: var(--space-2);
   }
 }
