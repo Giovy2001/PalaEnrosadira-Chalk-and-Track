@@ -252,6 +252,7 @@ def test_migration_upgrades_legacy_schema_without_data_loss(tmp_path):
     assert migrations._has_on_delete_cascade(legacy, "holds")
     assert migrations._has_on_delete_cascade(legacy, "betas")
     assert sql_routes.get_route(legacy, 1)["route_name"] == "Via storica"
+    assert sql_routes.get_route(legacy, 1)["archived"] is False
     assert len(sql_holds.get_holds(legacy, 1)) == 1
     assert sql_betas.get_betas(legacy, 1)[0]["title"] == "Beta storica"
 

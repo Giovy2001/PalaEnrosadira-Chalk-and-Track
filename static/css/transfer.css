@@ -1,0 +1,74 @@
+/* Codice di trasferimento: stessa grammatica visiva di admin e recupero. */
+
+.transfer-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.transfer-page > .transfer-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-10);
+}
+
+.transfer-head .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.transfer-head .eyebrow i {
+  color: var(--primary);
+}
+
+.transfer-page > .alert {
+  margin: 0;
+}
+
+/* --- Esito: codice messo in risalto, copia a portata di pollice ---------- */
+.transfer-result {
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+
+.transfer-result__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--secondary-fixed);
+  color: var(--on-secondary-fixed);
+  font-size: var(--text-headline-md);
+}
+
+.transfer-result__lead {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+}
+
+.transfer-result__lead strong {
+  color: var(--primary);
+}
+
+.transfer-result .transfer-code {
+  margin-bottom: var(--space-3);
+  text-align: left;
+  user-select: all;
+}
+
+.transfer-result .form-hint {
+  margin-bottom: var(--space-5);
+}
+
+.transfer-result .btn {
+  width: 100%;
+}
+
+.transfer-back {
+  margin-top: var(--space-1);
+}

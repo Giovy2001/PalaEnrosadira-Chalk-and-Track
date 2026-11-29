@@ -1,34 +1,136 @@
 :root {
-    /* Primary colors */
-    --primary-light:    #FF9155;
-    --primary:          #F47321;
-    --primary-dark:     #521F00;
+  color-scheme: dark;
 
-    /* Secondary colors */
-    --secondary-light:  #70FF83;
-    --secondary:        #00B141;
-    --secondary-dark:   #005F1F;
+  /* --- Superfici ---------------------------------------------------------- */
+  --surface: #0c0e10;
+  --surface-dim: #0c0e10;
+  --surface-bright: #292c2f;
+  --surface-container-lowest: #000000;
+  --surface-container-low: #111416;
+  --surface-container: #171a1c;
+  --surface-container-high: #1d2022;
+  --surface-container-highest: #232629;
+  --on-surface: #eeeef0;
+  --on-surface-variant: #aaabad;
+  --inverse-surface: #f9f9fc;
+  --inverse-on-surface: #535557;
+  --outline: #747578;
+  --outline-variant: #46484a;
+  --surface-tint: #ff9155;
+  --surface-variant: #232629;
+  --background: #0c0e10;
+  --on-background: #eeeef0;
 
-    /* Grayscale */
-    --very-light:       #ffffff;
-    --light:            #BCA79D;
-    --medium:           #64534B;
-    --dark:             #1A1C1E;
-    --very-dark:        #0C0E10;
+  /* --- Primario: Safety Orange ------------------------------------------- */
+  --primary: #ff9155;
+  --primary-dim: #fb7826;
+  --on-primary: #521f00;
+  --primary-container: #fe7b29;
+  --on-primary-container: #3f1600;
+  --inverse-primary: #9f4300;
+  --primary-fixed: #fe7b29;
+  --primary-fixed-dim: #ed6e1b;
+  --on-primary-fixed: #000000;
+  --on-primary-fixed-variant: #4e1d00;
 
-    /* Warning color */
-    --warning-light:    #FF716C;
-    --warning:          #c0203a;
-    --warning-dark:     #490006;
+  /* --- Secondario: Electric Blue ----------------------------------------- */
+  --secondary: #9193ff;
+  --secondary-dim: #6060f7;
+  --on-secondary: #0c0079;
+  --secondary-container: #2e27c8;
+  --on-secondary-container: #ccccff;
+  --secondary-fixed: #cecdff;
+  --secondary-fixed-dim: #bebeff;
+  --on-secondary-fixed: #1700b3;
+  --on-secondary-fixed-variant: #3936d2;
 
-    /* User colors: indicizzati da 0 a 7 nel profilo. */
-    --user-color-0:     #3A86FF;
-    --user-color-1:     #3A86FF;
-    --user-color-2:     #6C5CE7;
-    --user-color-3:     #00A8A8;
-    --user-color-4:     #2D6A4F;
-    --user-color-5:     #C77DFF;
-    --user-color-6:     #FF6F91;
-    --user-color-7:     #8D99AE;
-    --user-color-8:     #E9C46A;
+  /* --- Terziario: Chalk White -------------------------------------------- */
+  --tertiary: #fff8f6;
+  --tertiary-dim: #efd8cd;
+  --on-tertiary: #6c5b53;
+  --tertiary-container: #fee6db;
+  --on-tertiary-container: #64534b;
+  --tertiary-fixed: #fee6db;
+  --tertiary-fixed-dim: #efd8cd;
+  --on-tertiary-fixed: #51413a;
+  --on-tertiary-fixed-variant: #6e5d55;
+
+  /* --- Errore ------------------------------------------------------------- */
+  --error: #ff716c;
+  --error-dim: #d7383b;
+  --on-error: #490006;
+  --error-container: #9f0519;
+  --on-error-container: #ffa8a3;
+
+  /* --- Arancione per l'archiviazione -------------------------------------- */
+  --warning: #ffb74d;
+  --on-warning: #402000;
+
+  /* --- Raggi -------------------------------------------------------------- */
+  --radius-sm: 0.25rem;
+  --radius: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* --- Tipografia --------------------------------------------------------- */
+  --font-brand: "Arimo", "Segoe UI", system-ui, sans-serif;
+  --text-display-lg: 3.5rem;
+  --leading-display-lg: 1.1;
+  --text-headline-md: 1.75rem;
+  --leading-headline-md: 1.2;
+  --text-body-lg: 1rem;
+  --leading-body-lg: 1.5;
+  --text-body-md: 0.875rem;
+  --leading-body-md: 1.4;
+  --text-label-md: 0.75rem;
+  --leading-label-md: 1.2;
+
+  /* --- Spaziature --------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 0.9rem;
+  --space-5: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-24: 5.5rem;
+
+  /* --- Profondità, motion, nav ------------------------------------------- */
+  --ghost-border: color-mix(in srgb, var(--outline-variant) 15%, transparent);
+  --focus-ring: color-mix(in srgb, var(--secondary) 65%, transparent);
+  --glass: color-mix(in srgb, var(--surface-variant) 60%, transparent);
+  --shadow-warm: 0 12px 24px -8px color-mix(in srgb, var(--on-primary-fixed-variant) 35%, transparent);
+  --shadow-lift: 0 18px 32px -14px color-mix(in srgb, var(--on-primary-fixed-variant) 55%, transparent);
+  --shadow-cool: 0 12px 28px -12px color-mix(in srgb, var(--secondary-dim) 55%, transparent);
+  --duration-fast: 150ms;
+  --duration: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  /* Altezza effettiva della nav: barra base + spazio sotto, safe area inclusa. */
+  --nav-height: max(5rem, calc(3.5rem + env(safe-area-inset-bottom, 0px)));
+
+  /* --- Colori profilo (slot 1..8 = colorId 0..7) -------------------------- */
+  --user-color-0: #ff9155;
+  --user-color-1: #ff9155;
+  --user-color-2: #9193ff;
+  --user-color-3: #fff8f6;
+  --user-color-4: #fb7826;
+  --user-color-5: #cecdff;
+  --user-color-6: #efd8cd;
+  --user-color-7: #ff716c;
+  --user-color-8: #aaabad;
+
+  /* --- Colori semantici delle prese -------------------------------------- */
+  --hold-start: var(--primary);
+  --hold-middle: var(--secondary);
+  --hold-zone: var(--tertiary);
+  --hold-top: var(--error);
 }
+
+.start { --hold-color: var(--hold-start); }
+.middle { --hold-color: var(--hold-middle); }
+.zone { --hold-color: var(--hold-zone); }
+.top { --hold-color: var(--hold-top); }

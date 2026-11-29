@@ -1,13 +1,18 @@
-"""Test della protezione del cron di pulizia."""
+"""Test della protezione e della logica del cron di pulizia."""
 
 from __future__ import annotations
 
 import importlib
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
 
 import settings
+
+
+def _iso(days: int) -> str:
+    return (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
 
 
 def test_cron_requires_secret_when_unconfigured(monkeypatch):
@@ -92,72 +97,151 @@ def test_valid_cron_header_wins_over_wrong_bearer(monkeypatch):
     assert response.status_code == 200
 
 
-def test_database_cleanup_removes_orphans_and_ignores_missing_image_url(monkeypatch):
-    import api.database_cleanup as cleanup
-
-    importlib.reload(cleanup)
-    conn = object()
-    deleted_routes: list[int] = []
+def _stubs(monkeypatch, cleanup, items, routes=None, drafts=None):
     deleted_images: list[str] = []
+    deleted_drafts: list[int] = []
+    deleted_routes: list[int] = []
 
-    monkeypatch.setattr(cleanup.global_values, "get_connection", lambda: conn)
+    monkeypatch.setattr(cleanup.global_values, "get_connection", lambda: object())
+    monkeypatch.setattr(cleanup.image_handler, "list_items", lambda: items)
     monkeypatch.setattr(
-        cleanup.image_handler,
-        "list",
-        lambda: ["https://cdn.example/A.jpg", "/static/kept.jpg"],
+        cleanup.sql_routes, "get_all_routes", lambda connection: routes or []
     )
     monkeypatch.setattr(
-        cleanup.sql_routes,
-        "get_all_routes",
-        lambda connection: [
-            {"route_id": 1, "image_url": "https://cdn.example/a.jpg"},
-            {"route_id": 2, "image_url": "/static/orfana.jpg"},
-            {"route_id": 3, "image_url": None},
-        ],
-    )
-    monkeypatch.setattr(
-        cleanup.sql_routes, "del_route", lambda connection, route_id: deleted_routes.append(route_id)
+        cleanup.sql_pending, "get_all", lambda connection: drafts or []
     )
     monkeypatch.setattr(
         cleanup.image_handler, "delete", lambda url: deleted_images.append(url)
     )
+    monkeypatch.setattr(
+        cleanup.sql_pending,
+        "delete",
+        lambda connection, draft_id: deleted_drafts.append(draft_id),
+    )
+    monkeypatch.setattr(
+        cleanup.sql_routes,
+        "del_route",
+        lambda connection, route_id: deleted_routes.append(route_id),
+    )
+    return deleted_images, deleted_drafts, deleted_routes
 
-    assert cleanup.database_cleanup() == 2  # una route e un'immagine orfane
-    assert deleted_routes == [2]
-    assert deleted_images == ["/static/kept.jpg"]
+
+def test_database_cleanup_keeps_route_images_and_removes_old_orphans(monkeypatch):
+    import api.database_cleanup as cleanup
+
+    importlib.reload(cleanup)
+    items = [
+        {"url": "https://cdn.example/A.jpg", "uploaded_at": _iso(10)},
+        {"url": "https://cdn.example/old.jpg", "uploaded_at": _iso(10)},
+    ]
+    routes = [{"route_id": 1, "image_url": "https://cdn.example/a.jpg"}]
+    images, drafts, deleted_routes = _stubs(monkeypatch, cleanup, items, routes)
+
+    assert cleanup.database_cleanup() == 1
+    assert images == ["https://cdn.example/old.jpg"]
+    assert drafts == []
+    assert deleted_routes == []
+
+
+def test_database_cleanup_keeps_recent_orphans(monkeypatch):
+    import api.database_cleanup as cleanup
+
+    importlib.reload(cleanup)
+    items = [{"url": "https://cdn.example/recente.jpg", "uploaded_at": _iso(1)}]
+    images, drafts, _ = _stubs(monkeypatch, cleanup, items)
+
+    assert cleanup.database_cleanup() == 0
+    assert images == []
+    assert drafts == []
+
+
+def test_database_cleanup_ignores_orphans_without_upload_date(monkeypatch):
+    import api.database_cleanup as cleanup
+
+    importlib.reload(cleanup)
+    images, _, _ = _stubs(
+        monkeypatch, cleanup, [{"url": "https://cdn.example/senza-data.jpg"}]
+    )
+
+    assert cleanup.database_cleanup() == 0
+    assert images == []
+
+
+def test_database_cleanup_expires_old_drafts(monkeypatch):
+    import api.database_cleanup as cleanup
+
+    importlib.reload(cleanup)
+    url = "https://cdn.example/bozza.jpg"
+    items = [{"url": url, "uploaded_at": _iso(10)}]
+    drafts = [{"draft_id": 7, "author": "T", "image_url": url, "created_at": _iso(10)}]
+    images, deleted_drafts, _ = _stubs(monkeypatch, cleanup, items, drafts=drafts)
+
+    assert cleanup.database_cleanup() == 1
+    assert deleted_drafts == [7]
+    assert images == [url]
+
+
+def test_database_cleanup_keeps_recent_drafts(monkeypatch):
+    import api.database_cleanup as cleanup
+
+    importlib.reload(cleanup)
+    url = "https://cdn.example/bozza-recente.jpg"
+    items = [{"url": url, "uploaded_at": _iso(1)}]
+    drafts = [{"draft_id": 7, "author": "T", "image_url": url, "created_at": _iso(1)}]
+    images, deleted_drafts, _ = _stubs(monkeypatch, cleanup, items, drafts=drafts)
+
+    assert cleanup.database_cleanup() == 0
+    assert images == []
+    assert deleted_drafts == []
+
+
+def test_database_cleanup_keeps_finalized_image_of_expired_draft(monkeypatch):
+    import api.database_cleanup as cleanup
+
+    importlib.reload(cleanup)
+    url = "https://cdn.example/finalizzata.jpg"
+    items = [{"url": url, "uploaded_at": _iso(10)}]
+    routes = [{"route_id": 1, "image_url": url}]
+    drafts = [{"draft_id": 7, "author": "T", "image_url": url, "created_at": _iso(10)}]
+    images, deleted_drafts, _ = _stubs(
+        monkeypatch, cleanup, items, routes, drafts
+    )
+
+    assert cleanup.database_cleanup() == 1
+    assert deleted_drafts == [7]
+    assert images == []
 
 
 def test_database_cleanup_does_not_delete_on_empty_image_listing(monkeypatch):
     import api.database_cleanup as cleanup
 
     importlib.reload(cleanup)
-    monkeypatch.setattr(cleanup.global_values, "get_connection", lambda: object())
-    monkeypatch.setattr(cleanup.image_handler, "list", lambda: [])
-    monkeypatch.setattr(
-        cleanup.sql_routes,
-        "get_all_routes",
-        lambda connection: [{"route_id": 1, "image_url": "/static/a.jpg"}],
-    )
+    routes = [{"route_id": 1, "image_url": "/static/a.jpg"}]
+    images, drafts, deleted_routes = _stubs(monkeypatch, cleanup, [], routes)
 
-    def forbidden_delete(connection, route_id):
-        raise AssertionError("La pulizia deve essere annullata")
-
-    monkeypatch.setattr(cleanup.sql_routes, "del_route", forbidden_delete)
     assert cleanup.database_cleanup() == 0
+    assert images == []
+    assert drafts == []
+    assert deleted_routes == []
 
 
-def test_database_cleanup_removes_orphan_images_without_routes(monkeypatch):
+def test_database_cleanup_aborts_on_incomplete_listing(monkeypatch):
     import api.database_cleanup as cleanup
 
     importlib.reload(cleanup)
-    deleted: list[str] = []
     monkeypatch.setattr(cleanup.global_values, "get_connection", lambda: object())
-    monkeypatch.setattr(cleanup.image_handler, "list", lambda: ["/static/orfana.jpg"])
-    monkeypatch.setattr(cleanup.sql_routes, "get_all_routes", lambda connection: [])
-    monkeypatch.setattr(cleanup.image_handler, "delete", lambda url: deleted.append(url))
+    monkeypatch.setattr(
+        cleanup.image_handler,
+        "list_items",
+        lambda: (_ for _ in ()).throw(RuntimeError("paginazione incompleta")),
+    )
+    monkeypatch.setattr(
+        cleanup.image_handler,
+        "delete",
+        lambda url: pytest.fail("Nessuna cancellazione attesa"),
+    )
 
-    assert cleanup.database_cleanup() == 1
-    assert deleted == ["/static/orfana.jpg"]
+    assert cleanup.database_cleanup() == 0
 
 
 def test_cron_forces_remote_mode_and_reports_actions(monkeypatch):

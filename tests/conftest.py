@@ -20,7 +20,16 @@ import global_values  # noqa: E402
 from app import create_app  # noqa: E402
 from scripts.database_sql import sql_routes, sql_users  # noqa: E402
 
-_TABLES = ("betas", "holds", "routes", "users", "schema_migrations")
+_TABLES = (
+    "access_codes",
+    "betas",
+    "claim_requests",
+    "holds",
+    "pending_images",
+    "routes",
+    "users",
+    "schema_migrations",
+)
 
 
 def _wipe(conn) -> None:

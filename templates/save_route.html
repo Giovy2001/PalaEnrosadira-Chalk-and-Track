@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - Finalizza blocco{% endblock %}
-{% block styles %}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/create.css') }}">
+{% endblock %}
 {% block scripts %}
 <script>
   document.addEventListener('DOMContentLoaded', () => {
@@ -19,31 +21,64 @@
 </script>
 {% endblock %}
 {% block content %}
-<h3>Nome e Descrizione</h3>
+<div class="page narrow-page">
+  {% if not route_object %}
+  <ol class="stepper" aria-label="Passaggi creazione blocco">
+    <li data-step="1">Foto</li>
+    <li data-step="2">Prese</li>
+    <li data-step="3" aria-current="step">Dettagli</li>
+  </ol>
+  {% endif %}
 
-{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
 
-<form method="POST">
-  {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+  <form method="POST" class="panel route-form">
+    {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
 
-  <label for="routeName">Nome della via</label>
-  <input type="text" id="routeName" name="routeName" placeholder="Nome della via" required maxlength="80">
+    <label class="field" for="routeName">
+      <span class="cell-title">Nome della via</span>
+      <input type="text" id="routeName" name="routeName" placeholder="Nome della via" required maxlength="80">
+    </label>
 
-  <label for="routeGrade">Grado (opzionale)</label>
-  <select id="routeGrade" name="routeGrade">
-    <option value="">Nessuno</option>
-    {% for grade in grades %}
-    <option value="{{ grade }}">{{ grade }}</option>
-    {% endfor %}
-  </select>
+    <label class="field" for="routeGrade">
+      <span class="cell-title">Grado</span>
+      <select id="routeGrade" name="routeGrade">
+        <option value="">Nessuno</option>
+        {% for grade in grades %}
+        <option value="{{ grade }}">{{ grade }}</option>
+        {% endfor %}
+      </select>
+    </label>
 
-  <label for="routeDescription">Descrizione</label>
-  <textarea id="routeDescription" name="routeDescription" rows="4" placeholder="Descrizione della via"></textarea>
+    <label class="field" for="routeDescription">
+      <span class="cell-title">Descrizione</span>
+      <textarea id="routeDescription" name="routeDescription" rows="4" placeholder="Descrizione della via"></textarea>
+    </label>
 
-  <p class="route-author">Tracciatore: <strong>{{ author or current_user or 'Anonimo' }}</strong></p>
+    {% if is_admin and not route_object %}
+    <label class="field field--admin" for="routeAuthor">
+      <span class="cell-title admin-field__label">
+        <i class="fa-solid fa-user-pen" aria-hidden="true"></i>
+        Pubblica come
+        <span class="chip">Admin</span>
+      </span>
+      <select id="routeAuthor" name="author" required>
+        {% for user_name in authors %}
+        <option value="{{ user_name }}" {% if user_name == author %}selected{% endif %}>{{ user_name }}</option>
+        {% endfor %}
+      </select>
+      <span class="field__hint">La via e i punti saranno attribuiti all'utente selezionato.</span>
+    </label>
+    {% else %}
+    <p class="route-author">Tracciatore: <strong>{{ author or current_user or 'Anonimo' }}</strong></p>
+    {% endif %}
 
-  <div class="controls">
-    <button id="finish" class="default-button" type="submit">Salva</button>
-  </div>
-</form>
+    <div class="controls">
+      <button id="finish" class="btn btn--primary" type="submit">
+        Salva blocco
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+      </button>
+    </div>
+  </form>
+</div>
 {% endblock %}

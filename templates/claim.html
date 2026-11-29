@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Chalk &amp; Track - Recupera profilo{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/return_button.css') }}">
+{% endblock %}
+{% block content %}
+<div class="page narrow-page claim-page">
+  <h1 class="visually-hidden">Recupera profilo</h1>
+
+  <header class="section claim-head">
+    <p class="eyebrow">Accesso</p>
+    <p class="section-subtitle">Ripristina il tuo profilo su questo dispositivo.</p>
+  </header>
+
+  {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
+  {% if success %}<p class="alert alert--success" role="status">{{ success }}</p>{% endif %}
+
+  <section class="panel claim-block">
+    <div class="claim-block__head">
+      <h2 class="section-title">Ho già un profilo</h2>
+      <p class="form-hint">Incolla il codice ricevuto da un altro dispositivo o dall'amministratore.</p>
+    </div>
+    <form method="POST" action="{{ url_for('redeem_code') }}" class="claim-form">
+      <label class="field">
+        <span class="cell-title">Codice</span>
+        <input type="text" name="code" id="claimCodeInput" class="username-input"
+               placeholder="Codice di recupero" autocomplete="off" required>
+      </label>
+      <div class="controls">
+        <button class="btn btn--primary" type="submit">Recupera profilo</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel claim-block">
+    <div class="claim-block__head">
+      <h2 class="section-title">Richiedi ownership</h2>
+      <p class="form-hint">Il nome è già in uso? Invia una richiesta: un amministratore la accetterà o la rifiuterà.</p>
+    </div>
+    <form method="POST" action="{{ url_for('request_ownership') }}" class="claim-form">
+      <label class="field">
+        <span class="cell-title">Nome utente</span>
+        <input type="text" name="username" id="claimUsernameInput" class="username-input"
+               placeholder="Il tuo nome utente" value="{{ claim_username or '' }}"
+               maxlength="40" required>
+      </label>
+      <label class="field">
+        <span class="cell-title">Note (facoltativo)</span>
+        <textarea name="note" id="claimNoteInput" class="claim-note" rows="3" maxlength="500"
+                  placeholder="Come possiamo verificare che è il tuo profilo?">{{ claim_note or '' }}</textarea>
+      </label>
+      <div class="controls">
+        <button class="btn btn--primary" type="submit">Invia richiesta</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div class="back"><a class="default-button" href="{{ url_for('render_home_archive') }}">Annulla</a></div>
+{% endblock %}

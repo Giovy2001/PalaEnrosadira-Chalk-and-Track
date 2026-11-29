@@ -13,14 +13,14 @@ from PIL import Image, ImageDraw
 
 # Stesso ordine di --user-color-1 .. --user-color-8 in palette.css.
 USER_COLORS = (
-    "#3A86FF",
-    "#6C5CE7",
-    "#00A8A8",
-    "#2D6A4F",
-    "#C77DFF",
-    "#FF6F91",
-    "#8D99AE",
-    "#E9C46A",
+    "#FF9155",
+    "#9193FF",
+    "#FFF8F6",
+    "#FB7826",
+    "#CECDFF",
+    "#EFD8CD",
+    "#FF716C",
+    "#AAABAD",
 )
 
 ICON_DIR = Path(__file__).resolve().parents[1] / "static" / "icons"
@@ -126,7 +126,7 @@ def main() -> None:
     ):
         base_icon.resize((size, size), Image.LANCZOS).save(ICON_DIR / filename)
 
-    _write_json(ICON_DIR / "site.webmanifest", _manifest("#F47321", None))
+    _write_json(ICON_DIR / "site.webmanifest", _manifest("#FF9155", None))
     print(f"Icone generate in {ICON_DIR}")
 
 

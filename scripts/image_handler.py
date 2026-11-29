@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlparse
@@ -84,12 +85,12 @@ def put(image_full_name: str, image_data: bytes) -> str:
     return UPLOAD_FUNCTIONS[upload_function_name](image_name, cropped_img)
 
 
-def list() -> list[str]:
-    """Elenca tutti gli URL/percorsi delle immagini salvate."""
+def list_items() -> list[dict]:
+    """Elenca URL e data di caricamento delle immagini salvate."""
 
     backend = _require_backend()
     if backend == "blob":
-        urls: list[str] = []
+        items: list[dict] = []
         cursor = None
         # Limite di sicurezza per evitare loop infiniti in caso di API anomalo.
         for _ in range(100):
@@ -97,17 +98,32 @@ def list() -> list[str]:
             if cursor:
                 options["cursor"] = cursor
             response = vercel_blob.list(options)
-            urls.extend(item["url"] for item in response.get("blobs", []))
+            items.extend(
+                {
+                    "url": entry["url"],
+                    "uploaded_at": entry.get("uploadedAt"),
+                }
+                for entry in response.get("blobs", [])
+            )
             cursor = response.get("cursor")
             if not cursor:
-                break
-        return urls
+                return items
+        # Una paginazione incompleta non può essere usata per cancellare file.
+        raise RuntimeError("Elenco immagini incompleto: paginazione non terminata")
 
-    return [
-        path.as_posix()
-        for path in Path(settings.LOCAL_IMAGES_DIR).glob("*")
-        if path.is_file()
-    ]
+    items = []
+    for path in Path(settings.LOCAL_IMAGES_DIR).glob("*"):
+        if not path.is_file():
+            continue
+        uploaded = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+        items.append({"url": path.as_posix(), "uploaded_at": uploaded.isoformat()})
+    return items
+
+
+def list() -> list[str]:
+    """Elenca tutti gli URL/percorsi delle immagini salvate."""
+
+    return [item["url"] for item in list_items()]
 
 
 def delete(image_url: str) -> None:

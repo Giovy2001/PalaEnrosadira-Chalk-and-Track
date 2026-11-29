@@ -1,4 +1,4 @@
-/* Barra di navigazione fissa in basso. */
+/* Barra di navigazione fissa in basso: tonalità, nessuna linea di confine. */
 
 .bottom-nav {
   position: fixed;
@@ -6,52 +6,66 @@
   left: 0;
   right: 0;
   width: 100%;
-  min-height: 60px;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  min-height: var(--nav-height);
+  /* Più spazio sotto le icone: almeno 1.5rem, o la safe area se più ampia. */
+  padding: var(--space-2) var(--space-3) max(var(--space-6), env(safe-area-inset-bottom, 0px));
 
   display: flex;
   justify-content: space-around;
   align-items: center;
+  gap: var(--space-1);
 
-  background: var(--very-dark);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-container-low);
   z-index: 1000;
 }
 
 .nav-item {
-  background: none;
-  border: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  /* Un'altezza di testo esatta tra icona ed etichetta; il gruppo resta abbassato. */
+  gap: 0em;
+  min-width: 4rem;
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
 
-  min-width: 64px;
-  height: 52px;
-  padding: 4px 6px;
-  border-radius: 8px;
-
-  color: var(--very-light);
-  font-size: 12px;
+  color: var(--on-surface-variant);
+  font-family: var(--font-brand);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  line-height: var(--leading-label-md);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.2s, color 0.2s;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.nav-item:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
 }
 
 .nav-item.active {
-  color: var(--primary-light);
-  background: var(--dark);
-  font-weight: bold;
+  color: var(--primary);
+  background: var(--surface-container-high);
 }
 
 .nav-icon {
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1.5rem;
 }
 
 .nav-label {
-  font-size: 11px;
-  line-height: 1;
+  font-size: var(--text-label-md);
+  line-height: 0;
 }
 
 /* La voce "Crea" compare solo quando il server riconosce un utente. */
@@ -60,16 +74,11 @@
 }
 
 @media (max-width: 480px) {
-  .bottom-nav {
-    min-height: 56px;
-  }
-
   .nav-item {
-    min-width: 56px;
-    height: 48px;
+    min-width: 3.5rem;
   }
 
   .nav-label {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
 }

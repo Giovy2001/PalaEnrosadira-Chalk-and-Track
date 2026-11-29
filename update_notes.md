@@ -1,3 +1,135 @@
+# UPDATE #25 - Gestione utenti per gli admin ✅
+
+    [x] Nel profilo admin compare un secondo pulsante stretch, "Gestione
+        utenti", con le stesse icone di "Richieste di recupero" ma tinta
+        terziaria (avorio) invece che blu
+    [x] Nuova pagina `/admin/users` (solo admin): unisce due account eliminando
+        quello sorgente e trasferendo vie, bozze foto, punti e blocchi
+        completati; colore e token dell'account di destinazione restano invariati
+    [x] L'operazione è una singola transazione SQL (`sql_admin.merge_account`):
+        se qualsiasi passaggio fallisce, nessun dato viene modificato
+    [x] Codici di accesso e richieste di recupero del vecchio account vengono
+        revocati, così un nome riutilizzato non eredita credenziali valide
+    [x] I nuovi account nascono con un hash token casuale: un vecchio token
+        firmato non può più autenticare un nome ricreato (utile per rinominare)
+    [x] Conferma esplicita lato server: non si può eliminare il proprio account
+        admin; 400 per account inesistenti, uguali o conferma mancante
+    [x] Nuovi test funzionali e guard (stile admin, due pulsanti, modulo)
+
+# UPDATE #24 - Pagina codice di trasferimento rinnovata ✅
+
+    [x] La pagina del codice di trasferimento usa ora la stessa grammatica
+        visiva delle schermate admin e di recupero: eyebrow con icona, titolo
+        accessibile, scheda risultato con badge, codice in risalto e
+        pulsante copia a tutta larghezza
+    [x] Nuovo foglio dedicato `static/css/transfer.css`, senza toccare gli
+        stili condivisi del profilo
+    [x] Il pulsante copia aggiorna solo l'etichetta: l'icona resta visibile
+        anche dopo "Copiato" o il fallback di selezione (vale anche per l'admin)
+    [x] Nuovi test di guardia per layout e comportamento del pulsante
+
+# UPDATE #23 - Nome utente immutabile ✅
+
+    [x] Rimosso il modulo "Aggiorna nome" dal profilo: il nome utente viene
+        mostrato in sola lettura e non è più modificabile dopo la creazione
+    [x] Rimosso anche il relativo ramo POST di `/profile` (non rinominava
+        alcun record, ma permetteva di cambiare identità): ora la pagina
+        accetta solo GET
+    [x] Invariati trasferimento tra dispositivi, recupero profilo e creazione
+        utente; aggiornati i commenti resi obsoleti
+
+# UPDATE #22 - Admin può gestire tutte le vie ✅
+
+    [x] `require_author` considera anche gli admin configurati: modifica nome,
+        grado, descrizione, prese ed eliminazione consentite su vie altrui
+    [x] Vista blocco: gli admin vedono gli stessi strumenti dell'autore, con
+        intestazione "Strumenti amministratore" e gestione bete abilitata
+    [x] In modifica il selettore "Pubblica come" resta nascosto: l'autore
+        originale non viene cambiato e non compare una select vuota
+    [x] Utenti non admin continuano a ricevere 403 sulle vie altrui
+    [x] Nuovi test di copertura per modifica, prese, eliminazione e bete
+
+# UPDATE #21 - Area admin sistemata graficamente ✅
+
+    [x] Accesso all'area admin nel profilo: pulsante pieno con sfondo secondario,
+        icone e bordi arrotondati, distaccato dal testo e dagli altri controlli
+    [x] Selettore colore del profilo più spaziato, con hover e stato attivo
+    [x] Elenco richieste: schede con avatar, stato colorato e azioni allineate;
+        contatore richieste e stato vuoto con messaggio dedicato
+    [x] Dettaglio richiesta: dati in riquadri leggibili, note separate e
+        decisioni affiancate con icone di conferma/rifiuto
+    [x] Esito approvazione: codice in risalto, pulsante copia e indicazioni chiare
+    [x] Titoli di pagina rimossi dalle schermate admin (mantenuti solo per gli
+        screen reader) e selettore "Pubblica come" reso blocco admin riconoscibile
+    [x] Nuovi test di guardia per la UI admin e stili condivisi
+
+# UPDATE #20 - Bozze foto e lente prese ✅
+
+    [x] Nuova tabella `pending_images`: ogni foto caricata e non finalizzata
+        diventa una bozza con autore e data, visibile nella fase "Seleziona foto"
+    [x] Bozze riprendibili dalla fase prese e scartabili con verifica di autore;
+        la foto non viene cancellata se è già usata da una via
+    [x] Finalizzazione: rimossa solo la bozza, l'immagine resta perché ora è
+        referenziata dalla route
+    [x] Cron di pulizia più sicuro: mai cancellate route, solo bozze scadute e
+        blob orfani con almeno 7 giorni di età (`PENDING_IMAGE_TTL_DAYS`)
+    [x] Pulizia annullata se l'elenco immagini è vuoto o la paginazione incompleta
+    [x] Lente di ingrandimento fissa (120 px) per la presa selezionata: foto
+        ingrandita + anello + constraint, visibile in creazione e modifica
+    [x] Schermata di caricamento foto rivista: spaziature coerenti tra stepper,
+        errori, input, messaggi, pulsanti e bozze; hint più leggibili, input
+        file con bordo tratteggiato e focus visibile
+    [x] Finalizzazione: gli admin possono scegliere qualsiasi utente come
+        tracciatore della via; nome, grado e punti vengono attribuiti
+        all'utente selezionato, con validazione lato server
+
+# UPDATE #19 - Vista blocco e legenda ✅
+
+    [x] Pinch-zoom riabilitato nella vista del blocco: `touch-action` sovrascritto
+        solo dentro `.route-hero`, mantenendo il drag bloccato in creazione
+    [x] Legenda sempre su due colonne separate ("Colori" e "Lettere"), anche su
+        telefono, con pannelli distinti e intestazioni dedicate
+    [x] Nav: dimensione del testo e gap impostati su 0 per ridurre lo spazio tra
+        l'icona e il testo
+
+# UPDATE #18 - Allineamenti UI ✅
+
+    [x] Bottom nav: icona abbassata e distanziata dall'etichetta di una dimensione
+        del testo (1em), con il gruppo spostato verso il basso nel pulsante
+    [x] Spaziatura superiore uniforme in tutte le tab: gestita dalla shell (.page),
+        con annullamento dei margini del primo figlio e hero via ancora a filo
+    [x] Titoli rimossi anche da "Seleziona prese" e "Finalizza blocco"
+    [x] Profilo: rimossa la causa reale del disallineamento (`.panel + .panel`
+        aggiungeva un margine alla seconda cella); etichette e valori ora partono
+        dalla stessa quota; "Punteggio" allineato alla cima dell'immagine profilo
+
+# UPDATE #17 - Rifiniture UI ✅
+
+    [x] Titoli rimossi dalle tab Esplora, Crea (fase 1) e Archivio per una UI più pulita
+    [x] Bottom nav: icone rialzate e target più alti, senza sovrapposizione col testo
+    [x] Profilo: le due celle statistiche ora hanno sempre la stessa altezza
+    [x] Dettaglio blocco: foto a tutto schermo senza bordi con fade verso lo sfondo,
+        "Segna come completato" a piena larghezza, pulsanti autore con sfondo e centrati
+    [x] Creazione blocco: Annulla/Continua con stessa forma, Presa/Finalizza affiancati,
+        spaziatura corretta tra le intestazioni dei campi
+
+# UPDATE #16 - Design system The Vertical Tactical ✅
+
+    [x] `design.md` aggiunto come fonte di verità: token riconciliati, regole
+        No-Line, tonal layering, gradiente anodizzato e scale tipografiche
+    [x] Palette riscritta in `palette.css` (surface, on-*, fixed, raggi, spaziature,
+        ombra calda, 8 colori profilo ricalibrati) e icone PWA rigenerate
+    [x] Shell condivisa: Arimo, grain al 2%, selezione testo ripristinata,
+        focus-visible e bottom nav senza bordi
+    [x] Componenti comuni in `components.css`: bottoni primary/secondary/ghost/danger,
+        card con titolo sovrapposto, alert, chip, grade badge, stepper e legenda
+    [x] UI uniforme su esplora, archivio, profilo, auth/admin, creazione in 3 step,
+        dettaglio via in modalità scura e pagine di errore con layout condiviso
+    [x] Bete modificate inline senza `prompt()`; prese e legenda usano gli stessi
+        token semantici
+    [x] `static/css/index.css` rimosso (non linkato); nuovi test di guardia del
+        design system; pytest 154 test e verify_deploy superati
+
 # UPDATE #15 - Fase 7: Test, CI e documentazione ✅
 
 Completata sul branch `unstable`.
@@ -256,10 +388,12 @@ TODO UPDATE #5 - Archivio
 
 TODO UPDATE #6 - Esplora
 
-    [x] Feed dei blocchi in evidenza
     [x] Solo blocchi non completati dall'utente autenticato
-    [x] Più recenti in testa e coda mescolata
-    [x] Fullscreen stile TikTok
+    [x] Esplora esclusivamente a schermo intero, senza vista griglia
+    [x] Feed stile TikTok: swipe/scorri verticale per cambiare blocco
+    [x] Blocco casuali senza fine: al termine la sequenza ricomincia
+    [x] Foto intera e centrata, senza scroll né zoom
+    [x] Titolo, tracciatore e pulsante per aprire la visualizzazione completa
     [x] Stato vuoto esplicito con invito a creare un blocco
 
 

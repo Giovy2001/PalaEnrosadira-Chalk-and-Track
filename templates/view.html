@@ -8,86 +8,135 @@
 {% block scripts %}
 <script>
   window.holds = {{ holds | tojson }};
-  window.BETA_CAN_MANAGE = {{ is_author | tojson }};
+  window.BETA_CAN_MANAGE = {{ can_manage | tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/holds_handler.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/holds_viewer.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/betas.js') }}" defer></script>
 {% endblock %}
 {% block content %}
-<div class="container">
-  <div class="title">
-    <h1>{{ route.route_name }}</h1>
-    <h2 class="author">Tracciatore: {{ route.author }}</h2>
-    <a>{{ route.creation_date }}{% if route.route_grade %} &middot; {{ route.route_grade }}{% endif %}</a>
-  </div>
-  <div class="description">{{ route.route_description }}</div>
-</div>
-
-<div id="holdContainer" style="position:relative;">
-  <img id="routeImage" src="{{ route.image_url }}" alt="Foto della via">
-</div>
-
-<h2>Legenda:</h2>
-<div class="legend">
-  <div class="legend-column">
-    <div class="legend-item"><span class="dot start"></span><span class="label">Start</span></div>
-    <div class="legend-item"><span class="dot middle"></span><span class="label">Normale</span></div>
-    <div class="legend-item"><span class="dot zone"></span><span class="label">Zona</span></div>
-    <div class="legend-item"><span class="dot top"></span><span class="label">Top</span></div>
-  </div>
-  <div class="legend-column">
-    <div class="legend-item"><span class="use_character">P</span><span class="label">Piede</span></div>
-    <div class="legend-item"><span class="use_character">NV</span><span class="label">No volume</span></div>
-    <div class="legend-item"><span class="use_character">SV</span><span class="label">Solo volume</span></div>
-    <div class="legend-item"><span class="use_character">SM</span><span class="label">Solo mani</span></div>
-    <div class="legend-item"><span class="use_character">SP</span><span class="label">Solo piedi</span></div>
-  </div>
-</div>
-
-{% if current_user %}
-<form method="POST" class="action-forms">
-  {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
-  <button name="completeRoute" class="default-button" type="submit">Segna come completato</button>
-</form>
-{% endif %}
-
-{% if is_author %}
-<form method="POST" class="action-forms">
-  {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
-  <h2>Sei l'autore di questo blocco:</h2>
-  <button name="authorName" class="default-button" type="submit">Modifica Nome e Descrizione</button>
-  <button name="authorHolds" class="default-button" type="submit">Modifica Prese</button>
-  <button name="authorDelete" class="default-button" type="submit" onclick="return confirm('Eliminare definitivamente questo blocco?');">Elimina Blocco</button>
-</form>
-{% endif %}
-
-<h2>Beta</h2>
-<div id="betaList" data-route-id="{{ route.route_id }}">
-  {% for beta in betas %}
-  <div class="beta" data-beta-id="{{ beta.beta_id }}">
-    <strong>{{ beta.title }}</strong>
-    <p>{{ beta.body }}</p>
-    {% if is_author %}
-    <div class="beta-actions">
-      <button type="button" class="default-button beta-edit" data-beta-id="{{ beta.beta_id }}" data-title="{{ beta.title }}" data-body="{{ beta.body }}">Modifica</button>
-      <button type="button" class="default-button beta-delete" data-beta-id="{{ beta.beta_id }}">Elimina</button>
+<div class="page">
+  <section class="section route-hero">
+    <div class="route-hero__media">
+      <div id="holdContainer">
+        <img id="routeImage"{% if route.archived %} class="is-archived"{% endif %} src="{{ route.image_url }}" alt="Foto della via">
+      </div>
+      <div class="route-hero__scrim">
+        <p class="eyebrow">Blocco &middot; {{ route.creation_date }}</p>
+        <h1 class="page-title">{{ route.route_name }}</h1>
+        <p class="route-hero__meta">Tracciatore: {{ route.author }}</p>
+        {% if route.route_grade %}
+        <span class="grade-badge"><small>Grade</small>{{ route.route_grade }}</span>
+        {% endif %}
+      </div>
     </div>
-    {% endif %}
-  </div>
-  {% else %}
-  <p id="betaEmpty">Nessuna beta per questo blocco.</p>
-  {% endfor %}
-</div>
+  </section>
 
-{% if current_user %}
-<form id="betaForm" class="beta-form">
-  <input type="text" name="title" maxlength="80" placeholder="Titolo beta" aria-label="Titolo beta" required>
-  <textarea name="body" maxlength="2000" rows="3" placeholder="Descrizione beta" aria-label="Descrizione beta" required></textarea>
-  <button class="default-button" type="submit">Aggiungi beta</button>
-</form>
-<p id="betaError" class="form-error" role="alert" hidden></p>
-{% endif %}
+  {% if route.route_description %}
+  <section class="panel prose section">
+    <p>{{ route.route_description }}</p>
+  </section>
+  {% endif %}
+
+  <section class="panel section" aria-labelledby="legend-title">
+    <h2 class="section-title" id="legend-title">Legenda</h2>
+    <div class="legend">
+      <div class="legend-column">
+        <p class="legend-column__title cell-title">Colori</p>
+        <div class="legend-item"><span class="dot start"></span><span>Start</span></div>
+        <div class="legend-item"><span class="dot middle"></span><span>Normale</span></div>
+        <div class="legend-item"><span class="dot zone"></span><span>Zona</span></div>
+        <div class="legend-item"><span class="dot top"></span><span>Top</span></div>
+      </div>
+      <div class="legend-column">
+        <p class="legend-column__title cell-title">Lettere</p>
+        <div class="legend-item"><span class="use_character">P</span><span>Piede</span></div>
+        <div class="legend-item"><span class="use_character">NV</span><span>No volume</span></div>
+        <div class="legend-item"><span class="use_character">SV</span><span>Solo volume</span></div>
+        <div class="legend-item"><span class="use_character">SM</span><span>Solo mani</span></div>
+        <div class="legend-item"><span class="use_character">SP</span><span>Solo piedi</span></div>
+      </div>
+    </div>
+  </section>
+
+  {% if current_user and not route.archived %}
+  <form method="POST" class="panel action-panel section">
+    {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+    <button name="completeRoute" class="btn btn--secondary" type="submit">
+      <i class="fa-solid fa-check" aria-hidden="true"></i>
+      Segna come completato
+    </button>
+  </form>
+  {% endif %}
+
+  {% if can_manage %}
+  <form method="POST" class="panel action-panel section">
+    {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+    <h2 class="section-title">
+      {% if is_author %}Sei l'autore di questo blocco{% else %}<i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Strumenti amministratore{% endif %}
+    </h2>
+    <div class="controls">
+      <button name="authorName" class="btn btn--secondary" type="submit">Modifica nome e descrizione</button>
+      <button name="authorHolds" class="btn btn--secondary" type="submit">Modifica prese</button>
+      <button name="authorArchive" class="btn btn--warning" type="submit">
+        {{ 'Ripristina blocco' if route.archived else 'Archivia blocco' }}
+      </button>
+      <button name="authorDelete" class="btn btn--danger" type="submit" onclick="return confirm('Eliminare definitivamente questo blocco?');">Elimina blocco</button>
+    </div>
+  </form>
+  {% endif %}
+
+  <section class="panel section" aria-labelledby="beta-title">
+    <h2 class="section-title" id="beta-title">Beta</h2>
+    <div id="betaList" data-route-id="{{ route.route_id }}">
+      {% for beta in betas %}
+      <div class="beta" data-beta-id="{{ beta.beta_id }}">
+        <strong>{{ beta.title }}</strong>
+        <p>{{ beta.body }}</p>
+        {% if can_manage %}
+        <div class="beta-actions">
+          <button type="button" class="btn btn--ghost beta-edit" data-beta-id="{{ beta.beta_id }}" data-title="{{ beta.title }}" data-body="{{ beta.body }}">Modifica</button>
+          <button type="button" class="btn btn--danger beta-delete" data-beta-id="{{ beta.beta_id }}">Elimina</button>
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <p id="betaEmpty" class="empty-state">Nessuna beta per questo blocco.</p>
+      {% endfor %}
+    </div>
+
+    {% if current_user %}
+    <form id="betaForm" class="beta-form">
+      <label class="field">
+        <span class="cell-title">Titolo beta</span>
+        <input type="text" name="title" maxlength="80" placeholder="Titolo beta" aria-label="Titolo beta" required>
+      </label>
+      <label class="field">
+        <span class="cell-title">Descrizione beta</span>
+        <textarea name="body" maxlength="2000" rows="3" placeholder="Descrizione beta" aria-label="Descrizione beta" required></textarea>
+      </label>
+      <button class="btn btn--primary" type="submit">Aggiungi beta</button>
+    </form>
+
+    <form id="betaEditForm" class="beta-form" hidden>
+      <h3 class="section-title">Modifica beta</h3>
+      <label class="field">
+        <span class="cell-title">Titolo</span>
+        <input type="text" id="betaEditTitle" maxlength="80" required>
+      </label>
+      <label class="field">
+        <span class="cell-title">Testo</span>
+        <textarea id="betaEditBody" maxlength="2000" rows="3" required></textarea>
+      </label>
+      <div class="controls">
+        <button class="btn btn--primary" type="submit">Salva modifiche</button>
+        <button class="btn btn--ghost" id="betaEditCancel" type="button">Annulla</button>
+      </div>
+    </form>
+    <p id="betaError" class="alert alert--error" role="alert" hidden></p>
+    {% endif %}
+  </section>
+</div>
 
 <div class="back"><a class="default-button" href="{{ url_for('render_home_archive') }}">Torna all'archivio</a></div>
 {% endblock %}

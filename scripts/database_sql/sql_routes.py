@@ -19,6 +19,7 @@ EDITABLE_FIELDS = {
     "route_description",
     "image_url",
     "author",
+    "archived",
 }
 TABLE_STRUCTURE = (
     "route_id",
@@ -28,6 +29,7 @@ TABLE_STRUCTURE = (
     "route_grade",
     "route_description",
     "image_url",
+    "archived",
 )
 
 
@@ -40,11 +42,15 @@ def _today() -> str:
 def format_table(route_object: tuple) -> dict:
     """Converte una riga del database in dizionario."""
 
-    return {
+    route = {
         column: route_object[index]
         for index, column in enumerate(TABLE_STRUCTURE)
         if index < len(route_object)
     }
+    # Le righe create prima della migrazione non hanno la colonna: uno stato
+    # mancante equivale a "non archiviata".
+    route["archived"] = route.get("archived") in (1, True, "1")
+    return route
 
 
 ### GETS
@@ -96,8 +102,12 @@ def search_routes(
     excluded_ids: list[int] | None = None,
     limit: int | None = None,
     fuzzy: bool = False,
+    archived: bool | None = None,
 ) -> list[dict]:
     """Filtra le route con parametri legati, evitando SQL costruito a mano.
+
+    ``archived`` (None = tutte) permette di separare il feed delle vie attive
+    dall'archivio storico.
 
     Con ``fuzzy=True`` autore e nome vengono confrontati in Python tramite
     ``difflib``: nessuna estensione SQL (FTS5/REGEXP) necessaria su Turso.
@@ -122,6 +132,9 @@ def search_routes(
         placeholders = ", ".join("?" for _ in excluded_ids)
         conditions.append(f"route_id NOT IN ({placeholders})")
         values.extend(excluded_ids)
+    if archived is not None:
+        conditions.append("archived = ?")
+        values.append(int(archived))
 
     query = "SELECT * FROM routes"
     if conditions:
@@ -172,6 +185,18 @@ def get_route(conn: libsql.Connection, route_id: int) -> dict | None:
         "SELECT * FROM routes WHERE route_id = ?", (route_id,)
     ).fetchone()
     return format_table(route) if route else None
+
+
+def has_image_url(conn: libsql.Connection, image_url: str) -> bool:
+    """Indica se l'immagine è già usata da una route finalizzata."""
+
+    if not image_url:
+        return False
+    cursor = conn.cursor()
+    row = cursor.execute(
+        "SELECT 1 FROM routes WHERE image_url = ? LIMIT 1", (image_url,)
+    ).fetchone()
+    return row is not None
 
 
 def get_routes_from_author(conn: libsql.Connection, author: str) -> list[dict]:
@@ -265,6 +290,7 @@ def init_routes_table(conn: libsql.Connection) -> None:
         route_grade TEXT,
         route_description TEXT,
         image_url TEXT,
+        archived INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (author) REFERENCES users(user_name)
     )"""
     )

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import global_values
-from pages.home import home_explore
 from scripts.database_sql import sql_betas, sql_routes, sql_users
 from utils import auth
 
@@ -41,20 +41,6 @@ def _add_route(conn, author: str, name: str, grade: str = "6A") -> int:
 # --- Esplora ----------------------------------------------------------------
 
 
-def test_select_feed_routes_keeps_recent_head_and_shuffles_tail():
-    routes = [{"route_id": value} for value in range(10, 0, -1)]
-
-    class ReversingRng:
-        @staticmethod
-        def shuffle(items):
-            items.reverse()
-
-    result = home_explore.select_feed_routes(routes, rng=ReversingRng())
-    assert [item["route_id"] for item in result[:6]] == [10, 9, 8, 7, 6, 5]
-    assert [item["route_id"] for item in result[6:]] == [1, 2, 3, 4]
-    assert home_explore.select_feed_routes(routes[:3]) == routes[:3]
-
-
 def test_explore_excludes_completed_routes(client, sample_user, sample_route):
     conn = global_values.get_connection()
     second = _add_route(conn, sample_user, "Seconda via")
@@ -74,14 +60,32 @@ def test_explore_empty_state(client):
     assert 'class="explore-grid' not in html
 
 
-def test_explore_fullscreen_toggle(client, sample_route):
-    grid = client.get("/").get_data(as_text=True)
-    assert "Schermo intero" in grid
-    assert 'class="explore-grid"' in grid
+def test_explore_is_fullscreen_only(client, sample_route):
+    html = client.get("/").get_data(as_text=True)
+    assert 'class="explore-feed"' in html
+    assert 'id="exploreFeed"' in html
+    assert "Tracciato da Tester" in html
+    assert f'href="/route_{sample_route}"' in html
+    assert "window.EXPLORE_ROUTES" in html
+    assert "Schermo intero" not in html
+    assert "Vista griglia" not in html
 
-    fullscreen = client.get("/?fullscreen=1").get_data(as_text=True)
-    assert 'class="explore-grid fullscreen"' in fullscreen
-    assert "Vista griglia" in fullscreen
+    # La vecchia query string non cambia più modalità di visualizzazione.
+    assert client.get("/?fullscreen=1").get_data(as_text=True) == html
+
+
+def test_explore_feed_is_centered_and_zoom_free(client, sample_route):
+    html = client.get("/").get_data(as_text=True)
+    assert "user-scalable=no" in html
+    assert "maximum-scale=1" in html
+
+    css = (Path(__file__).resolve().parents[1] / "static/css/home/explore.css").read_text(
+        encoding="utf-8"
+    )
+    assert "object-fit: contain" in css
+    assert "touch-action: none" in css
+    assert "--explore-backdrop" in css
+    assert ".explore-slide__media::after" in css
 
 
 # --- Archivio ---------------------------------------------------------------

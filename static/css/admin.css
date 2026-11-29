@@ -1,0 +1,378 @@
+/* Area admin: elenco, dettaglio ed esito delle richieste di recupero.
+   Superfici a strati e accenti semantici, nessuna linea di separazione. */
+
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.admin-page .panel + .panel {
+  margin-top: 0;
+}
+
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.admin-head__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.admin-head__label i {
+  color: var(--primary);
+}
+
+.admin-count {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  line-height: var(--leading-label-md);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-page > .alert {
+  margin: 0;
+}
+
+/* --- Stati delle richieste ------------------------------------------------ */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-highest);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  line-height: var(--leading-label-md);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-chip::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+}
+
+.status-chip--pending {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.status-chip--approved {
+  background-color: var(--secondary-fixed);
+  color: var(--on-secondary-fixed);
+}
+
+.status-chip--rejected {
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.status-chip--redeemed {
+  background-color: var(--surface-container-highest);
+  color: var(--on-surface-variant);
+}
+
+/* --- Elenco: una rack di schede ------------------------------------------ */
+.claim-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claim-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-5);
+  transition: background-color var(--duration) var(--ease),
+              transform var(--duration) var(--ease);
+}
+
+.claim-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.25rem;
+  background-color: var(--secondary);
+}
+
+.claim-card:hover {
+  background-color: var(--surface-container-high);
+  transform: translateY(-2px);
+}
+
+.claim-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.claim-card__avatar,
+.dossier__avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-highest);
+  color: var(--secondary);
+  font-size: var(--text-body-lg);
+}
+
+.claim-card__identity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.claim-card__name {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  line-height: var(--leading-body-lg);
+  overflow-wrap: anywhere;
+}
+
+.claim-card__meta {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+.claim-card__note {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  overflow-wrap: anywhere;
+}
+
+.claim-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+.admin-empty {
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+
+.admin-empty__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  font-size: var(--text-headline-md);
+}
+
+.admin-empty__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+}
+
+.admin-empty .form-hint {
+  margin: 0;
+}
+
+/* --- Dettaglio: una scheda con dati leggibili ---------------------------- */
+.dossier {
+  padding: var(--space-5);
+}
+
+.dossier__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.dossier__identity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dossier__name {
+  margin: 0;
+  font-size: var(--text-headline-md);
+  line-height: var(--leading-headline-md);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.dossier__rows {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.dossier__row {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+}
+
+.dossier__row dt {
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  line-height: var(--leading-label-md);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dossier__row dd {
+  margin: 0;
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  overflow-wrap: anywhere;
+}
+
+.decision__title {
+  margin-bottom: var(--space-2);
+}
+
+.decision__hint {
+  margin-bottom: var(--space-5);
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.admin-actions .btn {
+  flex: 1 1 9rem;
+}
+
+/* --- Gestione utenti: unione in due passaggi ----------------------------- */
+.merge-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.merge-form .dossier__rows {
+  margin-top: 0;
+}
+
+.merge-form select {
+  width: 100%;
+}
+
+.merge-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+.merge-warning i {
+  flex: none;
+}
+
+.merge-form > .btn {
+  width: 100%;
+}
+
+/* --- Esito: codice messo in risalto, copia a portata di pollice ---------- */
+.result {
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+
+.result__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--secondary-fixed);
+  color: var(--on-secondary-fixed);
+  font-size: var(--text-headline-md);
+}
+
+.result__lead {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+}
+
+.result__lead strong {
+  color: var(--primary);
+}
+
+.result .transfer-code {
+  margin-bottom: var(--space-3);
+  text-align: left;
+  user-select: all;
+}
+
+.result .form-hint {
+  margin-bottom: var(--space-5);
+}
+
+.result .btn {
+  width: 100%;
+}
+
+.admin-back {
+  margin-top: var(--space-1);
+}
+
+@media (max-width: 480px) {
+  .claim-card__head,
+  .dossier__head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .claim-card__actions .btn {
+    width: 100%;
+  }
+
+  .admin-actions {
+    flex-direction: column;
+  }
+}

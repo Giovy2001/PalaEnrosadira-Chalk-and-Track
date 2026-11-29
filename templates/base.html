@@ -2,7 +2,8 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% block viewport %}<meta name="viewport" content="width=device-width, initial-scale=1.0">{% endblock %}
+  <meta name="theme-color" content="#0c0e10">
   <title>{% block title %}Chalk &amp; Track{% endblock %}</title>
 
   <link rel="apple-touch-icon" id="apple-icon" sizes="180x180" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
@@ -12,12 +13,13 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/palette.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/body.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/bottom-nav.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bottom-nav.css') }}">
   {% block styles %}{% endblock %}
 
   <script>
@@ -37,11 +39,11 @@
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
-<body>
+<body{% block body_class %}{% endblock %}>
   <div class="background_color"></div>
   <div class="grain"></div>
 
-  <p id="uiError" class="form-error" role="alert" hidden></p>
+  <p id="uiError" class="alert alert--error" role="alert" hidden></p>
 
   {% block content %}{% endblock %}
 

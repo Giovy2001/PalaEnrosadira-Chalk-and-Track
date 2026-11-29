@@ -4,19 +4,57 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/create.css') }}">
 {% endblock %}
 {% block content %}
-<h2>Creazione Blocco</h2>
-<h3>Seleziona Foto</h3>
+<div class="page narrow-page upload-page">
+  <ol class="stepper" aria-label="Passaggi creazione blocco">
+    <li data-step="1" aria-current="step">Foto</li>
+    <li data-step="2">Prese</li>
+    <li data-step="3">Dettagli</li>
+  </ol>
 
-{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
 
-<form method="POST" enctype="multipart/form-data">
-  {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
-  <label for="imageInput">Foto della via</label>
-  <input type="file" name="image" accept="image/*" id="imageInput" required>
-  <h4>Non chiudere la pagina mentre carica l'immagine nel database</h4>
-  <div class="controls">
-    <button id="next1" class="default-button" type="submit">Continua</button>
-  </div>
-</form>
-<a class="back-link" href="{{ url_for('render_home_archive') }}">Annulla</a>
+  <form id="uploadForm" method="POST" enctype="multipart/form-data" class="panel">
+    {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+    <label class="field" for="imageInput">
+      <span class="cell-title upload-label">
+        <i class="fa-solid fa-image" aria-hidden="true"></i>
+        Foto della via
+      </span>
+      <input type="file" name="image" accept="image/*" id="imageInput" aria-describedby="uploadHint uploadInfo" required>
+    </label>
+    <p id="uploadInfo" class="alert alert--info upload-info" role="status" aria-live="polite" hidden></p>
+    <p id="uploadHint" class="form-hint">Non chiudere la pagina mentre l'immagine viene caricata nel database.</p>
+    <div class="controls controls--split">
+      <a class="btn btn--secondary" href="{{ url_for('render_home_archive') }}">Annulla</a>
+      <button id="next1" class="btn btn--primary" type="submit">
+        <span id="next1Label">Continua</span>
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </form>
+
+  {% if drafts %}
+  <section class="panel draft-panel" aria-label="Foto non finalizzate">
+    <h2 class="section-title">Foto in attesa</h2>
+    <p class="form-hint">Riprendi da dove avevi lasciato oppure scarta le foto che non ti servono.</p>
+    <ul class="draft-grid">
+      {% for draft in drafts %}
+      <li class="draft-card">
+        <img class="draft-card__image" src="{{ draft.image_url }}" alt="Foto non finalizzata {{ loop.index }}" loading="lazy">
+        <div class="draft-card__actions">
+          <a class="btn btn--secondary" href="{{ url_for('resume_image', draft_id=draft.draft_id) }}">Riprendi</a>
+          <form method="POST" action="{{ url_for('discard_image', draft_id=draft.draft_id) }}">
+            {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+            <button type="submit" class="btn btn--danger">Scarta</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/image_preprocess.js') }}" defer></script>
 {% endblock %}

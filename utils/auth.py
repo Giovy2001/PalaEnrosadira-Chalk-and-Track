@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import secrets
 from typing import Any
 
 import global_values
 import settings
-from flask import abort, request, session
+from flask import Response, abort, request, session
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
-from scripts.database_sql import sql_routes, sql_users
+from scripts.database_sql import sql_pending, sql_routes, sql_users
 
 _serializer = URLSafeTimedSerializer(settings.SECRET_KEY, salt="chalk-and-track-login")
 
@@ -29,7 +30,9 @@ def _hash(token: str) -> str:
 def make_token(username: str) -> str:
     """Crea un token firmato per l'utente indicato."""
 
-    return _serializer.dumps({"u": username})
+    # Il nonce rende univoci anche due token emessi nello stesso secondo:
+    # senza di esso la rotazione del token poteva restituire il token vecchio.
+    return _serializer.dumps({"u": username, "n": secrets.token_urlsafe(8)})
 
 
 def verify_token(token: str | None) -> str | None:
@@ -64,6 +67,15 @@ def issue_token(username: str) -> str:
         global_values.get_connection(), username, {"auth_token_hash": _hash(token)}
     )
     return token
+
+
+def attach_token_cookie(response: Response, token: str) -> Response:
+    """Espone il token al client per ripristinare la sessione nei cold start."""
+
+    response.set_cookie(
+        "chalk_and_track_token", token, samesite="Lax", max_age=settings.TOKEN_MAX_AGE
+    )
+    return response
 
 
 def _raw_session_username() -> str | None:
@@ -151,19 +163,45 @@ def require_user() -> str:
     return username
 
 
+def is_admin(username: str | None) -> bool:
+    """Restituisce True se l'utente è un amministratore configurato."""
+
+    return bool(username and username in settings.ADMIN_USERS)
+
+
 def require_author(route_id: int) -> tuple[dict, str]:
-    """Verifica che l'utente corrente sia l'autore della route.
+    """Verifica che l'utente corrente sia autore o amministratore della route.
+
+    Gli admin possono gestire anche le vie create da altri utenti.
 
     Raises:
         401: se non è presente un'identità valida.
         404: se la route non esiste.
-        403: se l'utente non è l'autore.
+        403: se l'utente non è autore né amministratore.
     """
 
     username = require_user()
     route = sql_routes.get_route(global_values.get_connection(), route_id)
     if route is None:
         abort(404)
-    if route["author"] != username:
+    if route["author"] != username and not is_admin(username):
         abort(403)
     return route, username
+
+
+def require_draft_author(draft_id: int) -> tuple[dict, str]:
+    """Verifica che l'utente corrente possieda la bozza di immagine.
+
+    Raises:
+        401: se non è presente un'identità valida.
+        404: se la bozza non esiste.
+        403: se l'utente non è il proprietario.
+    """
+
+    username = require_user()
+    draft = sql_pending.get_by_id(global_values.get_connection(), draft_id)
+    if draft is None:
+        abort(404)
+    if draft["author"] != username:
+        abort(403)
+    return draft, username

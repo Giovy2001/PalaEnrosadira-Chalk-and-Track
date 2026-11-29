@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "admin/partials/_macros.html" import status_chip %}
+{% block title %}Chalk &amp; Track - Richieste di recupero{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+{% block content %}
+<div class="page narrow-page admin-page">
+  <header class="admin-head">
+    <p class="eyebrow admin-head__label">
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+      Amministrazione · Recupero
+    </p>
+    <h1 class="visually-hidden">Richieste di recupero</h1>
+    {% if requests %}<span class="admin-count">{{ requests|length }} {{ 'richiesta' if requests|length == 1 else 'richieste' }}</span>{% endif %}
+  </header>
+
+  {% if rejected %}<p class="alert alert--info" role="status">Richiesta #{{ rejected }} rifiutata.</p>{% endif %}
+
+  {% if requests %}
+  <ul class="claim-list">
+    {% for item in requests %}
+    <li class="panel claim-card">
+      <div class="claim-card__head">
+        <span class="claim-card__avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+        <div class="claim-card__identity">
+          <p class="claim-card__name">{{ item.username }}</p>
+          <p class="claim-card__meta">#{{ item.request_id }} · {{ item.created_at }}</p>
+        </div>
+        {{ status_chip(item.status) }}
+      </div>
+      {% if item.note %}<p class="claim-card__note">“{{ item.note }}”</p>{% endif %}
+      <div class="claim-card__actions">
+        {% if item.status == 'pending' %}
+        <a class="btn btn--primary" href="{{ url_for('admin_claim_detail', request_id=item.request_id) }}">
+          Esamina <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+        {% else %}
+        <a class="btn btn--secondary" href="{{ url_for('admin_claim_detail', request_id=item.request_id) }}">
+          Dettaglio <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="panel admin-empty">
+    <span class="admin-empty__mark" aria-hidden="true"><i class="fa-solid fa-inbox"></i></span>
+    <p class="admin-empty__lead">Nessuna richiesta presente.</p>
+    <p class="form-hint">Le richieste di ownership degli utenti compariranno qui.</p>
+  </div>
+  {% endif %}
+
+  <div class="admin-back">
+    <a class="back-link" href="{{ url_for('render_home_profile') }}">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      Torna al profilo
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Chalk &amp; Track - Errore {{ status }}{% endblock %}
+{% block content %}
+<div class="page narrow-page">
+  <section class="section">
+    <p class="chip">Errore {{ status }}</p>
+    <h1 class="page-title">Non è andata come previsto</h1>
+    <p class="section-subtitle">{{ message }}</p>
+  </section>
+
+  <section class="panel">
+    <p>Torna all'archivio per continuare a esplorare i blocchi.</p>
+    <div class="controls">
+      <a class="btn btn--primary" href="{{ url_for('render_home_archive') }}">Torna all'archivio</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

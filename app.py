@@ -16,12 +16,7 @@ def _error_response(status: int, message: str) -> ResponseReturnValue:
 
     if request.path.startswith("/backend_") or request.path.startswith("/api/"):
         return jsonify({"success": False, "message": message}), status
-    return (
-        f"<!doctype html><title>Errore {status}</title>"
-        f"<h1>{status}</h1><p>{message}</p>"
-        f'<a href="/archive">Torna all\'archivio</a>',
-        status,
-    )
+    return render_template("error.html", status=status, message=message), status
 
 
 def create_app() -> Flask:
@@ -35,7 +30,7 @@ def create_app() -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = settings.MAX_CONTENT_LENGTH
     app.config["RUN_LOCALLY"] = global_values.RUN_LOCALLY
 
-    from pages import create, edit, index, use_condition, view
+    from pages import admin, claim, create, edit, index, use_condition, view
     from pages.backend import backend_auth, backend_profile
     from pages.home import home_explore, home_profile
 
@@ -49,9 +44,11 @@ def create_app() -> Flask:
     def inject_auth_context() -> dict[str, object]:
         """Espone identità e token ai template attraverso il contesto Jinja."""
 
+        username = auth.current_username()
         return {
-            "current_user": auth.current_username(),
+            "current_user": username,
             "auth_token": session.get("auth_token"),
+            "is_admin": bool(username and username in settings.ADMIN_USERS),
         }
 
     for status, message in (
@@ -83,7 +80,7 @@ def create_app() -> Flask:
     app.add_url_rule(
         "/profile",
         view_func=home_profile.render_home_profile,
-        methods=["GET", "POST"],
+        methods=["GET"],
     )
     app.add_url_rule(
         "/create_user",
@@ -111,10 +108,44 @@ def create_app() -> Flask:
         "/select_image", view_func=create.select_image, methods=["GET", "POST"]
     )
     app.add_url_rule(
+        "/resume_image_<int:draft_id>", view_func=create.resume_image, methods=["GET"]
+    )
+    app.add_url_rule(
+        "/discard_image_<int:draft_id>",
+        view_func=create.discard_image,
+        methods=["POST"],
+    )
+    app.add_url_rule(
         "/create_route", view_func=create.create_route, methods=["GET", "POST"]
     )
     app.add_url_rule(
         "/save_route", view_func=create.save_route, methods=["GET", "POST"]
+    )
+    app.add_url_rule("/claim", view_func=claim.claim_page, methods=["GET"])
+    app.add_url_rule("/claim/redeem", view_func=claim.redeem_code, methods=["POST"])
+    app.add_url_rule(
+        "/claim/request", view_func=claim.request_ownership, methods=["POST"]
+    )
+    app.add_url_rule("/transfer_code", view_func=claim.transfer_code, methods=["POST"])
+
+    # Area admin
+    app.add_url_rule(
+        "/admin/claims",
+        endpoint="admin_claims",
+        view_func=admin.claims,
+        methods=["GET"],
+    )
+    app.add_url_rule(
+        "/admin/claim/<int:request_id>",
+        endpoint="admin_claim_detail",
+        view_func=admin.claim_detail,
+        methods=["GET", "POST"],
+    )
+    app.add_url_rule(
+        "/admin/users",
+        endpoint="admin_users",
+        view_func=admin.user_management,
+        methods=["GET", "POST"],
     )
 
     # API JSON

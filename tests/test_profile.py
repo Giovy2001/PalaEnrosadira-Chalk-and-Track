@@ -7,7 +7,11 @@ from datetime import datetime, timezone
 import pytest
 
 import global_values
-from route_constants import POINTS_PER_COMPLETED_ROUTE
+from route_constants import (
+    POINTS_PER_ADDED_BETA,
+    POINTS_PER_COMPLETED_ROUTE,
+    POINTS_PER_CREATED_ROUTE,
+)
 from scripts.database_sql import sql_routes, sql_users
 from utils import auth
 
@@ -58,6 +62,50 @@ def test_completing_route_awards_points_once(client, sample_user, sample_route):
     assert user["last_seen_date"] == today
 
 
+def test_creating_route_awards_points(client, sample_user):
+    token = auth.issue_token(sample_user)
+    headers = {"X-Auth-Token": token}
+
+    with client.session_transaction() as sess:
+        sess["pending_image_url"] = "/static/uploads/test.png"
+        sess["pending_holds"] = [
+            {
+                "x": 0.5,
+                "y": 0.5,
+                "size": 2,
+                "progression_id": "start",
+                "constraint_id": "normal",
+            }
+        ]
+
+    response = client.post(
+        "/save_route",
+        data={
+            "routeName": "Via punti creazione",
+            "routeGrade": "6A",
+            "routeDescription": "desc",
+            "auth_token": token,
+        },
+        headers=headers,
+    )
+    assert response.status_code in (302, 303)
+
+    user = sql_users.get_user(global_values.get_connection(), sample_user)
+    assert user["points"] == POINTS_PER_CREATED_ROUTE
+
+
+def test_adding_beta_awards_points(client, sample_user, sample_route):
+    token = auth.issue_token(sample_user)
+    headers = {"X-Auth-Token": token}
+    payload = {"route_id": sample_route, "title": "Beta punti", "body": "Testo"}
+
+    response = client.post("/backend_add_beta", json=payload, headers=headers)
+    assert response.status_code == 200
+
+    user = sql_users.get_user(global_values.get_connection(), sample_user)
+    assert user["points"] == POINTS_PER_ADDED_BETA
+
+
 @pytest.mark.parametrize("color_id", [0, 7])
 def test_color_boundaries_are_persisted(client, sample_user, color_id):
     token = auth.issue_token(sample_user)
@@ -84,6 +132,28 @@ def test_profile_page_uses_server_data(client, sample_user, sample_route):
 
     route = sql_routes.get_route(global_values.get_connection(), sample_route)
     assert route["route_grade"] == "6A"
+
+
+def test_profile_shows_immutable_username_and_keeps_recovery(client, sample_user):
+    token = auth.issue_token(sample_user)
+    assert client.post("/backend_login", json={"auth_token": token}).status_code == 200
+
+    html = client.get("/profile").get_data(as_text=True)
+    assert f'<p class="username-value">{sample_user}</p>' in html
+    assert "Aggiorna nome" not in html
+    assert 'name="username-input"' not in html
+    # Recupero e trasferimento non devono essere coinvolti dalla rimozione.
+    assert "Codice per un altro dispositivo" in html
+    assert "Recupera un profilo" in html
+
+
+def test_profile_rejects_username_change_posts(client, sample_user):
+    token = auth.issue_token(sample_user)
+    response = client.post(
+        "/profile", data={"username-input": "Altro", "auth_token": token}
+    )
+    assert response.status_code == 405
+    assert sql_users.get_user(global_values.get_connection(), sample_user)["exist"]
 
 
 @pytest.mark.parametrize(

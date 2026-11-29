@@ -6,6 +6,9 @@
 
   const routeId = Number(list.dataset.routeId);
   const form = document.getElementById('betaForm');
+  const editForm = document.getElementById('betaEditForm');
+  const editTitle = document.getElementById('betaEditTitle');
+  const editBody = document.getElementById('betaEditBody');
   const canManage = window.BETA_CAN_MANAGE === true;
   const endpoints = window.API_URLS || {};
   if (!Number.isInteger(routeId) || routeId <= 0) return;
@@ -39,7 +42,7 @@
 
       const edit = document.createElement('button');
       edit.type = 'button';
-      edit.className = 'default-button beta-edit';
+      edit.className = 'btn btn--ghost beta-edit';
       edit.dataset.betaId = beta.beta_id;
       edit.dataset.title = beta.title;
       edit.dataset.body = beta.body;
@@ -47,7 +50,7 @@
 
       const remove = document.createElement('button');
       remove.type = 'button';
-      remove.className = 'default-button beta-delete';
+      remove.className = 'btn btn--danger beta-delete';
       remove.dataset.betaId = beta.beta_id;
       remove.textContent = 'Elimina';
 
@@ -62,6 +65,7 @@
     if (!Array.isArray(betas) || betas.length === 0) {
       const empty = document.createElement('p');
       empty.id = 'betaEmpty';
+      empty.className = 'empty-state';
       empty.textContent = 'Nessuna beta per questo blocco.';
       list.append(empty);
       return;
@@ -82,6 +86,23 @@
       throw new Error(data.message || 'Operazione non riuscita');
     }
     return data.betas;
+  }
+
+  function openEdit(button) {
+    if (!editForm || !editTitle || !editBody) return;
+    clearError();
+    editForm.dataset.betaId = button.dataset.betaId || '';
+    editTitle.value = button.dataset.title || '';
+    editBody.value = button.dataset.body || '';
+    editForm.hidden = false;
+    editForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    editTitle.focus();
+  }
+
+  function closeEdit() {
+    if (!editForm) return;
+    editForm.hidden = true;
+    delete editForm.dataset.betaId;
   }
 
   if (form) {
@@ -105,6 +126,31 @@
     });
   }
 
+  if (editForm) {
+    editForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearError();
+      const betaId = Number(editForm.dataset.betaId);
+      const title = editTitle ? editTitle.value.trim() : '';
+      const body = editBody ? editBody.value.trim() : '';
+      if (!Number.isInteger(betaId) || betaId <= 0 || !title || !body) {
+        showError('Inserisci titolo e testo della beta.');
+        return;
+      }
+      try {
+        renderBetas(
+          await request(endpoints.editBeta, { route_id: routeId, beta_id: betaId, title, body })
+        );
+        closeEdit();
+      } catch (error) {
+        showError(error.message);
+      }
+    });
+
+    const cancel = document.getElementById('betaEditCancel');
+    if (cancel) cancel.addEventListener('click', closeEdit);
+  }
+
   list.addEventListener('click', async (event) => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -117,6 +163,7 @@
         renderBetas(
           await request(endpoints.delBeta, { route_id: routeId, beta_id: betaId })
         );
+        closeEdit();
       } catch (error) {
         showError(error.message);
       }
@@ -124,23 +171,7 @@
     }
 
     if (button.classList.contains('beta-edit')) {
-      const title = window.prompt('Titolo beta', button.dataset.title);
-      if (title === null) return;
-      const body = window.prompt('Testo beta', button.dataset.body);
-      if (body === null) return;
-      clearError();
-      try {
-        renderBetas(
-          await request(endpoints.editBeta, {
-            route_id: routeId,
-            beta_id: betaId,
-            title,
-            body
-          })
-        );
-      } catch (error) {
-        showError(error.message);
-      }
+      openEdit(button);
     }
   });
 })();

@@ -12,14 +12,16 @@ from typing import Iterable
 import libsql
 
 from scripts.database_sql import (
+    sql_access,
     sql_betas,
     sql_holds,
+    sql_pending,
     sql_routes,
     sql_users,
 )
 from scripts.database_sql.transaction import atomic
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 7
 
 
 def _columns(conn: libsql.Connection, table: str) -> set[str]:
@@ -153,11 +155,44 @@ def _migration_4(conn: libsql.Connection) -> None:
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_betas_route ON betas(route_id)")
 
 
+def _migration_5(conn: libsql.Connection) -> None:
+    """Aggiunge indici per codici monouso e richieste di recupero."""
+
+    statements: Iterable[str] = (
+        "CREATE INDEX IF NOT EXISTS idx_access_codes_username ON access_codes(username)",
+        "CREATE INDEX IF NOT EXISTS idx_claim_requests_username ON claim_requests(username)",
+        "CREATE INDEX IF NOT EXISTS idx_claim_requests_status ON claim_requests(status)",
+    )
+    for statement in statements:
+        conn.cursor().execute(statement)
+
+
+def _migration_6(conn: libsql.Connection) -> None:
+    """Aggiunge l'indice per le bozze di immagini per autore e data."""
+
+    conn.cursor().execute(
+        "CREATE INDEX IF NOT EXISTS idx_pending_images_author_created "
+        "ON pending_images(author, created_at)"
+    )
+
+
+def _migration_7(conn: libsql.Connection) -> None:
+    """Aggiunge il flag che segna una via come archiviata."""
+
+    if "archived" not in _columns(conn, "routes"):
+        conn.cursor().execute(
+            "ALTER TABLE routes ADD COLUMN archived INTEGER NOT NULL DEFAULT 0"
+        )
+
+
 MIGRATIONS = {
     1: _migration_1,
     2: _migration_2,
     3: _migration_3,
     4: _migration_4,
+    5: _migration_5,
+    6: _migration_6,
+    7: _migration_7,
 }
 
 
@@ -169,6 +204,8 @@ def run_migrations(conn: libsql.Connection) -> None:
     sql_holds.init_holds_table(conn)
     sql_users.init_users_table(conn)
     sql_betas.init_betas_table(conn)
+    sql_access.init_access_tables(conn)
+    sql_pending.init_pending_images_table(conn)
 
     conn.cursor().execute(
         "CREATE TABLE IF NOT EXISTS schema_migrations("

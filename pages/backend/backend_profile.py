@@ -6,7 +6,11 @@ from flask import abort, jsonify, request
 from flask.typing import ResponseReturnValue
 
 import global_values
-from route_constants import GRADES, POINTS_PER_COMPLETED_ROUTE
+from route_constants import (
+    GRADES,
+    POINTS_PER_ADDED_BETA,
+    POINTS_PER_COMPLETED_ROUTE,
+)
 from scripts.database_sql import sql_betas, sql_routes, sql_users
 from utils import auth
 
@@ -230,7 +234,7 @@ def add_beta() -> ResponseReturnValue:
     """Aggiunge una beta a un blocco esistente."""
 
     data = _json_body()
-    _checked_username(data)
+    username = _checked_username(data)
     conn = global_values.get_connection()
     try:
         route_id = int(data.get("route_id"))
@@ -240,20 +244,21 @@ def add_beta() -> ResponseReturnValue:
         return jsonify({"success": False, "message": "Blocco non trovato"}), 404
     try:
         sql_betas.add_beta(conn, route_id, _beta_payload(data))
+        sql_users.add_points(conn, username, POINTS_PER_ADDED_BETA)
     except ValueError as exc:
         return jsonify({"success": False, "message": str(exc)}), 400
     return jsonify({"success": True, "betas": sql_betas.get_betas(conn, route_id)})
 
 
 def _managed_beta(data: dict) -> tuple[int, int] | tuple[None, None]:
-    """Verifica autore della route e appartenenza della beta (no IDOR)."""
+    """Verifica gestore della route (autore o admin) e appartenenza della beta."""
 
     conn = global_values.get_connection()
     try:
         route_id, beta_id = _beta_ids(data)
     except ValueError:
         return None, None
-    auth.require_author(route_id)  # 401/404/403 in caso di utente non autore
+    auth.require_author(route_id)  # 401/404/403 per chi non è autore o admin
     beta = sql_betas.get_beta(conn, beta_id)
     if beta is None or beta["route_id"] != route_id:
         return None, None
@@ -261,7 +266,7 @@ def _managed_beta(data: dict) -> tuple[int, int] | tuple[None, None]:
 
 
 def edit_beta() -> ResponseReturnValue:
-    """Modifica una beta appartenente a una route dell'autore."""
+    """Modifica una beta di una route gestita dall'autore o da un admin."""
 
     data = _json_body()
     route_id, beta_id = _managed_beta(data)
@@ -281,7 +286,7 @@ def edit_beta() -> ResponseReturnValue:
 
 
 def del_beta() -> ResponseReturnValue:
-    """Elimina una beta appartenente a una route dell'autore."""
+    """Elimina una beta di una route gestita dall'autore o da un admin."""
 
     data = _json_body()
     route_id, beta_id = _managed_beta(data)

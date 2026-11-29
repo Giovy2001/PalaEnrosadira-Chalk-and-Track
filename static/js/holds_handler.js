@@ -3,6 +3,21 @@
 (function () {
   'use strict';
 
+  const HOLD_BASE = 24;
+  const CONSTRAINT_LABELS = {
+    foot: 'P', only_foot: 'SP', only_hand: 'SM',
+    only_volume: 'SV', no_volume: 'NV', normal: ''
+  };
+
+  function holdDiameter(size) {
+    const value = Number.isFinite(Number(size)) ? Number(size) : 2;
+    return HOLD_BASE * value;
+  }
+
+  function holdConstraintLabel(id) {
+    return CONSTRAINT_LABELS[id] ?? '';
+  }
+
   function createHold(data) {
     const container = document.getElementById('holdContainer');
     if (!container || !data) return null;
@@ -29,30 +44,28 @@
     if (!hold || !data) return;
     const x = Number.isFinite(Number(data.x)) ? Number(data.x) : 0;
     const y = Number.isFinite(Number(data.y)) ? Number(data.y) : 0;
-    const size = Number.isFinite(Number(data.size)) ? Number(data.size) : 2;
+    const diameter = holdDiameter(data.size);
     hold.style.left = `${x * 100}%`;
     hold.style.top = `${y * 100}%`;
-    hold.style.width = `${24 * size}px`;
-    hold.style.height = `${24 * size}px`;
+    hold.style.width = `${diameter}px`;
+    hold.style.height = `${diameter}px`;
     hold.classList.remove('start', 'middle', 'top', 'zone');
     if (data.progression_id) hold.classList.add(data.progression_id);
   }
 
   function updateConstraintStyle(hold, data) {
     if (!hold || !data) return;
-    const mapping = {
-      foot: 'P', only_foot: 'SP', only_hand: 'SM',
-      only_volume: 'SV', no_volume: 'NV', normal: ''
-    };
-    const size = Number.isFinite(Number(data.size)) ? Number(data.size) : 2;
+    const diameter = holdDiameter(data.size);
     const constraint = hold.querySelector('.constraint');
     if (!constraint) return;
-    constraint.textContent = mapping[data.constraint_id] ?? '';
-    constraint.style.left = `${24 * size + 2}px`;
-    constraint.style.top = `${12 * size}px`;
+    constraint.textContent = holdConstraintLabel(data.constraint_id);
+    constraint.style.left = `${diameter + 2}px`;
+    constraint.style.top = `${diameter / 2}px`;
   }
 
   window.createHold = createHold;
   window.updateHoldStyle = updateHoldStyle;
   window.updateConstraintStyle = updateConstraintStyle;
+  window.holdDiameter = holdDiameter;
+  window.holdConstraintLabel = holdConstraintLabel;
 })();
