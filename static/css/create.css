@@ -8,6 +8,15 @@ h1, h2, h3 {
     margin: 0 0 5px;
 }
 
+.upload-info {
+    margin: 6px 0;
+    font-size: 0.9rem;
+}
+
+.upload-info[hidden] {
+    display: none;
+}
+
 /* Il drag delle prese deve funzionare senza bloccare lo scroll della pagina.
    touch-action e' limitato al contenitore, non a tutto il body. */
 #holdContainer {

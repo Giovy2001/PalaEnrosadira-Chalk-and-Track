@@ -9,14 +9,18 @@
 
 {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
 
-<form method="POST" enctype="multipart/form-data">
+<form id="uploadForm" method="POST" enctype="multipart/form-data">
   {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
   <label for="imageInput">Foto della via</label>
   <input type="file" name="image" accept="image/*" id="imageInput" required>
+  <p id="uploadInfo" class="upload-info" role="status" aria-live="polite" hidden></p>
   <h4>Non chiudere la pagina mentre carica l'immagine nel database</h4>
   <div class="controls">
     <button id="next1" class="default-button" type="submit">Continua</button>
   </div>
 </form>
 <a class="back-link" href="{{ url_for('render_home_archive') }}">Annulla</a>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/image_preprocess.js') }}" defer></script>
 {% endblock %}
