@@ -1,3 +1,43 @@
+# UPDATE #25 - Gestione utenti per gli admin ✅
+
+    [x] Nel profilo admin compare un secondo pulsante stretch, "Gestione
+        utenti", con le stesse icone di "Richieste di recupero" ma tinta
+        terziaria (avorio) invece che blu
+    [x] Nuova pagina `/admin/users` (solo admin): unisce due account eliminando
+        quello sorgente e trasferendo vie, bozze foto, punti e blocchi
+        completati; colore e token dell'account di destinazione restano invariati
+    [x] L'operazione è una singola transazione SQL (`sql_admin.merge_account`):
+        se qualsiasi passaggio fallisce, nessun dato viene modificato
+    [x] Codici di accesso e richieste di recupero del vecchio account vengono
+        revocati, così un nome riutilizzato non eredita credenziali valide
+    [x] I nuovi account nascono con un hash token casuale: un vecchio token
+        firmato non può più autenticare un nome ricreato (utile per rinominare)
+    [x] Conferma esplicita lato server: non si può eliminare il proprio account
+        admin; 400 per account inesistenti, uguali o conferma mancante
+    [x] Nuovi test funzionali e guard (stile admin, due pulsanti, modulo)
+
+# UPDATE #24 - Pagina codice di trasferimento rinnovata ✅
+
+    [x] La pagina del codice di trasferimento usa ora la stessa grammatica
+        visiva delle schermate admin e di recupero: eyebrow con icona, titolo
+        accessibile, scheda risultato con badge, codice in risalto e
+        pulsante copia a tutta larghezza
+    [x] Nuovo foglio dedicato `static/css/transfer.css`, senza toccare gli
+        stili condivisi del profilo
+    [x] Il pulsante copia aggiorna solo l'etichetta: l'icona resta visibile
+        anche dopo "Copiato" o il fallback di selezione (vale anche per l'admin)
+    [x] Nuovi test di guardia per layout e comportamento del pulsante
+
+# UPDATE #23 - Nome utente immutabile ✅
+
+    [x] Rimosso il modulo "Aggiorna nome" dal profilo: il nome utente viene
+        mostrato in sola lettura e non è più modificabile dopo la creazione
+    [x] Rimosso anche il relativo ramo POST di `/profile` (non rinominava
+        alcun record, ma permetteva di cambiare identità): ora la pagina
+        accetta solo GET
+    [x] Invariati trasferimento tra dispositivi, recupero profilo e creazione
+        utente; aggiornati i commenti resi obsoleti
+
 # UPDATE #22 - Admin può gestire tutte le vie ✅
 
     [x] `require_author` considera anche gli admin configurati: modifica nome,

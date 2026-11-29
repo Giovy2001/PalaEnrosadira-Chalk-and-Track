@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Chalk &amp; Track - Gestione utenti{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+{% block content %}
+<div class="page narrow-page admin-page">
+  <header class="admin-head">
+    <p class="eyebrow admin-head__label">
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+      Amministrazione · Utenti
+    </p>
+    <h1 class="visually-hidden">Gestione utenti</h1>
+  </header>
+
+  {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
+  {% if merged %}
+  <p class="alert alert--success" role="status">
+    Account <strong>{{ merged }}</strong> unito in <strong>{{ into }}</strong>:
+    vie, punti, completamenti e bozze trasferiti. Il nome {{ merged }} è di nuovo disponibile.
+  </p>
+  {% endif %}
+
+  <section class="panel dossier">
+    <div class="dossier__head">
+      <span class="dossier__avatar" aria-hidden="true"><i class="fa-solid fa-users-gear"></i></span>
+      <div class="dossier__identity">
+        <h2 class="dossier__name">Unisci due account</h2>
+        <p class="claim-card__meta">L'account sorgente viene eliminato e tutti i suoi dati passano a quello di destinazione.</p>
+        <p class="form-hint">Per cambiare nome: crea prima l'account con il nome desiderato, poi unisci qui il vecchio account nel nuovo.</p>
+      </div>
+    </div>
+
+    <form method="POST" class="merge-form">
+      {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+      <input type="hidden" name="confirm" value="1">
+
+      <dl class="dossier__rows">
+        <div class="dossier__row">
+          <dt>1 · Account da eliminare</dt>
+          <dd>
+            <label class="visually-hidden" for="mergeSource">Account sorgente</label>
+            <select id="mergeSource" name="source" required>
+              <option value="">Seleziona un utente</option>
+              {% for name in users %}
+              {% if name != current_user %}
+              <option value="{{ name }}" {% if name == source %}selected{% endif %}>{{ name }}</option>
+              {% endif %}
+              {% endfor %}
+            </select>
+          </dd>
+        </div>
+        <div class="dossier__row">
+          <dt>2 · Account di destinazione</dt>
+          <dd>
+            <label class="visually-hidden" for="mergeTarget">Account di destinazione</label>
+            <select id="mergeTarget" name="target" required>
+              <option value="">Seleziona un utente</option>
+              {% for name in users %}
+              <option value="{{ name }}" {% if name == target %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </dd>
+        </div>
+      </dl>
+
+      <p class="merge-warning">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        <span>Operazione definitiva. Vengono trasferite anche le vie, i punti, i blocchi completati e le bozze foto. I codici di accesso inutilizzati del vecchio account vengono revocati.</span>
+      </p>
+
+      <button class="btn btn--danger" type="submit" onclick="return confirm('Eliminare l\'account selezionato e trasferire tutti i suoi dati?');">
+        Elimina e trasferisci
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </button>
+    </form>
+  </section>
+
+  <div class="admin-back">
+    <a class="back-link" href="{{ url_for('admin_claims') }}">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      Torna alle richieste
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -134,6 +134,28 @@ def test_profile_page_uses_server_data(client, sample_user, sample_route):
     assert route["route_grade"] == "6A"
 
 
+def test_profile_shows_immutable_username_and_keeps_recovery(client, sample_user):
+    token = auth.issue_token(sample_user)
+    assert client.post("/backend_login", json={"auth_token": token}).status_code == 200
+
+    html = client.get("/profile").get_data(as_text=True)
+    assert f'<p class="username-value">{sample_user}</p>' in html
+    assert "Aggiorna nome" not in html
+    assert 'name="username-input"' not in html
+    # Recupero e trasferimento non devono essere coinvolti dalla rimozione.
+    assert "Codice per un altro dispositivo" in html
+    assert "Recupera un profilo" in html
+
+
+def test_profile_rejects_username_change_posts(client, sample_user):
+    token = auth.issue_token(sample_user)
+    response = client.post(
+        "/profile", data={"username-input": "Altro", "auth_token": token}
+    )
+    assert response.status_code == 405
+    assert sql_users.get_user(global_values.get_connection(), sample_user)["exist"]
+
+
 @pytest.mark.parametrize(
     "payload",
     [{"limit": "abc"}, {"limit": -1}, {"limit": "1000"}, {"limit": []}],

@@ -80,7 +80,7 @@ def create_app() -> Flask:
     app.add_url_rule(
         "/profile",
         view_func=home_profile.render_home_profile,
-        methods=["GET", "POST"],
+        methods=["GET"],
     )
     app.add_url_rule(
         "/create_user",
@@ -139,6 +139,12 @@ def create_app() -> Flask:
         "/admin/claim/<int:request_id>",
         endpoint="admin_claim_detail",
         view_func=admin.claim_detail,
+        methods=["GET", "POST"],
+    )
+    app.add_url_rule(
+        "/admin/users",
+        endpoint="admin_users",
+        view_func=admin.user_management,
         methods=["GET", "POST"],
     )
 

@@ -50,6 +50,21 @@ def test_transfer_code_restores_profile_on_another_client(client, app):
     assert "già utilizzato" in reused.get_data(as_text=True)
 
 
+def test_transfer_code_page_uses_result_card_layout(client):
+    _create_user(client, "Owner")
+
+    html = client.post("/transfer_code").get_data(as_text=True)
+
+    assert 'class="page narrow-page transfer-page"' in html
+    assert 'class="transfer-result__mark"' in html
+    assert "<strong>Owner</strong>" in html
+    assert 'id="transferCode"' in html
+    assert 'id="copyTransferCode"' in html
+    assert 'class="btn__label" aria-live="polite">Copia codice' in html
+    assert "/static/css/transfer.css" in html
+    assert "Codice di trasferimento" in html
+
+
 def test_redeem_rejects_unknown_code(client):
     response = client.post("/claim/redeem", data={"code": "codice-inesistente"})
     assert response.status_code == 400

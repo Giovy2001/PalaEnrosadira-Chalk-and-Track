@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 from datetime import datetime, timezone
 
 import libsql
@@ -47,7 +48,7 @@ def _validate_username(user_name: str) -> str:
 
 
 def validate_new_username(user_name: str) -> str:
-    """Valida un nuovo nome utente (i profile storici restano modificabili)."""
+    """Valida il nome utente al momento della creazione del profilo."""
 
     name = _validate_username(user_name)
     if len(name) > MAX_USERNAME_LENGTH:
@@ -178,7 +179,17 @@ def add_user(conn: libsql.Connection, user_data: dict) -> None:
     conn.cursor().execute(
         "INSERT INTO users(user_name, user_color, creation_date, last_seen_date, "
         "points, serialized_completed_routes, auth_token_hash) VALUES (?,?,?,?,?,?,?)",
-        (user_name, str(color), today, today, 0, json.dumps([]), None),
+        # Un hash casuale, non corrispondente ad alcun token emesso, impedisce
+        # che un vecchio token firmato diventi valido se il nome viene riutilizzato.
+        (
+            user_name,
+            str(color),
+            today,
+            today,
+            0,
+            json.dumps([]),
+            secrets.token_hex(32),
+        ),
     )
     conn.commit()
 

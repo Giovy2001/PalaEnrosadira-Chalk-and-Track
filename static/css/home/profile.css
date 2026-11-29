@@ -128,9 +128,27 @@
   margin-top: var(--space-10);
 }
 
-/* Accesso all'area admin: pulsante pieno, staccato dal testo che lo precede. */
+/* Il nome utente è immutabile dopo la creazione: sola lettura, senza modulo. */
+.username-value {
+  margin-block: var(--space-4);
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Accesso all'area admin: pulsante pieno, staccato dal testo che lo precede
+   e esteso a tutta la larghezza del pannello. */
 .profile-admin-link {
+  width: 100%;
   margin-top: var(--space-3);
+}
+
+/* Seconda porta admin: stessa forma, tinta diversa per non confonderla
+   con l'approvazione delle richieste. */
+.profile-admin-link--users {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+  box-shadow: var(--shadow-cool);
 }
 
 .profile-form {

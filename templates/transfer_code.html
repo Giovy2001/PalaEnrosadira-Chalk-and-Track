@@ -2,6 +2,7 @@
 {% block title %}Chalk &amp; Track - Codice di trasferimento{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transfer.css') }}">
 {% endblock %}
 {% block scripts %}
 <script>
@@ -10,28 +11,36 @@
 <script src="{{ url_for('static', filename='js/transfer_code.js') }}" defer></script>
 {% endblock %}
 {% block content %}
-<div class="page narrow-page">
-  <header class="section">
-    <p class="eyebrow">Sincronizzazione</p>
-    <h1 class="page-title">Codice di trasferimento</h1>
+<div class="page narrow-page transfer-page">
+  <header class="transfer-head">
+    <p class="eyebrow">
+      <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+      Sincronizzazione
+    </p>
+    <h1 class="visually-hidden">Codice di trasferimento</h1>
+    <p class="section-subtitle">Porta il tuo profilo su un altro dispositivo.</p>
   </header>
 
   {% if error %}
   <p class="alert alert--error" role="alert">{{ error }}</p>
   {% else %}
-  <section class="panel">
-    <p class="form-hint">Apri l'app installata, scegli <strong>Recupera profilo</strong> e incolla questo codice. Così anche la PWA avrà accesso a <strong>{{ username }}</strong> senza perdere il profilo attuale.</p>
+  <section class="panel transfer-result">
+    <span class="transfer-result__mark" aria-hidden="true"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+    <p class="transfer-result__lead">Apri l'app installata, scegli <strong>Recupera profilo</strong> e incolla questo codice per ripristinare <strong>{{ username }}</strong>.</p>
     <code class="transfer-code" id="transferCode">{{ code }}</code>
-    <div class="controls">
-      <button class="btn btn--primary" id="copyTransferCode" type="button">
-        <i class="fa-solid fa-copy" aria-hidden="true"></i>
-        Copia codice
-      </button>
-    </div>
     <p class="form-hint">Valido per un'ora e utilizzabile una sola volta.</p>
+    <button class="btn btn--secondary" id="copyTransferCode" type="button">
+      <i class="fa-solid fa-copy" aria-hidden="true"></i>
+      <span class="btn__label" aria-live="polite">Copia codice</span>
+    </button>
   </section>
   {% endif %}
 
-  <a class="back-link" href="{{ url_for('render_home_profile') }}">Torna al profilo</a>
+  <div class="transfer-back">
+    <a class="back-link" href="{{ url_for('render_home_profile') }}">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      Torna al profilo
+    </a>
+  </div>
 </div>
 {% endblock %}

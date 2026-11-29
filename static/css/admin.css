@@ -280,6 +280,41 @@
   flex: 1 1 9rem;
 }
 
+/* --- Gestione utenti: unione in due passaggi ----------------------------- */
+.merge-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.merge-form .dossier__rows {
+  margin-top: 0;
+}
+
+.merge-form select {
+  width: 100%;
+}
+
+.merge-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+.merge-warning i {
+  flex: none;
+}
+
+.merge-form > .btn {
+  width: 100%;
+}
+
 /* --- Esito: codice messo in risalto, copia a portata di pollice ---------- */
 .result {
   padding: var(--space-8) var(--space-5);

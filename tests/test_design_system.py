@@ -186,6 +186,7 @@ def test_admin_screens_share_the_visual_language():
         "admin/claims.html",
         "admin/claim.html",
         "admin/claim_decision.html",
+        "admin/users.html",
     ):
         page = (TEMPLATES / name).read_text(encoding="utf-8")
         assert 'class="page narrow-page admin-page"' in page, name
@@ -213,6 +214,33 @@ def test_profile_admin_shortcut_is_a_filled_button_with_room_around_it():
     assert ".profile-color-selector:hover" in css
 
 
+def test_second_admin_shortcut_is_distinct_but_matches_the_first():
+    profile = (TEMPLATES / "home" / "profile.html").read_text(encoding="utf-8")
+    assert 'class="btn profile-admin-link profile-admin-link--users"' in profile
+    assert "Gestione utenti" in profile
+    assert "url_for('admin_users')" in profile
+    shortcut = profile.split("profile-admin-link--users")[1]
+    assert shortcut.count('<i class="fa-solid fa-shield-halved"') == 1
+    assert shortcut.count('<i class="fa-solid fa-arrow-right"') == 1
+    css = (STATIC / "css" / "home" / "profile.css").read_text(encoding="utf-8")
+    assert ".profile-admin-link--users {" in css
+    assert "background: var(--tertiary-container)" in css
+    assert "color: var(--on-tertiary-container)" in css
+
+
+def test_user_management_form_uses_admin_visual_language():
+    page = (TEMPLATES / "admin" / "users.html").read_text(encoding="utf-8")
+    assert 'class="panel dossier"' in page
+    assert 'class="merge-form"' in page
+    assert 'name="confirm" value="1"' in page
+    assert 'class="btn btn--danger"' in page
+    assert "Per cambiare nome" in page
+    assert "btn btn--secondary" not in page
+    css = _css("admin.css")
+    for rule in (".merge-form {", ".merge-form select", ".merge-warning", ".merge-form > .btn"):
+        assert rule in css
+
+
 def test_admin_recovery_code_can_be_copied():
     decision = (TEMPLATES / "admin" / "claim_decision.html").read_text(encoding="utf-8")
     assert 'id="claimCode"' in decision
@@ -227,3 +255,38 @@ def test_admin_author_field_is_visually_distinct():
     assert 'class="field field--admin"' in create
     assert 'id="routeAuthor"' in create
     assert "admin-field__label" in _css("create.css")
+
+
+def test_transfer_code_page_matches_admin_result_language():
+    transfer = (TEMPLATES / "transfer_code.html").read_text(encoding="utf-8")
+    assert "css/transfer.css" in transfer
+    assert "transfer-result" in transfer
+    assert 'class="visually-hidden"' in transfer
+    assert 'id="transferCode"' in transfer
+    assert 'id="copyTransferCode"' in transfer
+    css = (STATIC / "css" / "transfer.css").read_text(encoding="utf-8")
+    for rule in (
+        ".transfer-page > .transfer-head",
+        ".transfer-result__mark",
+        ".transfer-result .transfer-code",
+        ".transfer-result .btn",
+    ):
+        assert rule in css
+
+
+def test_copy_button_keeps_icon_when_label_changes():
+    script = (STATIC / "js" / "transfer_code.js").read_text(encoding="utf-8")
+    assert "button.querySelector('.btn__label')" in script
+    for name in ("transfer_code.html", "admin/claim_decision.html"):
+        assert 'class="btn__label" aria-live="polite"' in (
+            TEMPLATES / name
+        ).read_text(encoding="utf-8")
+
+
+def test_profile_username_is_read_only():
+    profile = (TEMPLATES / "home" / "profile.html").read_text(encoding="utf-8")
+    assert "Aggiorna nome" not in profile
+    assert 'name="username-input"' not in profile
+    assert 'class="username-value"' in profile
+    css = (STATIC / "css" / "home" / "profile.css").read_text(encoding="utf-8")
+    assert ".username-value {" in css
