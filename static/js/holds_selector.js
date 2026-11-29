@@ -9,12 +9,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const holdSize = document.getElementById('hold_size');
   const deleteBtn = document.getElementById('delete_hold');
   const holdsError = document.getElementById('holdsError');
+  const routeImage = document.getElementById('routeImage');
 
   if (!holdsLabel || !holdsForm || !holdContainer ||
       !holdTypeSelect || !holdUseSelect || !holdSize) return;
   if (typeof window.createHold !== 'function' ||
       typeof window.updateHoldStyle !== 'function' ||
-      typeof window.updateConstraintStyle !== 'function') return;
+      typeof window.updateConstraintStyle !== 'function' ||
+      !window.holdMagnifier ||
+      typeof window.holdMagnifier.show !== 'function' ||
+      typeof window.holdMagnifier.update !== 'function' ||
+      typeof window.holdMagnifier.hide !== 'function') return;
 
   const previousData = window.previous_data || {};
   let holds = [];
@@ -44,11 +49,18 @@ document.addEventListener('DOMContentLoaded', () => {
     holdsError.hidden = !message;
   }
 
+  function refreshMagnifier() {
+    if (!selectedHold) return;
+    const found = holds.find((item) => item.element === selectedHold);
+    if (found) window.holdMagnifier.update(found.data, selectedHold);
+  }
+
   function addExisting(data) {
     const hold = window.createHold(data);
-    if (!hold) return;
+    if (!hold) return null;
     holds.push({ element: hold, data });
     addHoldEvents(hold);
+    return hold;
   }
 
   const existing = Array.isArray(previousData.holds_array) ? previousData.holds_array : [];
@@ -84,12 +96,14 @@ document.addEventListener('DOMContentLoaded', () => {
     holdTypeSelect.value = found.data.progression_id;
     holdUseSelect.value = found.data.constraint_id;
     holdSize.value = String(found.data.size);
+    window.holdMagnifier.show(found.data, hold);
     if (deleteBtn) deleteBtn.style.display = 'block';
   }
 
   function deselectHold() {
     document.querySelectorAll('.hold').forEach((item) => item.classList.remove('selected'));
     selectedHold = null;
+    window.holdMagnifier.hide();
     if (deleteBtn) deleteBtn.style.display = 'none';
   }
 
@@ -109,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (found) {
         found.data.x = x;
         found.data.y = y;
+        window.holdMagnifier.update(found.data, hold);
       }
     }
 
@@ -141,7 +156,11 @@ document.addEventListener('DOMContentLoaded', () => {
       progression_id: holdTypeSelect.value,
       constraint_id: holdUseSelect.value
     };
-    addExisting(data);
+    const created = addExisting(data);
+    if (created) {
+      selectHold(created);
+      startDrag(event, created);
+    }
   });
 
   holdTypeSelect.addEventListener('change', () => {
@@ -149,6 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!found) return;
     found.data.progression_id = holdTypeSelect.value;
     window.updateHoldStyle(selectedHold, found.data);
+    refreshMagnifier();
   });
 
   holdUseSelect.addEventListener('change', () => {
@@ -156,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!found) return;
     found.data.constraint_id = holdUseSelect.value;
     window.updateConstraintStyle(selectedHold, found.data);
+    refreshMagnifier();
   });
 
   holdSize.addEventListener('input', () => {
@@ -164,6 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     found.data.size = holdSizeValue();
     window.updateHoldStyle(selectedHold, found.data);
     window.updateConstraintStyle(selectedHold, found.data);
+    refreshMagnifier();
   });
 
   if (deleteBtn) {
@@ -176,6 +198,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  if (routeImage) routeImage.addEventListener('load', refreshMagnifier);
+  window.addEventListener('resize', refreshMagnifier);
+  window.addEventListener('scroll', refreshMagnifier, { passive: true });
+
   holdsForm.addEventListener('submit', (event) => {
     if (holds.length === 0) {
       event.preventDefault();
@@ -184,6 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     showHoldsError('');
+    window.holdMagnifier.hide();
     holdsLabel.value = JSON.stringify(holds.map((item) => ({ data: item.data })));
   });
 });

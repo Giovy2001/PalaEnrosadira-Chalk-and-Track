@@ -32,3 +32,65 @@
   pointer-events: none;
   white-space: nowrap;
 }
+
+/* Lente fissa: la foto e l'anello restano leggibili sopra il dito. */
+.hold-magnifier {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-full);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  background-color: var(--surface-container-highest);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hold-color, var(--secondary)) 70%, transparent),
+              0 12px 30px color-mix(in srgb, var(--surface) 80%, transparent);
+  transform: translate(-50%, -50%);
+  transition: opacity 150ms ease, visibility 150ms ease;
+}
+
+.hold-magnifier.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hold-magnifier__photo {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background-repeat: no-repeat;
+  background-color: var(--surface-container-highest);
+}
+
+.hold-magnifier__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 104px;
+  height: 104px;
+  border: 3px solid var(--hold-color, var(--secondary));
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--hold-color, var(--secondary)) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--hold-color, var(--secondary)) 35%, transparent),
+              0 0 18px color-mix(in srgb, var(--hold-color, var(--secondary)) 35%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+.hold-magnifier__constraint {
+  position: absolute;
+  left: calc(50% + 58px);
+  top: 50%;
+  font-family: var(--font-brand);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--on-surface);
+  text-shadow: 0 1px 3px var(--surface), 0 1px 6px var(--surface);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}

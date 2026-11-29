@@ -58,6 +58,7 @@ body {
 }
 
 .photo-frame {
+  position: relative;
   padding: var(--space-2);
   border-radius: var(--radius-lg);
   background-color: var(--surface-container-low);

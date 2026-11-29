@@ -7,6 +7,7 @@
 {% block scripts %}
 <script>window.previous_data = {{ data | tojson }};</script>
 <script src="{{ url_for('static', filename='js/holds_handler.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/hold_magnifier.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/holds_selector.js') }}" defer></script>
 {% endblock %}
 {% block content %}
@@ -52,6 +53,11 @@
   <div class="photo-frame">
     <div id="holdContainer">
       <img id="routeImage" src="{{ data.image_url }}" alt="Foto della via">
+    </div>
+    <div class="hold-magnifier" id="holdMagnifier" aria-hidden="true">
+      <div class="hold-magnifier__photo"></div>
+      <span class="hold-magnifier__ring"></span>
+      <span class="hold-magnifier__constraint"></span>
     </div>
   </div>
 
