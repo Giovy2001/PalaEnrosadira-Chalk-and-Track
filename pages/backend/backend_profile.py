@@ -6,7 +6,11 @@ from flask import abort, jsonify, request
 from flask.typing import ResponseReturnValue
 
 import global_values
-from route_constants import GRADES, POINTS_PER_COMPLETED_ROUTE
+from route_constants import (
+    GRADES,
+    POINTS_PER_ADDED_BETA,
+    POINTS_PER_COMPLETED_ROUTE,
+)
 from scripts.database_sql import sql_betas, sql_routes, sql_users
 from utils import auth
 
@@ -230,7 +234,7 @@ def add_beta() -> ResponseReturnValue:
     """Aggiunge una beta a un blocco esistente."""
 
     data = _json_body()
-    _checked_username(data)
+    username = _checked_username(data)
     conn = global_values.get_connection()
     try:
         route_id = int(data.get("route_id"))
@@ -240,6 +244,7 @@ def add_beta() -> ResponseReturnValue:
         return jsonify({"success": False, "message": "Blocco non trovato"}), 404
     try:
         sql_betas.add_beta(conn, route_id, _beta_payload(data))
+        sql_users.add_points(conn, username, POINTS_PER_ADDED_BETA)
     except ValueError as exc:
         return jsonify({"success": False, "message": str(exc)}), 400
     return jsonify({"success": True, "betas": sql_betas.get_betas(conn, route_id)})

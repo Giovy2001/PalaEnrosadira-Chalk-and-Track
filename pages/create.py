@@ -9,9 +9,9 @@ from flask.typing import ResponseReturnValue
 
 import global_values
 import settings
-from route_constants import GRADES
+from route_constants import GRADES, POINTS_PER_CREATED_ROUTE
 from scripts import image_handler
-from scripts.database_sql import sql_holds, sql_routes
+from scripts.database_sql import sql_holds, sql_routes, sql_users
 from utils import auth
 
 
@@ -119,8 +119,9 @@ def save_route() -> ResponseReturnValue:
             ), 400
 
         try:
+            conn = global_values.get_connection()
             sql_routes.add_route(
-                global_values.get_connection(),
+                conn,
                 {
                     "route_name": route_name,
                     "author": username,  # l'autore viene dalla sessione, non dal form
@@ -130,6 +131,7 @@ def save_route() -> ResponseReturnValue:
                 },
                 holds,
             )
+            sql_users.add_points(conn, username, POINTS_PER_CREATED_ROUTE)
         except ValueError as exc:
             return render_template(
                 "save_route.html",

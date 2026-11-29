@@ -6,7 +6,9 @@ GRADES: tuple[str, ...] = (
     "5B+", "5B", "5A+", "5A", "4C+", "4C", "4B+", "4B", "4A+", "4A",
 )
 
-POINTS_PER_COMPLETED_ROUTE = 10
+POINTS_PER_COMPLETED_ROUTE = 25
+POINTS_PER_CREATED_ROUTE = 100
+POINTS_PER_ADDED_BETA = 5
 TAG_THRESHOLDS = (
     ("PRO", 5000),
     ("EXP", 2500),
