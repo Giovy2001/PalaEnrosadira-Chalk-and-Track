@@ -2,9 +2,13 @@ function createHold(data) {
   const container = document.getElementById('holdContainer');
   if (!container) return null;
 
+  const x = Number.isFinite(Number(data.x)) ? Number(data.x) : 0;
+  const y = Number.isFinite(Number(data.y)) ? Number(data.y) : 0;
   const hold = document.createElement('div');
   hold.classList.add('hold');
   hold.dataset.holdId = data.hold_id ?? '';
+  hold.style.left = `${x * 100}%`;
+  hold.style.top = `${y * 100}%`;
   container.appendChild(hold);
 
   const constraint = document.createElement('label');

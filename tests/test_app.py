@@ -134,6 +134,17 @@ def test_session_allows_edit_without_explicit_token(client, sample_user, sample_
     assert response.status_code == 302
 
 
+def test_deleted_user_session_is_rejected(client, sample_user, conn):
+    token = auth.issue_token(sample_user)
+    assert client.post("/backend_login", json={"auth_token": token}).status_code == 200
+
+    sql_users.del_user(conn, sample_user)
+
+    response = client.post("/backend_update_color", json={"color_id": 1})
+    assert response.status_code == 401
+    assert response.get_json()["success"] is False
+
+
 def test_edit_holds_requires_author(client, sample_user, sample_route):
     sql_users.add_user(global_values.get_connection(), {"user_name": "Other"})
     other_token = auth.issue_token("Other")

@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - Profilo{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="/static/css/home/profile.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
 {% endblock %}
 {% block scripts %}
-<script src="/static/js/profile/profile_data_request.js" defer></script>
-<script src="/static/js/profile/profile-color-switcher.js" defer></script>
+<script src="{{ url_for('static', filename='js/profile/profile_data_request.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/profile/profile-color-switcher.js') }}" defer></script>
 {% endblock %}
 {% block content %}
 <section>
   <div class="relative">
     <div class="profile-image-container">
-      <img class="profile-image" id="profile-image" src="/static/icons/profile/Icon_0.png" alt="Icona del profilo">
+      <img class="profile-image" id="profile-image" src="{{ url_for('static', filename='icons/profile/Icon_0.png') }}" alt="Icona del profilo">
       <div class="profile-tag" id="profile-tag">NEW</div>
       <div class="score-container">
         <p class="username-input score" id="profile-score">0</p>
@@ -55,12 +55,14 @@
   <div>
     <h3>I MIEI BLOCCHI</h3>
     <div id="myRoutesList" class="route-list"><p class="empty-state">Non hai ancora creato blocchi.</p></div>
-    <a class="default-button" href="/select_image">Crea un nuovo blocco</a>
+    <a class="default-button" href="{{ url_for('select_image') }}">Crea un nuovo blocco</a>
   </div>
 </section>
 
 <script>
   window.PROFILE_USER = {{ current_user | tojson }};
   window.GRADES = {{ grades | tojson }};
+  window.PROFILE_ICON_TEMPLATE = {{ url_for('static', filename='icons/profile/Icon_0.png') | replace('Icon_0.png', 'Icon_{id}.png') | tojson }};
+  window.MANIFEST_URL_TEMPLATE = {{ url_for('static', filename='icons/site-color-0.webmanifest') | replace('site-color-0.webmanifest', 'site-color-{id}.webmanifest') | tojson }};
 </script>
 {% endblock %}

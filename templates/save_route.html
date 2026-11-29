@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - Finalizza blocco{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/input.css">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">{% endblock %}
 {% block content %}
 <h3>Nome e Descrizione</h3>
 

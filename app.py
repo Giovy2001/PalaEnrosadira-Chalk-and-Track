@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import settings
-from flask import Flask, jsonify, request, session
+from flask import Flask, jsonify, render_template, request, session
+from werkzeug.exceptions import RequestEntityTooLarge
 
 import global_values
 from utils import auth
@@ -56,6 +57,15 @@ def create_app() -> Flask:
         app.register_error_handler(
             status, lambda error, code=status, text=message: _error_response(code, text)
         )
+
+    @app.errorhandler(RequestEntityTooLarge)
+    def upload_too_large(error):
+        message = (
+            f"File troppo grande (massimo {settings.MAX_CONTENT_LENGTH // (1024 * 1024)} MB)"
+        )
+        if request.path.startswith("/backend_") or request.path.startswith("/api/"):
+            return jsonify({"success": False, "message": message}), 413
+        return render_template("select_image.html", error=message), 413
 
     # Pagine
     app.add_url_rule("/", view_func=home_explore.render_home_explore)
@@ -131,6 +141,16 @@ def create_app() -> Flask:
     app.add_url_rule(
         "/backend_add_beta",
         view_func=backend_profile.add_beta,
+        methods=["POST"],
+    )
+    app.add_url_rule(
+        "/backend_edit_beta",
+        view_func=backend_profile.edit_beta,
+        methods=["POST"],
+    )
+    app.add_url_rule(
+        "/backend_del_beta",
+        view_func=backend_profile.del_beta,
         methods=["POST"],
     )
 

@@ -7,6 +7,7 @@ import json
 from flask import redirect, render_template, request, session, url_for
 
 import global_values
+import settings
 from route_constants import GRADES
 from scripts import image_handler
 from scripts.database_sql import sql_holds, sql_routes
@@ -20,6 +21,11 @@ def select_image():
         if upload is None or not upload.filename:
             return render_template(
                 "select_image.html", error="Seleziona un'immagine prima di continuare"
+            ), 400
+        if (upload.mimetype or "").lower() not in settings.ALLOWED_UPLOAD_FORMATS:
+            return render_template(
+                "select_image.html",
+                error="Formato immagine non supportato: usa JPEG, PNG, WebP, GIF o AVIF",
             ), 400
         try:
             image_url = image_handler.put(upload.filename, upload.read())
@@ -97,7 +103,13 @@ def save_route():
                 grades=GRADES,
             ), 400
         if not image_url or not isinstance(holds, list) or not holds:
-            return redirect(url_for("select_image"))
+            return render_template(
+                "save_route.html",
+                route_object=None,
+                error="Sessione di creazione scaduta: ricarica la foto e le prese",
+                author=username,
+                grades=GRADES,
+            ), 400
 
         try:
             sql_routes.add_route(

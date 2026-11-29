@@ -48,7 +48,7 @@ function renderRouteList(container, routes, emptyMessage) {
   for (const route of routes) {
     const link = document.createElement('a');
     link.className = 'route-list-item';
-    link.href = `/route_${route.route_id}`;
+    link.href = `${window.ROUTE_URL_PREFIX || '/route_'}${route.route_id}`;
 
     const title = document.createElement('strong');
     title.textContent = route.route_name || 'Senza nome';
@@ -90,11 +90,11 @@ async function requestProfileData() {
   if (window.authReady) await window.authReady;
   const username = getUsername();
   if (!username) {
-    window.location.href = '/create_user';
+    window.location.href = window.CREATE_USER_URL || '/create_user';
     return;
   }
   try {
-    const response = await appFetch('/backend_get_profile', {
+    const response = await appFetch(window.API_URLS?.getProfile || '/backend_get_profile', {
       method: 'POST',
       body: JSON.stringify({ username })
     });
@@ -106,8 +106,8 @@ async function requestProfileData() {
     setProfileData(data.user);
     setRoutesData(data.routes || [], data.completed || []);
   } catch (error) {
-    console.error('Errore caricamento profilo', error);
     showError('Impossibile caricare il profilo. Riprova più tardi.');
+    showUiError('Impossibile caricare il profilo. Riprova più tardi.');
   }
 }
 

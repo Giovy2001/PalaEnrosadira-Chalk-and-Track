@@ -64,6 +64,22 @@ def issue_token(username: str) -> str:
     return token
 
 
+def _raw_session_username() -> str | None:
+    """Legge il nome dalla sessione senza consultare il database."""
+
+    username = session.get("username")
+    return username if isinstance(username, str) and username else None
+
+
+def _existing_username(username: str | None) -> str | None:
+    """Restituisce il nome solo se l'utente esiste ancora nel database."""
+
+    if not username:
+        return None
+    user = sql_users.get_user(global_values.get_connection(), username)
+    return username if user.get("exist") else None
+
+
 def login(username: str, token: str | None = None) -> None:
     """Imposta l'identità senza perdere lo stato temporaneo della creazione.
 
@@ -72,7 +88,7 @@ def login(username: str, token: str | None = None) -> None:
     ``pending_image_url`` e ``pending_holds`` a metà del flusso.
     """
 
-    previous = current_username()
+    previous = _raw_session_username()
     if previous and previous != username:
         for key in ("pending_image_url", "pending_holds"):
             session.pop(key, None)
@@ -90,8 +106,9 @@ def logout() -> None:
 
 
 def current_username() -> str | None:
-    username = session.get("username")
-    return username if isinstance(username, str) and username else None
+    """Identità di sessione, valida solo se l'utente esiste ancora nel DB."""
+
+    return _existing_username(_raw_session_username())
 
 
 def restore_from_request() -> str | None:

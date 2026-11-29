@@ -8,15 +8,27 @@ function paletteColor(colorId) {
   return value || '#3A86FF';
 }
 
+function profileIconUrl(colorId) {
+  const template = window.PROFILE_ICON_TEMPLATE || '/static/icons/profile/Icon_{id}.png';
+  const id = Number(colorId) || 0;
+  return template.replace('{id}', String(id));
+}
+
+function profileManifestUrl(colorId) {
+  const template = window.MANIFEST_URL_TEMPLATE || '/static/icons/site-color-{id}.webmanifest';
+  const id = Number(colorId) || 0;
+  return template.replace('{id}', String(id));
+}
+
 function updateWebsiteIcon(colorId) {
   const id = Number(colorId) || 0;
-  const iconUrl = `/static/icons/profile/Icon_${id}.png?v=${id}`;
+  const iconUrl = `${profileIconUrl(id)}?v=${id}`;
   for (const elementId of ['apple-icon', 'favicon-32', 'favicon-16']) {
     const link = document.getElementById(elementId);
     if (link) link.href = iconUrl;
   }
   const manifest = document.getElementById('manifest');
-  if (manifest) manifest.href = `/static/icons/site-color-${id}.webmanifest`;
+  if (manifest) manifest.href = profileManifestUrl(id);
 }
 
 function applyColor(colorId) {
@@ -24,7 +36,7 @@ function applyColor(colorId) {
   const swatch = document.getElementById('profile-color-active');
   const image = document.getElementById('profile-image');
   if (swatch) swatch.style.backgroundColor = paletteColor(id);
-  if (image) image.src = `/static/icons/profile/Icon_${id}.png`;
+  if (image) image.src = profileIconUrl(id);
   updateWebsiteIcon(id);
 }
 
@@ -42,15 +54,16 @@ async function switch_profile_color() {
     return;
   }
   try {
-    const response = await appFetch('/backend_update_color', {
+    const response = await appFetch(window.API_URLS?.updateColor || '/backend_update_color', {
       method: 'POST',
       body: JSON.stringify({ username, color_id: next })
     });
     const data = await response.json();
     if (!response.ok || !data.success) throw new Error(data.message || 'Aggiornamento non riuscito');
     setColor(next);
+    clearUiError();
   } catch (error) {
-    console.error('Errore aggiornamento colore', error);
+    showUiError('Impossibile aggiornare il colore del profilo. Riprova più tardi.');
     applyColor(currentColorId);
   }
 }

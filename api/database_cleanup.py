@@ -59,15 +59,20 @@ app = Flask(__name__)
 @app.get("/api/database_cleanup")
 def init_cron():
     authorization = request.headers.get("Authorization", "")
-    provided_secret = (
-        authorization.removeprefix("Bearer ")
-        or request.headers.get("x-vercel-cron-secret")
-        or request.headers.get("x-cron-secret")
+    provided_secrets = (
+        authorization.removeprefix("Bearer "),
+        request.headers.get("x-vercel-cron-secret"),
+        request.headers.get("x-cron-secret"),
+        request.headers.get("x-vercel-cron"),
     )
     if not settings.CRON_SECRET:
         logger.error("CRON_SECRET non configurato: pulizia disabilitata")
         abort(401)
-    if not hmac.compare_digest(str(provided_secret), str(settings.CRON_SECRET)):
+    if not any(
+        hmac.compare_digest(str(secret), str(settings.CRON_SECRET))
+        for secret in provided_secrets
+        if secret
+    ):
         abort(401)
 
     logger.info("Received cleanup request at /api/database_cleanup")

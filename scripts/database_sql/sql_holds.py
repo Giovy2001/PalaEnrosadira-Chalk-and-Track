@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import libsql
+import math
 
 from scripts.database_sql.transaction import atomic
 
@@ -41,21 +42,25 @@ def validate_holds(holds_data: list) -> list[dict]:
         raise ValueError("Le prese devono essere una lista")
     validated: list[dict] = []
     for hold in holds_data:
+        if not isinstance(hold, dict):
+            raise ValueError("Presa non valida")
         try:
             x = float(hold["x"])
             y = float(hold["y"])
             size = float(hold["size"])
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError("Coordinate o dimensione della presa non valide") from exc
+        if not all(math.isfinite(value) for value in (x, y, size)):
+            raise ValueError("Coordinate o dimensione della presa non valide")
         if not (-0.01 <= x <= 1.01) or not (-0.01 <= y <= 1.01):
             raise ValueError("Coordinate della presa fuori intervallo")
         if not 0.1 <= size <= 12:
             raise ValueError("Dimensione della presa non valida")
         progression = hold.get("progression_id", "middle")
         constraint = hold.get("constraint_id", "normal")
-        if progression not in PROGRESSION_IDS:
+        if not isinstance(progression, str) or progression not in PROGRESSION_IDS:
             raise ValueError("Tipo di presa non valido")
-        if constraint not in CONSTRAINT_IDS:
+        if not isinstance(constraint, str) or constraint not in CONSTRAINT_IDS:
             raise ValueError("Utilizzo della presa non valido")
         validated.append(
             {

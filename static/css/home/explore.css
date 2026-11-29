@@ -73,3 +73,28 @@ h1, h2, h3 {
     font-size: 0.8rem;
     color: var(--light);
 }
+
+.fullscreen-toggle {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.explore-grid.fullscreen {
+    grid-template-columns: 1fr;
+    gap: 0;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+}
+
+.explore-grid.fullscreen .explore-card {
+    scroll-snap-align: start;
+    min-height: calc(100vh - 90px);
+}
+
+.explore-grid.fullscreen .explore-card img {
+    height: auto;
+    max-height: calc(100vh - 180px);
+    object-fit: contain;
+}

@@ -14,6 +14,20 @@ function updateBottomNav() {
   item.style.display = username ? 'flex' : 'none';
 }
 
+function showUiError(message, elementId = 'uiError') {
+  const target = document.getElementById(elementId);
+  if (!target) return;
+  target.textContent = message || 'Si è verificato un errore';
+  target.hidden = false;
+}
+
+function clearUiError(elementId = 'uiError') {
+  const target = document.getElementById(elementId);
+  if (!target) return;
+  target.textContent = '';
+  target.hidden = true;
+}
+
 function rememberSession(username, token) {
   if (username) localStorage.setItem('chalk_and_track_username', username);
   if (token) localStorage.setItem('chalk_and_track_token', token);
@@ -39,7 +53,7 @@ async function bootstrapAuth() {
   const token = localStorage.getItem('chalk_and_track_token') || getCookie('chalk_and_track_token');
   if (token) {
     try {
-      const response = await appFetch('/backend_login', {
+      const response = await appFetch(window.API_URLS?.login || '/backend_login', {
         method: 'POST',
         body: JSON.stringify({ auth_token: token })
       });
@@ -70,3 +84,5 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 window.updateBottomNav = updateBottomNav;
 window.appFetch = appFetch;
+window.showUiError = showUiError;
+window.clearUiError = clearUiError;

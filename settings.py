@@ -45,5 +45,15 @@ LOCAL_IMAGES_DIR: str = os.getenv(
 # Limite upload: 12 MB.
 MAX_CONTENT_LENGTH: int = 12 * 1024 * 1024
 
+# Formati immagine accettati in upload: MIME -> formato Pillow.
+ALLOWED_UPLOAD_FORMATS: dict[str, str] = {
+    "image/jpeg": "JPEG",
+    "image/jpg": "JPEG",
+    "image/png": "PNG",
+    "image/webp": "WEBP",
+    "image/gif": "GIF",
+    "image/avif": "AVIF",
+}
+
 # Durata validità token di login (30 giorni).
 TOKEN_MAX_AGE: int = 60 * 60 * 24 * 30

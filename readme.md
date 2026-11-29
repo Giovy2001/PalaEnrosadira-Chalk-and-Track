@@ -15,12 +15,12 @@ Web app semi-ufficiale di **PalaEnrosadira** per tracciare, esplorare e condivid
 - Creazione in tre passaggi: foto → prese → nome/grado/descrizione.
 - Selezione e drag delle prese con tipologia (start, middle, zone, top) e vincoli (piede, solo mani, ecc.).
 - Grado opzionale, modificabile in seguito.
-- Visualizzazione dettagli con legenda e beta.
+- Visualizzazione dettagli con legenda e bete: gli utenti autenticati possono aggiungerle, solo l'autore del blocco può modificarle ed eliminarle.
 - Modifica ed eliminazione riservate all'autore (verifica lato server).
 
 ### 🔍 Esplora e Archivio
-- Feed dei blocchi recenti, con esclusione di quelli già completati.
-- Archivio con filtri per nome, autore e difficoltà.
+- Feed dei blocchi recenti, con esclusione di quelli già completati e vista a schermo intero.
+- Archivio con filtri per nome, autore e difficoltà, ricerca approssimata opzionale e date ISO.
 - Punti e storico dei completamenti aggiornati automaticamente.
 
 ---
@@ -91,5 +91,5 @@ Endpoint di controllo: `GET /health`.
 - `localStorage` conserva solo una preferenza di interfaccia e il token per
   ripristinare la sessione dopo un cold start.
 - Modifica/eliminazione delle route sono protette da `require_author()` lato server.
-- Cron di pulizia protetto da `CRON_SECRET` (header `Authorization: Bearer ...`).
+- Cron di pulizia protetto da `CRON_SECRET` (header `Authorization: Bearer ...`, `x-vercel-cron`, `x-vercel-cron-secret` o `x-cron-secret` con valore uguale al segreto).
 - Nessun segreto è versionato: vedere `.env.example` e `.gitignore`.

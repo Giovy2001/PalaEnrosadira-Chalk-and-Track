@@ -8,16 +8,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const holdUseSelect = document.getElementById('hold_use_select');
   const holdSize = document.getElementById('hold_size');
   const deleteBtn = document.getElementById('delete_hold');
+  const holdsError = document.getElementById('holdsError');
 
-  if (!holdsLabel || !holdsForm || !holdContainer) return;
+  if (!holdsLabel || !holdsForm || !holdContainer ||
+      !holdTypeSelect || !holdUseSelect || !holdSize) return;
 
   const previousData = window.previous_data || {};
   let holds = [];
   let selectedHold = null;
   let holdId = 0;
 
+  function finiteNumber(value, fallback) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+  }
+
   function clamp(value) {
-    return Math.min(Math.max(value, 0), 1);
+    return Math.min(Math.max(finiteNumber(value, 0), 0), 1);
+  }
+
+  function holdSizeValue() {
+    return Math.min(8, Math.max(0.5, finiteNumber(holdSize.value, 2)));
+  }
+
+  function holdSizeValueFrom(value) {
+    return Math.min(12, Math.max(0.1, finiteNumber(value, 2)));
+  }
+
+  function showHoldsError(message) {
+    if (!holdsError) return;
+    holdsError.textContent = message || '';
+    holdsError.hidden = !message;
   }
 
   function addExisting(data) {
@@ -29,15 +50,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const existing = Array.isArray(previousData.holds_array) ? previousData.holds_array : [];
   existing.forEach((hold) => {
+    const loadedId = Math.max(0, Math.floor(finiteNumber(hold.hold_id ?? hold.id, holdId)));
     const data = {
-      hold_id: hold.hold_id ?? hold.id ?? holdId,
-      x: Number(hold.x),
-      y: Number(hold.y),
-      size: Number(hold.size),
+      hold_id: loadedId,
+      x: clamp(hold.x),
+      y: clamp(hold.y),
+      size: holdSizeValueFrom(hold.size),
       progression_id: hold.progression_id,
       constraint_id: hold.constraint_id
     };
-    holdId = Math.max(holdId, Number(data.hold_id) + 1);
+    holdId = Math.max(holdId, loadedId + 1);
     addExisting(data);
   });
 
@@ -70,7 +92,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function startDrag(event, hold) {
     const rect = holdContainer.getBoundingClientRect();
-    hold.setPointerCapture(event.pointerId);
+    const pointerId = event.pointerId;
+    hold.setPointerCapture(pointerId);
 
     function move(moveEvent) {
       const x = clamp((moveEvent.clientX - rect.left) / rect.width);
@@ -88,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
       hold.removeEventListener('pointermove', move);
       hold.removeEventListener('pointerup', stop);
       hold.removeEventListener('pointercancel', stop);
+      if (hold.hasPointerCapture(pointerId)) hold.releasePointerCapture(pointerId);
     }
 
     hold.addEventListener('pointermove', move);
@@ -106,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
       hold_id: holdId++,
       x: clamp((event.clientX - rect.left) / rect.width),
       y: clamp((event.clientY - rect.top) / rect.height),
-      size: parseFloat(holdSize.value),
+      size: holdSizeValue(),
       progression_id: holdTypeSelect.value,
       constraint_id: holdUseSelect.value
     };
@@ -130,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
   holdSize.addEventListener('input', () => {
     const found = holds.find((item) => item.element === selectedHold);
     if (!found) return;
-    found.data.size = parseFloat(holdSize.value);
+    found.data.size = holdSizeValue();
     updateHoldStyle(selectedHold, found.data);
     updateConstraintStyle(selectedHold, found.data);
   });
@@ -149,9 +173,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (holds.length === 0) {
       event.preventDefault();
       holdsLabel.value = '';
-      alert('Seleziona almeno una presa prima di continuare.');
+      showHoldsError('Seleziona almeno una presa prima di continuare.');
       return;
     }
+    showHoldsError('');
     holdsLabel.value = JSON.stringify(holds.map((item) => ({ data: item.data })));
   });
 });

@@ -71,6 +71,21 @@ h1, h2, h3 {
   margin: 0;
 }
 
+.archive-filters .fuzzy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  font-size: 0.9rem;
+}
+
+.card-date {
+  display: block;
+  padding: 0 10px 10px;
+  font-size: 0.75rem;
+  color: var(--light);
+}
+
 .use-condition {
   margin-top: 20px;
   width: 100%;

@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - {{ route.route_name }}{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="/static/css/input.css">
-<link rel="stylesheet" href="/static/css/return_button.css">
-<link rel="stylesheet" href="/static/css/holds.css">
-<link rel="stylesheet" href="/static/css/view.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/return_button.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/holds.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/view.css') }}">
 {% endblock %}
 {% block scripts %}
-<script src="/static/js/holds_handler.js" defer></script>
-<script src="/static/js/holds_viewer.js" defer></script>
+<script src="{{ url_for('static', filename='js/holds_handler.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/holds_viewer.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/betas.js') }}" defer></script>
 {% endblock %}
 {% block content %}
 <div class="container">
@@ -59,17 +60,36 @@
 {% endif %}
 
 <h2>Beta</h2>
-{% if betas %}
+<div id="betaList" data-route-id="{{ route.route_id }}">
   {% for beta in betas %}
-  <div class="beta"><strong>{{ beta.title }}</strong><p>{{ beta.body }}</p></div>
+  <div class="beta" data-beta-id="{{ beta.beta_id }}">
+    <strong>{{ beta.title }}</strong>
+    <p>{{ beta.body }}</p>
+    {% if is_author %}
+    <div class="beta-actions">
+      <button type="button" class="default-button beta-edit" data-beta-id="{{ beta.beta_id }}" data-title="{{ beta.title }}" data-body="{{ beta.body }}">Modifica</button>
+      <button type="button" class="default-button beta-delete" data-beta-id="{{ beta.beta_id }}">Elimina</button>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <p id="betaEmpty">Nessuna beta per questo blocco.</p>
   {% endfor %}
-{% else %}
-  <p>Nessuna beta per questo blocco.</p>
+</div>
+
+{% if current_user %}
+<form id="betaForm" class="beta-form">
+  <input type="text" name="title" maxlength="80" placeholder="Titolo beta" aria-label="Titolo beta" required>
+  <textarea name="body" maxlength="2000" rows="3" placeholder="Descrizione beta" aria-label="Descrizione beta" required></textarea>
+  <button class="default-button" type="submit">Aggiungi beta</button>
+</form>
+<p id="betaError" class="form-error" role="alert" hidden></p>
 {% endif %}
 
-<div class="back"><a class="default-button" href="/archive">Torna all'archivio</a></div>
+<div class="back"><a class="default-button" href="{{ url_for('render_home_archive') }}">Torna all'archivio</a></div>
 
 <script>
   window.holds = {{ holds | tojson }};
+  window.BETA_CAN_MANAGE = {{ is_author | tojson }};
 </script>
 {% endblock %}

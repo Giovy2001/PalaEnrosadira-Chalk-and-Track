@@ -1,18 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - Seleziona prese{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="/static/css/input.css">
-<link rel="stylesheet" href="/static/css/holds.css">
-<link rel="stylesheet" href="/static/css/create.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/holds.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/create.css') }}">
 {% endblock %}
 {% block scripts %}
-<script src="/static/js/holds_handler.js" defer></script>
-<script src="/static/js/holds_selector.js" defer></script>
+<script src="{{ url_for('static', filename='js/holds_handler.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/holds_selector.js') }}" defer></script>
 {% endblock %}
 {% block content %}
 <h3>Seleziona prese blocco</h3>
 
 {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+<p id="holdsError" class="form-error" role="alert" hidden></p>
 
 <div class="tableSelector">
   <div class="tipo">

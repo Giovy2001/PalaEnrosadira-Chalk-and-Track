@@ -26,6 +26,8 @@ def edit_holds(route_id: int):
             ), 400
         try:
             parsed = json.loads(raw_holds)
+            if not isinstance(parsed, list) or not parsed:
+                raise ValueError("Seleziona almeno una presa")
             holds = [
                 hold.get("data", hold) if isinstance(hold, dict) else hold
                 for hold in parsed

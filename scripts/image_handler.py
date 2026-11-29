@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import urlparse
 from uuid import uuid4
 
 import settings
@@ -45,21 +46,31 @@ def put(image_full_name: str, image_data: bytes) -> str:
 
     image_name = _safe_name(image_full_name)
     try:
-        img = Image.open(BytesIO(image_data))
-        img.load()
+        # verify() controlla l'integrità del file; serve una seconda apertura
+        # perché dopo verify() il contenuto non è più leggibile.
+        with Image.open(BytesIO(image_data)) as probe:
+            image_format = probe.format
+            probe.verify()
+        if image_format not in settings.ALLOWED_UPLOAD_FORMATS.values():
+            raise ValueError("Formato immagine non supportato")
+
+        with Image.open(BytesIO(image_data)) as loaded:
+            loaded.load()
+            img = ImageOps.exif_transpose(loaded)
+            if img.mode != "RGB":
+                img = img.convert("RGB")
+            img = img.copy()
+
+        cropped_img = crop(img)
+        max_width = 1080
+        width, height = cropped_img.size
+        if width > max_width:
+            new_height = max(1, int((max_width / width) * height))
+            cropped_img = cropped_img.resize((max_width, new_height), Image.LANCZOS)
+    except ValueError:
+        raise
     except Exception as exc:
         raise ValueError("Il file caricato non è un'immagine valida") from exc
-
-    img = ImageOps.exif_transpose(img)
-    if img.mode != "RGB":
-        img = img.convert("RGB")
-
-    cropped_img = crop(img)
-    max_width = 1080
-    width, height = cropped_img.size
-    if width > max_width:
-        new_height = max(1, int((max_width / width) * height))
-        cropped_img = cropped_img.resize((max_width, new_height), Image.LANCZOS)
 
     return UPLOAD_FUNCTIONS[upload_function_name](image_name, cropped_img)
 
@@ -97,14 +108,21 @@ def delete(image_url: str) -> None:
     if not image_url:
         return
     if backend == "blob":
+        parsed = urlparse(str(image_url))
+        if parsed.scheme != "https" or not parsed.netloc or ".." in parsed.path:
+            return
         vercel_blob.delete(image_url)
         return
 
-    path = Path(str(image_url).replace("\\", "/"))
-    if not path.is_absolute():
-        path = Path(settings.BASE_DIR) / path
-    if path.is_file():
-        path.unlink()
+    # Usa solo il nome file: un URL DB manipolato non può uscire dalla cartella.
+    name = Path(str(image_url).replace("\\", "/")).name
+    if name in ("", ".", ".."):
+        return
+    images_dir = Path(settings.LOCAL_IMAGES_DIR).resolve()
+    path = (images_dir / name).resolve()
+    if path.parent != images_dir or not path.is_file():
+        return
+    path.unlink()
 
 
 def local_commit(image_name: str, img: Image.Image) -> str:

@@ -84,3 +84,48 @@ def test_profile_page_uses_server_data(client, sample_user, sample_route):
 
     route = sql_routes.get_route(global_values.get_connection(), sample_route)
     assert route["route_grade"] == "6A"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [{"limit": "abc"}, {"limit": -1}, {"limit": "1000"}, {"limit": []}],
+)
+def test_search_routes_rejects_invalid_limit(client, payload):
+    response = client.post("/backend_search_routes", json=payload)
+    assert response.status_code == 400
+    assert response.get_json()["success"] is False
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"author": 123},
+        {"name": {"x": 1}},
+        {"grade": "6a"},
+        {"grade": "99X"},
+        {"author": "A" * 41},
+    ],
+)
+def test_search_routes_rejects_invalid_filters(client, payload):
+    response = client.post("/backend_search_routes", json=payload)
+    assert response.status_code == 400
+    assert response.get_json()["success"] is False
+
+
+def test_search_routes_accepts_valid_filters(client, sample_user, sample_route):
+    response = client.post(
+        "/backend_search_routes",
+        json={
+            "author": sample_user,
+            "name": "Via",
+            "grade": "6A",
+            "limit": 10,
+            "excluded_ids": [],
+        },
+    )
+    assert response.status_code == 200
+    assert response.get_json()["success"] is True
+    assert any(
+        route["route_id"] == sample_route
+        for route in response.get_json()["routes"]
+    )

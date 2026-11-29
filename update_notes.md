@@ -1,3 +1,41 @@
+# UPDATE #13 - Fase 5: Esplora, Archivio, Bete e nav ✅
+
+Completata sul branch `unstable`, insieme ai residui delle fasi 1-2.
+
+    [x] Esplora: helper del feed testabile (recenti in testa, coda mescolata),
+        esclusione dei completati, caso vuoto e toggle a schermo intero
+    [x] Archivio: ricerca approssimata opzionale con difflib (nessuna estensione
+        SQL, compatibile con Turso), date ISO mostrate nelle card, filtri conservati
+    [x] Bete: UI e endpoint JSON per aggiunta/modifica/eliminazione; autore della
+        route come policy, verifica di appartenenza anti-IDOR, limiti di lunghezza
+    [x] Bottom nav con stato attivo contestuale anche in `use_condition` e nelle
+        pagine route
+    [x] Residui fasi 1-2: sessione con utente eliminato respinta, validazione di
+        `/backend_search_routes` (400 invece di 500), cron accetta anche
+        l'header letterale `x-vercel-cron`
+    [x] Test pytest: feed/fuzzy/bete/nav, validazione search, header cron
+        (70 test totali)
+
+---
+
+# UPDATE #12 - Fase 4: creazione/modifica route robusta ✅
+
+Completata sul branch `unstable`. La maggior parte della fase era già presente; sono stati chiusi i residui di validazione, upload, URL e messaggi d'errore.
+
+    [x] Prese serializzate su submit, coordinate/dimensioni numeriche e finite;
+        almeno una presa richiesta sia in creazione sia in modifica
+    [x] holdId inizializzato dalle prese caricate, pointercancel e release del
+        pointer capture; posizione delle prese esistenti corretta in modifica
+    [x] Upload: whitelist MIME/formato Pillow, Image.verify(), errori visibili
+        (400/413) e delete con containment del percorso locale
+    [x] Sessione di creazione scaduta segnalata in UI invece di redirect silenzioso
+    [x] URL generati con url_for nei template; URL JS iniettati dal server
+    [x] Errori UI con role="alert": niente alert()/console.error nei flussi coinvolti
+    [x] Test pytest: MIME/corrupt/oversized upload, prese non finite, modifiche
+        vuote, path traversal, asset UI (43 test totali)
+
+---
+
 # FIX - CSS della bottom nav e dell'archivio mancanti
 
     [x] Ripristinato `static/css/bottom-nav.css` (linkato da base.html ma assente):
@@ -92,14 +130,14 @@ Completato sul branch `develop`. Dettagli nel piano: `~/.opencode/plan/chalk-and
     [x] Grado aggiunto al salvataggio e alla modifica
     [x] Creazione/modifica prese robusta (submit, pointercancel, hold_id, size numerico)
     [x] Esplora e Archivio funzionanti con filtri
-    [x] Betas: CRUD corretto + endpoint JSON di inserimento
+    [x] Betas: CRUD corretto, endpoint JSON di inserimento/modifica/eliminazione e UI
     [x] Template base condiviso, nav su tutte le pagine, CSS ripulito, manifest PWA completato
     [x] Test pytest (18 test) + GitHub Actions CI
     [x] readme.md aggiornato
 
     [ ] Rimangono fuori dallo scope attuale:
-        [ ] Ricerca fuzzy nell'archivio (per ora solo LIKE %nome%)
-        [ ] Feed fullscreen stile TikTok per Esplora
+        [x] Ricerca fuzzy nell'archivio (difflib, opzionale)
+        [x] Feed fullscreen stile TikTok per Esplora
         [ ] Accettazione obbligatoria delle condizioni d'uso prima della creazione utente
 
 ---

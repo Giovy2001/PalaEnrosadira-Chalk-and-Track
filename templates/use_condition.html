@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - Condizioni di utilizzo{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="/static/css/input.css">
-<link rel="stylesheet" href="/static/css/condition.css">
-<link rel="stylesheet" href="/static/css/return_button.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/condition.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/return_button.css') }}">
 {% endblock %}
 {% block content %}
 <h1>Condizioni di utilizzo</h1>
@@ -32,5 +32,5 @@
 <h2>6. Modifiche</h2>
 <p>Ci riserviamo il diritto di modificare queste condizioni in qualsiasi momento.</p>
 
-<div class="back"><a class="default-button" href="/archive">Torna all'archivio</a></div>
+<div class="back"><a class="default-button" href="{{ url_for('render_home_archive') }}">Torna all'archivio</a></div>
 {% endblock %}

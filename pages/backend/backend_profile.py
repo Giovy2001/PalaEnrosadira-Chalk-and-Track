@@ -5,7 +5,7 @@ from __future__ import annotations
 from flask import jsonify, request
 
 import global_values
-from route_constants import POINTS_PER_COMPLETED_ROUTE
+from route_constants import GRADES, POINTS_PER_COMPLETED_ROUTE
 from scripts.database_sql import sql_betas, sql_routes, sql_users
 from utils import auth
 
@@ -126,27 +126,90 @@ def complete_route():
     )
 
 
+def _search_text(data: dict, key: str, max_len: int) -> str | None:
+    """Valida un filtro testuale opzionale, rifiutando tipi e valori anomali."""
+
+    value = data.get(key)
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str):
+        raise ValueError("Parametri di ricerca non validi")
+    value = value.strip()
+    if not value or len(value) > max_len or any(ord(char) < 32 for char in value):
+        raise ValueError("Parametri di ricerca non validi")
+    return value
+
+
+def _search_limit(data: dict) -> int:
+    if "limit" not in data or data["limit"] is None or data["limit"] == "":
+        return 50
+    raw = data["limit"]
+    if isinstance(raw, bool) or not isinstance(raw, (int, str)):
+        raise ValueError("Limite non valido")
+    try:
+        limit = int(raw)
+    except ValueError as exc:
+        raise ValueError("Limite non valido") from exc
+    if not 1 <= limit <= 200:
+        raise ValueError("Limite non valido")
+    return limit
+
+
 def search_routes():
     data = _json_body()
     # Esplora e archivio sono pubblici in lettura: nessuna autorizzazione richiesta.
-    conn = global_values.get_connection()
+    try:
+        author = _search_text(data, "author", sql_users.MAX_USERNAME_LENGTH)
+        name = _search_text(data, "name", 80)
+        grade = _search_text(data, "grade", 10)
+        if grade is not None and grade not in GRADES:
+            raise ValueError("Grado non valido")
+        limit = _search_limit(data)
+    except ValueError as exc:
+        return jsonify({"success": False, "message": str(exc)}), 400
+
     excluded = data.get("excluded_ids") or []
     if not isinstance(excluded, list):
         excluded = []
     routes = sql_routes.search_routes(
-        conn,
-        author=data.get("author") or None,
-        name=data.get("name") or None,
-        grade=data.get("grade") or None,
+        global_values.get_connection(),
+        author=author,
+        name=name,
+        grade=grade,
         excluded_ids=[int(value) for value in excluded if str(value).isdigit()],
-        limit=min(int(data.get("limit") or 50), 200),
+        limit=limit,
     )
     return jsonify({"success": True, "routes": routes})
 
 
+BETA_TITLE_MAX = 80
+BETA_BODY_MAX = 2000
+
+
+def _beta_payload(data: dict) -> dict:
+    """Valida e limita titolo e testo di una beta."""
+
+    title, body = data.get("title"), data.get("body")
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("Titolo beta obbligatorio")
+    if not isinstance(body, str) or not body.strip():
+        raise ValueError("Testo beta obbligatorio")
+    title, body = title.strip(), body.strip()
+    if len(title) > BETA_TITLE_MAX or len(body) > BETA_BODY_MAX:
+        raise ValueError("Beta troppo lunga")
+    return {"title": title, "body": body}
+
+
+def _beta_ids(data: dict) -> tuple[int, int]:
+    try:
+        return int(data.get("route_id")), int(data.get("beta_id"))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Beta non valida") from exc
+
+
 def add_beta():
     data = _json_body()
-    username = _checked_username(data)
+    _checked_username(data)
     conn = global_values.get_connection()
     try:
         route_id = int(data.get("route_id"))
@@ -155,9 +218,50 @@ def add_beta():
     if sql_routes.get_route(conn, route_id) is None:
         return jsonify({"success": False, "message": "Blocco non trovato"}), 404
     try:
-        sql_betas.add_beta(
-            conn, route_id, {"title": data.get("title"), "body": data.get("body")}
-        )
+        sql_betas.add_beta(conn, route_id, _beta_payload(data))
     except ValueError as exc:
         return jsonify({"success": False, "message": str(exc)}), 400
+    return jsonify({"success": True, "betas": sql_betas.get_betas(conn, route_id)})
+
+
+def _managed_beta(data: dict) -> tuple[int, int] | tuple[None, None]:
+    """Verifica autore della route e appartenenza della beta (no IDOR)."""
+
+    conn = global_values.get_connection()
+    try:
+        route_id, beta_id = _beta_ids(data)
+    except ValueError:
+        return None, None
+    auth.require_author(route_id)  # 401/404/403 in caso di utente non autore
+    beta = sql_betas.get_beta(conn, beta_id)
+    if beta is None or beta["route_id"] != route_id:
+        return None, None
+    return route_id, beta_id
+
+
+def edit_beta():
+    data = _json_body()
+    route_id, beta_id = _managed_beta(data)
+    if route_id is None:
+        return jsonify({"success": False, "message": "Beta non trovata"}), 404
+    try:
+        payload = _beta_payload(data)
+    except ValueError as exc:
+        return jsonify({"success": False, "message": str(exc)}), 400
+    sql_betas.edit_beta(global_values.get_connection(), beta_id, payload)
+    return jsonify(
+        {
+            "success": True,
+            "betas": sql_betas.get_betas(global_values.get_connection(), route_id),
+        }
+    )
+
+
+def del_beta():
+    data = _json_body()
+    route_id, beta_id = _managed_beta(data)
+    if route_id is None:
+        return jsonify({"success": False, "message": "Beta non trovata"}), 404
+    conn = global_values.get_connection()
+    sql_betas.del_beta(conn, beta_id)
     return jsonify({"success": True, "betas": sql_betas.get_betas(conn, route_id)})

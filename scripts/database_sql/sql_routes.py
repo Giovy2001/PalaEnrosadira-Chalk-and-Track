@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import difflib
+import unicodedata
 from datetime import datetime, timezone
 
 import libsql
 
 from scripts.database_sql import sql_betas, sql_holds
 from scripts.database_sql.transaction import atomic
+
+FUZZY_THRESHOLD = 0.6
 
 EDITABLE_FIELDS = {
     "route_name",
@@ -50,6 +54,33 @@ def get_all_routes(conn: libsql.Connection) -> list[dict]:
     return [format_table(route) for route in routes]
 
 
+def _normalize_text(value: str) -> str:
+    """Testo minuscolo e senza accenti, per confronti tolleranti."""
+
+    decomposed = unicodedata.normalize("NFKD", value.casefold())
+    return "".join(char for char in decomposed if not unicodedata.combining(char)).strip()
+
+
+def _fuzzy_score(query: str, text: str) -> float:
+    """Similarità tra query e testo, con scorciatoie per casi esatti."""
+
+    if not query:
+        return 1.0
+    if query == text:
+        return 1.0
+    if query in text:
+        return 0.95
+
+    score = difflib.SequenceMatcher(None, query, text).ratio()
+    # Confronta anche le singole parole: un refuso nel nome di una via deve
+    # trovare la via anche quando il testo contiene molte altre parole.
+    for word in text.split():
+        if query == word:
+            return 0.95
+        score = max(score, difflib.SequenceMatcher(None, query, word).ratio())
+    return score
+
+
 def search_routes(
     conn: libsql.Connection,
     *,
@@ -58,18 +89,26 @@ def search_routes(
     grade: str | None = None,
     excluded_ids: list[int] | None = None,
     limit: int | None = None,
+    fuzzy: bool = False,
 ) -> list[dict]:
-    """Filtra le route con parametri legati, evitando SQL costruito a mano."""
+    """Filtra le route con parametri legati, evitando SQL costruito a mano.
+
+    Con ``fuzzy=True`` autore e nome vengono confrontati in Python tramite
+    ``difflib``: nessuna estensione SQL (FTS5/REGEXP) necessaria su Turso.
+    Grado, esclusioni e ordinamento restano nel database; il limite viene
+    applicato dopo il ranking.
+    """
 
     conditions: list[str] = []
     values: list = []
 
-    if author:
-        conditions.append("author = ?")
-        values.append(author)
-    if name:
-        conditions.append("route_name LIKE ?")
-        values.append(f"%{name}%")
+    if not fuzzy:
+        if author:
+            conditions.append("author = ?")
+            values.append(author)
+        if name:
+            conditions.append("route_name LIKE ?")
+            values.append(f"%{name}%")
     if grade:
         conditions.append("route_grade = ?")
         values.append(grade)
@@ -82,13 +121,41 @@ def search_routes(
     if conditions:
         query += " WHERE " + " AND ".join(conditions)
     query += " ORDER BY creation_date DESC, route_id DESC"
-    if limit is not None:
+    if limit is not None and not fuzzy:
         query += " LIMIT ?"
         values.append(int(limit))
 
     cursor = conn.cursor()
-    routes = cursor.execute(query, values).fetchall()
-    return [format_table(route) for route in routes]
+    routes = [format_table(row) for row in cursor.execute(query, values).fetchall()]
+
+    if fuzzy and (author or name):
+        author_query = _normalize_text(author) if author else None
+        name_query = _normalize_text(name) if name else None
+        scored: list[tuple[float, dict]] = []
+        for route in routes:
+            scores = []
+            if author_query:
+                scores.append(
+                    _fuzzy_score(
+                        author_query, _normalize_text(str(route.get("author") or ""))
+                    )
+                )
+            if name_query:
+                scores.append(
+                    _fuzzy_score(
+                        name_query,
+                        _normalize_text(str(route.get("route_name") or "")),
+                    )
+                )
+            score = min(scores)
+            if score >= FUZZY_THRESHOLD:
+                scored.append((score, route))
+        scored.sort(key=lambda item: (-item[0], -(item[1].get("route_id") or 0)))
+        routes = [route for _, route in scored]
+
+    if fuzzy and limit is not None:
+        routes = routes[: int(limit)]
+    return routes
 
 
 def get_route(conn: libsql.Connection, route_id: int) -> dict | None:

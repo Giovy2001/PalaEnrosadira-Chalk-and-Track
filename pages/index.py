@@ -14,12 +14,14 @@ def render_home_archive():
         "author": (request.args.get("author") or "").strip(),
         "name": (request.args.get("name") or "").strip(),
         "grade": (request.args.get("grade") or "").strip(),
+        "fuzzy": request.args.get("fuzzy") in {"1", "true", "on"},
     }
     routes = sql_routes.search_routes(
         global_values.get_connection(),
         author=filters["author"] or None,
         name=filters["name"] or None,
         grade=filters["grade"] or None,
+        fuzzy=filters["fuzzy"],
     )
     return render_template(
         "home/archive.html", routes=routes, filters=filters, grades=GRADES

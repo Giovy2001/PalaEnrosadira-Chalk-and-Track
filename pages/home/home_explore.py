@@ -3,12 +3,27 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
-from flask import render_template
+from flask import render_template, request
 
 import global_values
 from scripts.database_sql import sql_routes, sql_users
 from utils import auth
+
+HEAD_SIZE = 6
+
+
+def select_feed_routes(
+    routes: list[dict], *, rng: Any = random, head_size: int = HEAD_SIZE
+) -> list[dict]:
+    """Mantiene i più recenti in testa e mescola il resto del feed."""
+
+    if len(routes) <= head_size:
+        return list(routes)
+    head, tail = routes[:head_size], routes[head_size:]
+    rng.shuffle(tail)
+    return head + tail
 
 
 def render_home_explore():
@@ -25,11 +40,10 @@ def render_home_explore():
                 if str(route_id).isdigit()
             ]
 
-    routes = sql_routes.search_routes(conn, excluded_ids=completed_ids, limit=50)
-    # Un po' di casualità mantenendo i più recenti in testa alla prima schermata.
-    if len(routes) > 6:
-        head, tail = routes[:6], routes[6:]
-        random.shuffle(tail)
-        routes = head + tail
-
-    return render_template("home/explore.html", routes=routes, empty=not routes)
+    routes = select_feed_routes(
+        sql_routes.search_routes(conn, excluded_ids=completed_ids, limit=50)
+    )
+    fullscreen = request.args.get("fullscreen") in {"1", "true", "on"}
+    return render_template(
+        "home/explore.html", routes=routes, empty=not routes, fullscreen=fullscreen
+    )
