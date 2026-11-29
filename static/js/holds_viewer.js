@@ -1,12 +1,7 @@
-holds.forEach(h => {
-    let data = {
-        id: h.id,
-        x: h.x,
-        y: h.y,
-        scale: h.r,
-        type: h.type,
-        use: h.use
-    };
+/* Disegna le prese salvate sulla foto della via. */
 
-    createHold(data);
-})
+document.addEventListener('DOMContentLoaded', () => {
+  const holds = window.holds;
+  if (!Array.isArray(holds) || typeof window.createHold !== 'function') return;
+  holds.forEach((hold) => window.createHold(hold));
+});

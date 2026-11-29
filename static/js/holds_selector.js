@@ -1,170 +1,189 @@
-// --- Gestione prese ---
+// Selettore interattivo delle prese sulla foto della via.
 
-// save holds
-const holds_label = document.getElementById('jsonHoldsHidden');
-const saveButton = document.getElementById('save_route');
-saveButton.addEventListener('click', (e) => {
-    holds_label.value = JSON.stringify(holds)
-});
+document.addEventListener('DOMContentLoaded', () => {
+  const holdsLabel = document.getElementById('jsonHoldsHidden');
+  const holdsForm = document.getElementById('holdsForm');
+  const holdContainer = document.getElementById('holdContainer');
+  const holdTypeSelect = document.getElementById('hold_type_select');
+  const holdUseSelect = document.getElementById('hold_use_select');
+  const holdSize = document.getElementById('hold_size');
+  const deleteBtn = document.getElementById('delete_hold');
+  const holdsError = document.getElementById('holdsError');
 
+  if (!holdsLabel || !holdsForm || !holdContainer ||
+      !holdTypeSelect || !holdUseSelect || !holdSize) return;
+  if (typeof window.createHold !== 'function' ||
+      typeof window.updateHoldStyle !== 'function' ||
+      typeof window.updateConstraintStyle !== 'function') return;
 
-const holdContainer = document.getElementById("holdContainer");
-const holdTypeSelect = document.getElementById("hold_type_select");
-const holdUseSelect = document.getElementById("hold_use_select");
-const holdSize = document.getElementById("hold_size");
-const deleteBtn = document.getElementById("delete_hold");
+  const previousData = window.previous_data || {};
+  let holds = [];
+  let selectedHold = null;
+  let holdId = 0;
 
-let holds = [];
-let selectedHold = null;
-let holdId = 0;
+  function finiteNumber(value, fallback) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+  }
 
+  function clamp(value) {
+    return Math.min(Math.max(finiteNumber(value, 0), 0), 1);
+  }
 
-holdContainer.addEventListener("pointerdown", (e)=>{
+  function holdSizeValue() {
+    return Math.min(8, Math.max(0.5, finiteNumber(holdSize.value, 2)));
+  }
 
-    // se clicco su una presa gestisce lei l'evento
-    if(e.target.classList.contains("hold")) return;
+  function holdSizeValueFrom(value) {
+    return Math.min(12, Math.max(0.1, finiteNumber(value, 2)));
+  }
 
-    // se esiste una presa selezionata → deseleziona
-    if(selectedHold){
-        deselectHold();
-        return;
-    }
+  function showHoldsError(message) {
+    if (!holdsError) return;
+    holdsError.textContent = message || '';
+    holdsError.hidden = !message;
+  }
 
-    // altrimenti crea una nuova presa
-    const rect = holdContainer.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-
-    const data = {
-        id: holdId++,
-        x: x, y: y,
-        scale: parseFloat(holdSize.value),
-        type: holdTypeSelect.value,
-        use: holdUseSelect.value
-    };
-
-    let hold = createHold(data)
-    holds.push({element:hold,data:data});
+  function addExisting(data) {
+    const hold = window.createHold(data);
+    if (!hold) return;
+    holds.push({ element: hold, data });
     addHoldEvents(hold);
-});
+  }
 
-function addHoldEvents(hold){
-    hold.addEventListener("pointerdown",(e)=>{
-        e.stopPropagation();
-        selectHold(hold);
-        startDrag(e,hold);
+  const existing = Array.isArray(previousData.holds_array) ? previousData.holds_array : [];
+  existing.forEach((hold) => {
+    const loadedId = Math.max(0, Math.floor(finiteNumber(hold.hold_id ?? hold.id, holdId)));
+    const data = {
+      hold_id: loadedId,
+      x: clamp(hold.x),
+      y: clamp(hold.y),
+      size: holdSizeValueFrom(hold.size),
+      progression_id: hold.progression_id,
+      constraint_id: hold.constraint_id
+    };
+    holdId = Math.max(holdId, loadedId + 1);
+    addExisting(data);
+  });
+
+  function addHoldEvents(hold) {
+    hold.addEventListener('pointerdown', (event) => {
+      event.stopPropagation();
+      selectHold(hold);
+      startDrag(event, hold);
     });
-}
+  }
 
-function selectHold(hold){
-    document.querySelectorAll(".hold").forEach(h=>h.classList.remove("selected"));
+  function selectHold(hold) {
+    document.querySelectorAll('.hold').forEach((item) => item.classList.remove('selected'));
+    hold.classList.add('selected');
+    selectedHold = hold;
 
-    hold.classList.add("selected");
-    selectedHold=hold;
+    const found = holds.find((item) => item.element === hold);
+    if (!found) return;
+    holdTypeSelect.value = found.data.progression_id;
+    holdUseSelect.value = found.data.constraint_id;
+    holdSize.value = String(found.data.size);
+    if (deleteBtn) deleteBtn.style.display = 'block';
+  }
 
-    const obj=holds.find(h=>h.element===hold);
+  function deselectHold() {
+    document.querySelectorAll('.hold').forEach((item) => item.classList.remove('selected'));
+    selectedHold = null;
+    if (deleteBtn) deleteBtn.style.display = 'none';
+  }
 
-    deleteBtn.style.display = "block";  
+  function startDrag(event, hold) {
+    const rect = holdContainer.getBoundingClientRect();
+    const pointerId = event.pointerId;
+    hold.setPointerCapture(pointerId);
 
-    holdTypeSelect.value=obj.data.type;
-    holdUseSelect.value=obj.data.use;
-    holdSize.value=obj.data.scale;
-}
-
-function deselectHold(){
-    document.querySelectorAll(".hold").forEach(h=>h.classList.remove("selected"));
-    selectedHold=null;
-    deleteBtn.style.display = "none";
-}
-
-function startDrag(e,hold){
-    const rect=holdContainer.getBoundingClientRect();
-    hold.setPointerCapture(e.pointerId);
-    function move(ev){
-        let x=(ev.clientX-rect.left)/rect.width;
-        let y=(ev.clientY-rect.top)/rect.height;
-
-        x=Math.min(Math.max(x,0),1);
-        y=Math.min(Math.max(y,0),1);
-
-        hold.style.left=`${x*100}%`;
-        hold.style.top=`${y*100}%`;
-
-        const obj=holds.find(h=>h.element===hold);
-
-        obj.data.x=x;
-        obj.data.y=y;
+    function move(moveEvent) {
+      const width = rect.width || 1;
+      const height = rect.height || 1;
+      const x = clamp((moveEvent.clientX - rect.left) / width);
+      const y = clamp((moveEvent.clientY - rect.top) / height);
+      hold.style.left = `${x * 100}%`;
+      hold.style.top = `${y * 100}%`;
+      const found = holds.find((item) => item.element === hold);
+      if (found) {
+        found.data.x = x;
+        found.data.y = y;
+      }
     }
 
-    function up(){
-        hold.removeEventListener("pointermove",move);
-        hold.removeEventListener("pointerup",up);
+    function stop() {
+      hold.removeEventListener('pointermove', move);
+      hold.removeEventListener('pointerup', stop);
+      hold.removeEventListener('pointercancel', stop);
+      if (hold.hasPointerCapture(pointerId)) hold.releasePointerCapture(pointerId);
     }
 
-    hold.addEventListener("pointermove",move);
-    hold.addEventListener("pointerup",up);
-}
+    hold.addEventListener('pointermove', move);
+    hold.addEventListener('pointerup', stop);
+    hold.addEventListener('pointercancel', stop);
+  }
 
-// CAMBIO TIPO
-holdTypeSelect.addEventListener("change",()=>{
-    if(!selectedHold) return;
-
-    const obj=holds.find(h=>h.element===selectedHold);
-    obj.data.type=holdTypeSelect.value;
-    updateHoldStyle(selectedHold, obj.data);
-});
-
-// CAMBIO USO
-holdUseSelect.addEventListener("change",()=>{
-    if(!selectedHold) return;
-
-    const obj=holds.find(h=>h.element===selectedHold);
-    obj.data.use=holdUseSelect.value;
-    updateUseStyle(selectedHold, obj.data)
-});
-
-// RIDIMENSIONA
-holdSize.addEventListener("input",()=>{
-    if(!selectedHold) return;
-
-    const obj=holds.find(h=>h.element===selectedHold);
-    obj.data.scale=holdSize.value;
-    updateHoldStyle(selectedHold,obj.data);
-    updateUseStyle(selectedHold, obj.data)
-});
-
-// ELIMINA
-deleteBtn.addEventListener("click",()=>{
-    if(!selectedHold) return;
-
-    const index=holds.findIndex(h=>h.element===selectedHold);
-    selectedHold.remove();
-    holds.splice(index,1);
-    deleteBtn.style.display = "none";
-    selectedHold=null;
-});
-
-// clic fuori → deseleziona
-holdContainer.addEventListener("click",(e)=>{
-    if(e.target===holdContainer){
-        deselectHold();
+  holdContainer.addEventListener('pointerdown', (event) => {
+    if (event.target.classList.contains('hold')) return;
+    if (selectedHold) {
+      deselectHold();
+      return;
     }
+    const rect = holdContainer.getBoundingClientRect();
+    const width = rect.width || 1;
+    const height = rect.height || 1;
+    const data = {
+      hold_id: holdId++,
+      x: clamp((event.clientX - rect.left) / width),
+      y: clamp((event.clientY - rect.top) / height),
+      size: holdSizeValue(),
+      progression_id: holdTypeSelect.value,
+      constraint_id: holdUseSelect.value
+    };
+    addExisting(data);
+  });
+
+  holdTypeSelect.addEventListener('change', () => {
+    const found = holds.find((item) => item.element === selectedHold);
+    if (!found) return;
+    found.data.progression_id = holdTypeSelect.value;
+    window.updateHoldStyle(selectedHold, found.data);
+  });
+
+  holdUseSelect.addEventListener('change', () => {
+    const found = holds.find((item) => item.element === selectedHold);
+    if (!found) return;
+    found.data.constraint_id = holdUseSelect.value;
+    window.updateConstraintStyle(selectedHold, found.data);
+  });
+
+  holdSize.addEventListener('input', () => {
+    const found = holds.find((item) => item.element === selectedHold);
+    if (!found) return;
+    found.data.size = holdSizeValue();
+    window.updateHoldStyle(selectedHold, found.data);
+    window.updateConstraintStyle(selectedHold, found.data);
+  });
+
+  if (deleteBtn) {
+    deleteBtn.addEventListener('click', () => {
+      if (!selectedHold) return;
+      const index = holds.findIndex((item) => item.element === selectedHold);
+      selectedHold.remove();
+      holds.splice(index, 1);
+      deselectHold();
+    });
+  }
+
+  holdsForm.addEventListener('submit', (event) => {
+    if (holds.length === 0) {
+      event.preventDefault();
+      holdsLabel.value = '';
+      showHoldsError('Seleziona almeno una presa prima di continuare.');
+      return;
+    }
+    showHoldsError('');
+    holdsLabel.value = JSON.stringify(holds.map((item) => ({ data: item.data })));
+  });
 });
-
-// Carica le prese esistenti se il blocco esiste già
-if ("holds_array" in previous_data) {
-    previous_data["holds_array"].forEach(h => {
-        let data = {
-            id: h.id,
-            x: h.x,
-            y: h.y,
-            scale: h.r,
-            type: h.type,
-            use: h.use
-        };
-
-        let hold = createHold(data)
-        holds.push({element:hold,data:data});
-        addHoldEvents(hold);
-    })
-}
