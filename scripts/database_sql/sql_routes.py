@@ -30,6 +30,7 @@ TABLE_STRUCTURE = (
     "route_description",
     "image_url",
     "archived",
+    "parent_route_id",
 )
 
 
@@ -103,11 +104,13 @@ def search_routes(
     limit: int | None = None,
     fuzzy: bool = False,
     archived: bool | None = None,
+    include_parts: bool = False,
 ) -> list[dict]:
     """Filtra le route con parametri legati, evitando SQL costruito a mano.
 
     ``archived`` (None = tutte) permette di separare il feed delle vie attive
-    dall'archivio storico.
+    dall'archivio storico. Le foto aggiuntive (``parent_route_id`` valorizzato)
+    sono escluse per default: appartengono a un blocco e non sono blocchi.
 
     Con ``fuzzy=True`` autore e nome vengono confrontati in Python tramite
     ``difflib``: nessuna estensione SQL (FTS5/REGEXP) necessaria su Turso.
@@ -117,6 +120,9 @@ def search_routes(
 
     conditions: list[str] = []
     values: list = []
+
+    if not include_parts:
+        conditions.append("parent_route_id IS NULL")
 
     if not fuzzy:
         if author:
@@ -207,6 +213,16 @@ def get_routes_from_author(conn: libsql.Connection, author: str) -> list[dict]:
     return search_routes(conn, author=author)
 
 
+def get_parts(conn: libsql.Connection, route_id: int) -> list[dict]:
+    """Restituisce le foto aggiuntive di un blocco, in ordine di creazione."""
+
+    rows = conn.cursor().execute(
+        "SELECT * FROM routes WHERE parent_route_id = ? ORDER BY route_id",
+        (route_id,),
+    ).fetchall()
+    return [format_table(row) for row in rows]
+
+
 ### SETS
 
 
@@ -226,8 +242,17 @@ def edit_route(
         cursor.execute(f"UPDATE routes SET {instruction} WHERE route_id = ?", values)
 
 
-def add_route(conn: libsql.Connection, route_data: dict, holds_data: list) -> int:
-    """Inserisce una route e le sue prese in un'unica transazione."""
+def add_route(
+    conn: libsql.Connection,
+    route_data: dict,
+    holds_data: list,
+    parent_route_id: int | None = None,
+) -> int:
+    """Inserisce una route e le sue prese in un'unica transazione.
+
+    Con ``parent_route_id`` la route è una foto aggiuntiva di un blocco
+    esistente e non compare nei feed né assegna punti.
+    """
 
     name = route_data.get("route_name")
     author = route_data.get("author")
@@ -240,11 +265,15 @@ def add_route(conn: libsql.Connection, route_data: dict, holds_data: list) -> in
         raise ValueError("Immagine della via obbligatoria")
     if not isinstance(holds_data, list):
         raise ValueError("Prese non valide")
+    if parent_route_id is not None:
+        parent = get_route(conn, parent_route_id)
+        if parent is None or parent.get("parent_route_id") is not None:
+            raise ValueError("Blocco di appartenenza non valido")
 
     with atomic(conn) as cursor:
         cursor.execute(
             "INSERT INTO routes(route_name, author, creation_date, route_grade, "
-            "route_description, image_url) VALUES (?,?,?,?,?,?)",
+            "route_description, image_url, parent_route_id) VALUES (?,?,?,?,?,?,?)",
             (
                 name.strip(),
                 author.strip(),
@@ -252,6 +281,7 @@ def add_route(conn: libsql.Connection, route_data: dict, holds_data: list) -> in
                 route_data.get("route_grade") or None,
                 route_data.get("route_description") or "",
                 image_url,
+                parent_route_id,
             ),
         )
         route_id = cursor.lastrowid
@@ -265,14 +295,26 @@ def add_route(conn: libsql.Connection, route_data: dict, holds_data: list) -> in
 def del_route(conn: libsql.Connection, route_id: int) -> None:
     """Cancella route, prese e bete in un'unica transazione.
 
-    La rimozione dell'immagine è responsabilità del chiamante e va fatta solo
+    Se la route è un blocco, elimina anche tutte le sue foto aggiuntive.
+    La rimozione delle immagini è responsabilità del chiamante e va fatta solo
     dopo il successo di questa funzione.
     """
 
     with atomic(conn) as cursor:
-        cursor.execute("DELETE FROM betas WHERE route_id = ?", (route_id,))
-        cursor.execute("DELETE FROM holds WHERE route_id = ?", (route_id,))
-        cursor.execute("DELETE FROM routes WHERE route_id = ?", (route_id,))
+        children = cursor.execute(
+            "SELECT route_id FROM routes WHERE parent_route_id = ?", (route_id,)
+        ).fetchall()
+        route_ids = [route_id, *[int(row[0]) for row in children]]
+        placeholders = ", ".join("?" for _ in route_ids)
+        cursor.execute(
+            f"DELETE FROM betas WHERE route_id IN ({placeholders})", route_ids
+        )
+        cursor.execute(
+            f"DELETE FROM holds WHERE route_id IN ({placeholders})", route_ids
+        )
+        cursor.execute(
+            f"DELETE FROM routes WHERE route_id IN ({placeholders})", route_ids
+        )
 
 
 ### INIT
@@ -291,6 +333,7 @@ def init_routes_table(conn: libsql.Connection) -> None:
         route_description TEXT,
         image_url TEXT,
         archived INTEGER NOT NULL DEFAULT 0,
+        parent_route_id INTEGER,
         FOREIGN KEY (author) REFERENCES users(user_name)
     )"""
     )

@@ -123,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (found) {
         found.data.x = x;
         found.data.y = y;
+        window.updateConstraintStyle(hold, found.data);
         window.holdMagnifier.update(found.data, hold);
       }
     }

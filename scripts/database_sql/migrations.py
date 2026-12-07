@@ -21,7 +21,7 @@ from scripts.database_sql import (
 )
 from scripts.database_sql.transaction import atomic
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 
 def _columns(conn: libsql.Connection, table: str) -> set[str]:
@@ -185,6 +185,18 @@ def _migration_7(conn: libsql.Connection) -> None:
         )
 
 
+def _migration_8(conn: libsql.Connection) -> None:
+    """Collega le foto aggiuntive al blocco principale tramite parent_route_id."""
+
+    if "parent_route_id" not in _columns(conn, "routes"):
+        conn.cursor().execute(
+            "ALTER TABLE routes ADD COLUMN parent_route_id INTEGER"
+        )
+    conn.cursor().execute(
+        "CREATE INDEX IF NOT EXISTS idx_routes_parent ON routes(parent_route_id)"
+    )
+
+
 MIGRATIONS = {
     1: _migration_1,
     2: _migration_2,
@@ -193,6 +205,7 @@ MIGRATIONS = {
     5: _migration_5,
     6: _migration_6,
     7: _migration_7,
+    8: _migration_8,
 }
 
 

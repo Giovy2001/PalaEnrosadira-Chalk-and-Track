@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import global_values
+from route_constants import MIN_POINTS_TO_ADD_BETA
 from scripts.database_sql import sql_betas, sql_routes, sql_users
 from utils import auth
 
@@ -143,6 +144,11 @@ def test_add_beta_requires_auth_and_validation(client, sample_user, sample_route
         == 404
     )
 
+    sql_users.edit_user(
+        global_values.get_connection(),
+        sample_user,
+        {"points": MIN_POINTS_TO_ADD_BETA},
+    )
     response = client.post("/backend_add_beta", json=payload, headers=headers)
     assert response.status_code == 200
     assert len(response.get_json()["betas"]) == 1
@@ -204,6 +210,13 @@ def test_view_page_exposes_beta_ui_to_author(client, sample_user, sample_route):
     assert 'id="betaForm"' not in anonymous
     assert "beta-edit" not in anonymous
 
+    gated = client.get(
+        f"/route_{sample_route}", headers={"X-Auth-Token": token}
+    ).get_data(as_text=True)
+    assert 'id="betaForm"' not in gated
+    assert f"almeno <strong>{MIN_POINTS_TO_ADD_BETA}</strong> punti" in gated
+
+    sql_users.edit_user(conn, sample_user, {"points": MIN_POINTS_TO_ADD_BETA})
     author = client.get(
         f"/route_{sample_route}", headers={"X-Auth-Token": token}
     ).get_data(as_text=True)

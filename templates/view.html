@@ -9,9 +9,12 @@
 <script>
   window.holds = {{ holds | tojson }};
   window.BETA_CAN_MANAGE = {{ can_manage | tojson }};
+  window.VIEWER_IMAGES = {{ viewer_images | tojson }};
+  window.ROUTE_ARCHIVED = {{ route.archived | tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/holds_handler.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/holds_viewer.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/route_viewer.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/betas.js') }}" defer></script>
 {% endblock %}
 {% block content %}
@@ -21,10 +24,17 @@
       <div id="holdContainer">
         <img id="routeImage"{% if route.archived %} class="is-archived"{% endif %} src="{{ route.image_url }}" alt="Foto della via">
       </div>
+      <button type="button" id="openRouteViewer" class="route-hero__fullscreen" aria-label="Apri le foto del blocco a schermo intero">
+        <i class="fa-solid fa-expand" aria-hidden="true"></i>
+        <span>Schermo intero</span>
+      </button>
       <div class="route-hero__scrim">
         <p class="eyebrow">Blocco &middot; {{ route.creation_date }}</p>
         <h1 class="page-title">{{ route.route_name }}</h1>
-        <p class="route-hero__meta">Tracciatore: {{ route.author }}</p>
+        <p class="route-hero__meta">
+          {% if image_count > 1 %}<span class="chip route-hero__parts">{{ image_count }} parti</span>{% endif %}
+          <span>Tracciatore: {{ route.author }}</span>
+        </p>
         {% if route.route_grade %}
         <span class="grade-badge"><small>Grade</small>{{ route.route_grade }}</span>
         {% endif %}
@@ -106,6 +116,7 @@
     </div>
 
     {% if current_user %}
+    {% if can_add_beta %}
     <form id="betaForm" class="beta-form">
       <label class="field">
         <span class="cell-title">Titolo beta</span>
@@ -117,6 +128,12 @@
       </label>
       <button class="btn btn--primary" type="submit">Aggiungi beta</button>
     </form>
+    {% else %}
+    <p class="beta-gate" role="status">
+      Per aggiungere una beta servono almeno <strong>{{ beta_min_points }}</strong> punti.
+      Ne hai <strong>{{ user_points }}</strong>.
+    </p>
+    {% endif %}
 
     <form id="betaEditForm" class="beta-form" hidden>
       <h3 class="section-title">Modifica beta</h3>
@@ -137,6 +154,39 @@
     {% endif %}
   </section>
 </div>
+
+<dialog id="routeViewer" class="viewer-dialog" aria-label="Foto del blocco a schermo intero">
+  <div class="viewer-dialog__bar">
+    <button type="button" id="viewerClose" class="btn btn--ghost viewer-dialog__button">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      <span>Indietro</span>
+    </button>
+    <span id="viewerCounter" class="viewer-dialog__counter" aria-live="polite">1 / 1</span>
+    <div class="viewer-dialog__actions">
+      <button type="button" id="viewerZoomOut" class="btn btn--ghost viewer-dialog__button" aria-label="Riduci zoom">
+        <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="viewerZoomIn" class="btn btn--ghost viewer-dialog__button" aria-label="Aumenta zoom">
+        <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="viewerGray" class="btn btn--ghost viewer-dialog__button" aria-pressed="false">
+        <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+        <span>B/N</span>
+      </button>
+    </div>
+  </div>
+  <div class="viewer-dialog__stage">
+    <div class="viewer-dialog__viewport">
+      <div id="viewerTrack" class="viewer-dialog__track"></div>
+    </div>
+    <button type="button" id="viewerPrev" class="viewer-dialog__arrow viewer-dialog__arrow--prev" aria-label="Foto precedente">
+      <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <button type="button" id="viewerNext" class="viewer-dialog__arrow viewer-dialog__arrow--next" aria-label="Foto successiva">
+      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+</dialog>
 
 <div class="back"><a class="default-button" href="{{ url_for('render_home_archive') }}">Torna all'archivio</a></div>
 {% endblock %}

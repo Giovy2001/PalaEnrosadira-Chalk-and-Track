@@ -156,6 +156,17 @@ def _author_choices(viewer: str | None) -> list[str]:
     return sorted(names, key=str.casefold)
 
 
+def _parent_choices(viewer: str | None) -> list[dict]:
+    """Restituisce i blocchi a cui l'utente può aggiungere una foto."""
+
+    if not viewer:
+        return []
+    conn = global_values.get_connection()
+    if _is_admin(viewer):
+        return sql_routes.search_routes(conn, archived=False)
+    return sql_routes.search_routes(conn, author=viewer, archived=False)
+
+
 def _resolve_author(
     viewer: str, requested_author: str | None
 ) -> tuple[str | None, str | None]:
@@ -185,8 +196,79 @@ def _render_save_route(
         error=error,
         author=selected_author or viewer,
         authors=_author_choices(viewer),
+        parent_choices=_parent_choices(viewer),
         grades=GRADES,
     ), status
+
+
+def _clear_pending_route() -> None:
+    """Rimuove dalla sessione i dati temporanei della creazione."""
+
+    session.pop("pending_image_url", None)
+    session.pop("pending_draft_id", None)
+    session.pop("pending_holds", None)
+
+
+def _save_route_part(
+    viewer: str, image_url: str | None, holds: object
+) -> ResponseReturnValue:
+    """Aggiunge la foto corrente come parte di un blocco esistente."""
+
+    if not image_url or not isinstance(holds, list) or not holds:
+        return _render_save_route(
+            viewer,
+            viewer,
+            "Sessione di creazione scaduta: ricarica la foto e le prese",
+            400,
+        )
+
+    raw_parent = (request.form.get("parentRouteId") or "").strip()
+    try:
+        parent_id = int(raw_parent)
+    except (TypeError, ValueError):
+        return _render_save_route(
+            viewer, viewer, "Seleziona il blocco a cui aggiungere la foto", 400
+        )
+
+    conn = global_values.get_connection()
+    parent = sql_routes.get_route(conn, parent_id)
+    if parent is None or parent.get("parent_route_id") is not None:
+        return _render_save_route(
+            viewer, viewer, "Il blocco selezionato non è valido", 400
+        )
+    if parent["author"] != viewer and not _is_admin(viewer):
+        return _render_save_route(
+            viewer, viewer, "Non puoi aggiungere foto a questo blocco", 403
+        )
+    if parent.get("archived"):
+        return _render_save_route(
+            viewer,
+            viewer,
+            "Non puoi aggiungere foto a un blocco archiviato",
+            400,
+        )
+
+    try:
+        sql_routes.add_route(
+            conn,
+            {
+                "route_name": parent["route_name"],
+                "author": parent["author"],
+                "route_grade": parent["route_grade"],
+                "route_description": parent["route_description"],
+                "image_url": image_url,
+            },
+            holds,
+            parent_route_id=parent_id,
+        )
+        draft_id = session.get("pending_draft_id")
+        if draft_id:
+            sql_pending.delete(conn, draft_id)
+    except ValueError as exc:
+        return _render_save_route(viewer, viewer, str(exc), 400)
+
+    _clear_pending_route()
+    return redirect(url_for("view_route", route_id=parent_id))
 
 
 def save_route() -> ResponseReturnValue:
@@ -198,6 +280,9 @@ def save_route() -> ResponseReturnValue:
 
     if request.method == "POST":
         viewer = auth.require_user()
+        if (request.form.get("saveMode") or "new") == "part":
+            return _save_route_part(viewer, image_url, holds)
+
         author, author_error = _resolve_author(viewer, request.form.get("author"))
         if author_error:
             return _render_save_route(viewer, viewer, author_error, 400)
@@ -241,9 +326,7 @@ def save_route() -> ResponseReturnValue:
         except ValueError as exc:
             return _render_save_route(viewer, author, str(exc), 400)
 
-        session.pop("pending_image_url", None)
-        session.pop("pending_draft_id", None)
-        session.pop("pending_holds", None)
+        _clear_pending_route()
         return redirect(url_for("render_home_archive"))
 
     return _render_save_route(username, username)

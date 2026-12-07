@@ -8,6 +8,7 @@ from flask.typing import ResponseReturnValue
 import global_values
 from route_constants import (
     GRADES,
+    MIN_POINTS_TO_ADD_BETA,
     POINTS_PER_ADDED_BETA,
     POINTS_PER_COMPLETED_ROUTE,
 )
@@ -123,7 +124,7 @@ def complete_route() -> ResponseReturnValue:
         return jsonify({"success": False, "message": "Blocco non valido"}), 400
 
     route = sql_routes.get_route(conn, route_id)
-    if route is None:
+    if route is None or route.get("parent_route_id") is not None:
         return jsonify({"success": False, "message": "Blocco non trovato"}), 404
 
     user = sql_users.get_user(conn, username)
@@ -240,8 +241,25 @@ def add_beta() -> ResponseReturnValue:
         route_id = int(data.get("route_id"))
     except (TypeError, ValueError):
         return jsonify({"success": False, "message": "Blocco non valido"}), 400
-    if sql_routes.get_route(conn, route_id) is None:
+    route = sql_routes.get_route(conn, route_id)
+    if route is None:
         return jsonify({"success": False, "message": "Blocco non trovato"}), 404
+    if route.get("parent_route_id") is not None:
+        return jsonify({"success": False, "message": "Blocco non valido"}), 400
+    user = sql_users.get_user(conn, username)
+    if not auth.is_admin(username) and int(user.get("points") or 0) < MIN_POINTS_TO_ADD_BETA:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": (
+                        "Per aggiungere una beta servono almeno "
+                        f"{MIN_POINTS_TO_ADD_BETA} punti"
+                    ),
+                }
+            ),
+            403,
+        )
     try:
         sql_betas.add_beta(conn, route_id, _beta_payload(data))
         sql_users.add_points(conn, username, POINTS_PER_ADDED_BETA)
