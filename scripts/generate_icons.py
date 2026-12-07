@@ -13,14 +13,14 @@ from PIL import Image, ImageDraw
 
 # Stesso ordine di --user-color-1 .. --user-color-8 in palette.css.
 USER_COLORS = (
-    "#FF9155",
-    "#9193FF",
-    "#FFF8F6",
-    "#FB7826",
-    "#CECDFF",
-    "#EFD8CD",
-    "#FF716C",
-    "#AAABAD",
+    "#517DBFFF",
+    "#6461ACFF",
+    "#19A9A8FF",
+    "#2A6B4FFF",
+    "#A781BAFF",
+    "#F16E90FF",
+    "#8E99AFFF",
+    "#E9C468FF",
 )
 
 ICON_DIR = Path(__file__).resolve().parents[1] / "static" / "icons"

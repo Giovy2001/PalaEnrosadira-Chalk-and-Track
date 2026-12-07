@@ -113,15 +113,16 @@
   --nav-height: max(5rem, calc(3.5rem + env(safe-area-inset-bottom, 0px)));
 
   /* --- Colori profilo (slot 1..8 = colorId 0..7) -------------------------- */
-  --user-color-0: #ff9155;
-  --user-color-1: #ff9155;
-  --user-color-2: #9193ff;
-  --user-color-3: #fff8f6;
-  --user-color-4: #fb7826;
-  --user-color-5: #cecdff;
-  --user-color-6: #efd8cd;
-  --user-color-7: #ff716c;
-  --user-color-8: #aaabad;
+  --user-color-0: #517DBF;
+  --user-color-1: #517DBF;
+  --user-color-2: #6461AC;
+  --user-color-3: #19A9A8;
+  --user-color-4: #2A6B4F;
+  --user-color-5: #A781BA;
+  --user-color-6: #F16E90;
+  --user-color-7: #8E99AF;
+  --user-color-8: #E9C468;    
+
 
   /* --- Colori semantici delle prese -------------------------------------- */
   --hold-start: var(--primary);
