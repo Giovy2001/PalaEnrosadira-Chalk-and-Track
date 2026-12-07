@@ -7,16 +7,36 @@
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const existingRoute = {{ route_object | tojson if route_object else 'null' }};
-    if (!existingRoute || typeof existingRoute !== 'object') return;
-    const values = {
-      routeName: existingRoute.route_name || '',
-      routeDescription: existingRoute.route_description || '',
-      routeGrade: existingRoute.route_grade || ''
-    };
-    for (const [id, value] of Object.entries(values)) {
-      const field = document.getElementById(id);
-      if (field) field.value = value;
+    if (existingRoute && typeof existingRoute === 'object') {
+      const values = {
+        routeName: existingRoute.route_name || '',
+        routeDescription: existingRoute.route_description || '',
+        routeGrade: existingRoute.route_grade || ''
+      };
+      for (const [id, value] of Object.entries(values)) {
+        const field = document.getElementById(id);
+        if (field) field.value = value;
+      }
     }
+
+    const modeInputs = document.querySelectorAll('input[name="saveMode"]');
+    const parentFields = document.getElementById('partFields');
+    const parentSelect = document.getElementById('parentRouteId');
+    const detailFields = document.querySelectorAll('[data-route-detail]');
+    const nameField = document.getElementById('routeName');
+    if (!modeInputs.length || !parentFields) return;
+
+    function updateMode() {
+      const selected = document.querySelector('input[name="saveMode"]:checked');
+      const isPart = Boolean(selected && selected.value === 'part');
+      parentFields.hidden = !isPart;
+      detailFields.forEach((field) => { field.hidden = isPart; });
+      if (nameField) nameField.required = !isPart;
+      if (parentSelect) parentSelect.required = isPart;
+    }
+
+    modeInputs.forEach((input) => input.addEventListener('change', updateMode));
+    updateMode();
   });
 </script>
 {% endblock %}
@@ -35,12 +55,39 @@
   <form method="POST" class="panel route-form">
     {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
 
-    <label class="field" for="routeName">
+    {% if not route_object %}
+    <fieldset class="field save-mode">
+      <legend class="cell-title">Cosa vuoi creare?</legend>
+      <label class="save-mode__option">
+        <input type="radio" name="saveMode" value="new" checked>
+        <span>Crea un nuovo blocco</span>
+      </label>
+      <label class="save-mode__option">
+        <input type="radio" name="saveMode" value="part"{% if not parent_choices %} disabled{% endif %}>
+        <span>Aggiungi come parte di un blocco esistente</span>
+      </label>
+      {% if not parent_choices %}
+      <p class="field__hint">Non hai ancora blocchi a cui aggiungere una foto.</p>
+      {% endif %}
+    </fieldset>
+
+    <label class="field" id="partFields" for="parentRouteId" hidden>
+      <span class="cell-title">Blocco di appartenenza</span>
+      <select id="parentRouteId" name="parentRouteId">
+        {% for parent in parent_choices %}
+        <option value="{{ parent.route_id }}">{{ parent.route_name }} &middot; {{ parent.creation_date }}</option>
+        {% endfor %}
+      </select>
+      <span class="field__hint">La foto sarà visibile aprendo il blocco, non nell'archivio.</span>
+    </label>
+    {% endif %}
+
+    <label class="field" for="routeName" data-route-detail>
       <span class="cell-title">Nome della via</span>
       <input type="text" id="routeName" name="routeName" placeholder="Nome della via" required maxlength="80">
     </label>
 
-    <label class="field" for="routeGrade">
+    <label class="field" for="routeGrade" data-route-detail>
       <span class="cell-title">Grado</span>
       <select id="routeGrade" name="routeGrade">
         <option value="">Nessuno</option>
@@ -50,13 +97,13 @@
       </select>
     </label>
 
-    <label class="field" for="routeDescription">
+    <label class="field" for="routeDescription" data-route-detail>
       <span class="cell-title">Descrizione</span>
       <textarea id="routeDescription" name="routeDescription" rows="4" placeholder="Descrizione della via"></textarea>
     </label>
 
     {% if is_admin and not route_object %}
-    <label class="field field--admin" for="routeAuthor">
+    <label class="field field--admin" for="routeAuthor" data-route-detail>
       <span class="cell-title admin-field__label">
         <i class="fa-solid fa-user-pen" aria-hidden="true"></i>
         Pubblica come

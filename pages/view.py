@@ -8,7 +8,7 @@ from flask import abort, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
 
 import global_values
-from route_constants import POINTS_PER_COMPLETED_ROUTE
+from route_constants import MIN_POINTS_TO_ADD_BETA, POINTS_PER_COMPLETED_ROUTE
 from scripts import image_handler
 from scripts.database_sql import sql_betas, sql_holds, sql_routes, sql_users
 from utils import auth
@@ -25,12 +25,25 @@ def _load_route(route_id: int) -> dict:
     return route
 
 
+def _parts_with_holds(conn, route_id: int) -> list[dict]:
+    """Restituisce le foto aggiuntive del blocco con le rispettive prese."""
+
+    return [
+        {**part, "holds": sql_holds.get_holds(conn, part["route_id"])}
+        for part in sql_routes.get_parts(conn, route_id)
+    ]
+
+
 def view_route(route_id: int) -> ResponseReturnValue:
     """Mostra la route e gestisce completamento, modifica ed eliminazione."""
 
     conn = global_values.get_connection()
     route = _load_route(route_id)
     username = auth.current_username()
+
+    # Una foto aggiuntiva non è un blocco autonomo: si apre dal blocco padre.
+    if route.get("parent_route_id") is not None:
+        return redirect(url_for("view_route", route_id=route["parent_route_id"]))
 
     if request.method == "POST":
         if "completeRoute" in request.form:
@@ -58,22 +71,50 @@ def view_route(route_id: int) -> ResponseReturnValue:
             sql_routes.edit_route(conn, route_id, {"archived": archived})
             return redirect(url_for("view_route", route_id=route_id))
         if "authorDelete" in request.form:
-            image_url = route["image_url"]
+            image_urls = [route["image_url"]]
+            image_urls.extend(
+                part["image_url"] for part in sql_routes.get_parts(conn, route_id)
+            )
             sql_routes.del_route(conn, route_id)  # transazione DB prima
-            try:
-                image_handler.delete(image_url)
-            except Exception:
-                logger.exception("Impossibile eliminare l'immagine %s", image_url)
+            for image_url in dict.fromkeys(image_urls):
+                try:
+                    image_handler.delete(image_url)
+                except Exception:
+                    logger.exception("Impossibile eliminare l'immagine %s", image_url)
             return redirect(url_for("render_home_archive"))
         abort(400)
 
     is_author = bool(username and username == route["author"])
+    holds = sql_holds.get_holds(conn, route_id)
+    parts = _parts_with_holds(conn, route_id)
+    user_points = 0
+    if username:
+        user_data = sql_users.get_user(conn, username)
+        user_points = int(user_data.get("points") or 0)
     return render_template(
         "view.html",
         route=route,
-        holds=sql_holds.get_holds(conn, route_id),
+        holds=holds,
+        route_parts=parts,
+        image_count=1 + len(parts),
+        viewer_images=[
+            {"image_url": route["image_url"], "holds": holds},
+            *[
+                {"image_url": part["image_url"], "holds": part["holds"]}
+                for part in parts
+            ],
+        ],
         betas=sql_betas.get_betas(conn, route_id),
         is_author=is_author,
         can_manage=is_author or auth.is_admin(username),
+        can_add_beta=bool(
+            username
+            and (
+                auth.is_admin(username)
+                or user_points >= MIN_POINTS_TO_ADD_BETA
+            )
+        ),
+        user_points=user_points,
+        beta_min_points=MIN_POINTS_TO_ADD_BETA,
         current_user=username,
     )

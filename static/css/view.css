@@ -64,9 +64,219 @@ img#routeImage.is-archived {
 }
 
 .route-hero__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin: 0;
   color: var(--on-surface-variant);
   font-size: var(--text-body-md);
+}
+
+.route-hero__fullscreen {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--ghost-border);
+  border-radius: var(--radius-full);
+  background-color: var(--glass);
+  color: var(--on-surface);
+  font-family: var(--font-brand);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.route-hero__fullscreen:hover {
+  background-color: var(--surface-container-high);
+}
+
+.beta-gate {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+.beta-gate strong {
+  color: var(--on-surface);
+}
+
+/* Visore a schermo intero: la barra resta sopra la foto, mai sopra le prese. */
+.viewer-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background-color: var(--surface-container-lowest);
+  color: var(--on-surface);
+}
+
+.viewer-dialog:not([open]) {
+  display: none;
+}
+
+.viewer-dialog::backdrop {
+  background: #000;
+}
+
+.viewer-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.viewer-dialog__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: calc(env(safe-area-inset-top, 0px) + var(--space-3))
+    var(--space-4) var(--space-3);
+  background-color: var(--surface-container-lowest);
+}
+
+.viewer-dialog__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.viewer-dialog__button {
+  color: var(--on-surface);
+}
+
+.viewer-dialog__counter {
+  font-family: var(--font-brand);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+}
+
+.viewer-dialog__stage {
+  position: relative;
+  min-height: 0;
+}
+
+.viewer-dialog__viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.viewer-dialog__track {
+  display: flex;
+  height: 100%;
+  transition: transform var(--duration) var(--ease);
+}
+
+.viewer-dialog.is-zoomed .viewer-dialog__track {
+  transition: none;
+}
+
+.viewer-slide {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.viewer-canvas {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  transform-origin: center center;
+  touch-action: none;
+  will-change: transform;
+}
+
+.viewer-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 7.5rem);
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.viewer-dialog.is-bw .viewer-image {
+  filter: grayscale(1);
+}
+
+.viewer-dialog__arrow {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-6));
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--ghost-border);
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--surface) 35%, transparent);
+  color: var(--on-surface);
+  font-size: var(--text-body-lg);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.viewer-dialog__arrow--prev {
+  left: var(--space-4);
+}
+
+.viewer-dialog__arrow--next {
+  right: var(--space-4);
+}
+
+.viewer-dialog__arrow:hover {
+  background-color: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.viewer-dialog__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.viewer-dialog__arrow[hidden] {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .route-hero__scrim {
+    padding-inline: var(--space-4);
+  }
+
+  .route-hero__fullscreen span {
+    display: none;
+  }
+
+  .route-hero__fullscreen {
+    padding: 0 var(--space-3);
+  }
 }
 
 .action-panel {
@@ -140,10 +350,4 @@ img#routeImage.is-archived {
 
 .beta-form .controls {
   margin-top: 0;
-}
-
-@media (max-width: 480px) {
-  .route-hero__scrim {
-    padding-inline: var(--space-4);
-  }
 }

@@ -7,7 +7,9 @@ from datetime import datetime, timezone
 import pytest
 
 import global_values
+import settings
 from route_constants import (
+    MIN_POINTS_TO_ADD_BETA,
     POINTS_PER_ADDED_BETA,
     POINTS_PER_COMPLETED_ROUTE,
     POINTS_PER_CREATED_ROUTE,
@@ -99,11 +101,39 @@ def test_adding_beta_awards_points(client, sample_user, sample_route):
     headers = {"X-Auth-Token": token}
     payload = {"route_id": sample_route, "title": "Beta punti", "body": "Testo"}
 
+    sql_users.edit_user(
+        global_values.get_connection(),
+        sample_user,
+        {"points": MIN_POINTS_TO_ADD_BETA},
+    )
     response = client.post("/backend_add_beta", json=payload, headers=headers)
     assert response.status_code == 200
 
     user = sql_users.get_user(global_values.get_connection(), sample_user)
-    assert user["points"] == POINTS_PER_ADDED_BETA
+    assert user["points"] == MIN_POINTS_TO_ADD_BETA + POINTS_PER_ADDED_BETA
+
+
+def test_beta_gate_requires_points_or_admin(client, conn, sample_user, sample_route):
+    token = auth.issue_token(sample_user)
+    headers = {"X-Auth-Token": token}
+    payload = {"route_id": sample_route, "title": "Beta", "body": "Testo"}
+
+    sql_users.edit_user(conn, sample_user, {"points": MIN_POINTS_TO_ADD_BETA - 1})
+    denied = client.post("/backend_add_beta", json=payload, headers=headers)
+    assert denied.status_code == 403
+
+    sql_users.edit_user(conn, sample_user, {"points": MIN_POINTS_TO_ADD_BETA})
+    assert client.post("/backend_add_beta", json=payload, headers=headers).status_code == 200
+
+
+def test_admin_can_add_beta_without_points(client, conn, sample_user, sample_route, monkeypatch):
+    monkeypatch.setattr(settings, "ADMIN_USERS", (sample_user,))
+    token = auth.issue_token(sample_user)
+    headers = {"X-Auth-Token": token}
+    payload = {"route_id": sample_route, "title": "Beta admin", "body": "Testo"}
+
+    response = client.post("/backend_add_beta", json=payload, headers=headers)
+    assert response.status_code == 200
 
 
 @pytest.mark.parametrize("color_id", [0, 7])
