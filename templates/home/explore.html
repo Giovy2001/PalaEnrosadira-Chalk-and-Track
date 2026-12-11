@@ -28,11 +28,14 @@
         <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
         <span>{{ routes[0].creation_date }}</span>
       </div>
-      {% if routes[0].route_grade or routes[0].image_count > 1 or routes[0].has_order %}
+      {% if routes[0].route_grade or routes[0].image_count > 1 or routes[0].has_order or routes[0].completed %}
       <div class="explore-slide__pills">
         {% if routes[0].route_grade %}<span class="chip">{{ routes[0].route_grade }}</span>{% endif %}
         {% if routes[0].image_count > 1 %}<span class="chip">{{ routes[0].image_count }} parti</span>{% endif %}
         {% if routes[0].has_order %}<span class="chip">Ordine</span>{% endif %}
+        {% if routes[0].completed %}
+        <span class="chip"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Completato</span></span>
+        {% endif %}
       </div>
       {% endif %}
       <h1 class="explore-slide__title">

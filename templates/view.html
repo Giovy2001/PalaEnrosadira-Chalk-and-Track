@@ -75,10 +75,17 @@
   {% if current_user and not route.archived %}
   <form method="POST" class="panel action-panel section">
     {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+    {% if route_completed %}
+    <button name="uncompleteRoute" class="btn btn--secondary" type="submit">
+      <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+      Segna come non completato
+    </button>
+    {% else %}
     <button name="completeRoute" class="btn btn--secondary" type="submit">
       <i class="fa-solid fa-check" aria-hidden="true"></i>
       Segna come completato
     </button>
+    {% endif %}
   </form>
   {% endif %}
 
