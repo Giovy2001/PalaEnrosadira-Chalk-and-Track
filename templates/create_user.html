@@ -1,32 +1,54 @@
 {% extends "base.html" %}
 {% block title %}Chalk &amp; Track - Crea profilo{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/home/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/create_user.css') }}">
 {% endblock %}
 {% block content %}
-<div class="page narrow-page">
-  <header class="section">
+<div class="page narrow-page create-user-page">
+  <header class="create-user-hero">
     <p class="eyebrow">Benvenuto</p>
-    <h1 class="page-title">Crea profilo</h1>
+    <h1 class="page-title">Crea il tuo profilo</h1>
     <p class="section-subtitle">Scegli il nome con cui saranno firmati i tuoi blocchi.</p>
   </header>
 
-  <section class="panel">
+  <section class="panel create-user-card" aria-labelledby="create-user-title">
+    <h2 class="visually-hidden" id="create-user-title">Dati del profilo</h2>
+
     {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
     {% if already_exists %}
     <p class="alert alert--info">Se è il tuo profilo, <a href="{{ url_for('claim_page') }}">recupera l'account</a>.</p>
     {% endif %}
 
-    <form method="POST" class="profile-form">
-      <label class="field">
+    <form method="POST" class="create-user-form">
+      <label class="field" for="usernameInput">
         <span class="cell-title">Nome utente</span>
         <input type="text" name="username-input" id="usernameInput" class="username-input"
-               placeholder="Scrivi il tuo nome" value="{{ username or '' }}" required maxlength="40">
+               placeholder="Scrivi il tuo nome" value="{{ username or '' }}" required maxlength="40"
+               autocomplete="nickname" autofocus>
+        <span class="field__hint">Comparirà come autore dei blocchi che pubblichi.</span>
       </label>
-      <button class="btn btn--primary" type="submit">Crea profilo utente</button>
+      <button class="btn btn--primary create-user-form__submit" type="submit">
+        Crea profilo utente
+      </button>
     </form>
   </section>
 
-  {% include "partials/use_condition_link.html" %}
+  <section class="create-user-notice" aria-label="Informazioni sul nome utente">
+    <div class="create-user-notice__item">
+      <i class="fa-solid fa-lock" aria-hidden="true"></i>
+      <p><strong>Il nome utente non è modificabile</strong> dopo la creazione del profilo.</p>
+    </div>
+    <div class="create-user-notice__item">
+      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+      <p>Per qualsiasi altra informazione contatta l'admin <strong>giovy</strong>.</p>
+    </div>
+  </section>
+
+  <div class="create-user-terms">
+    <a class="btn btn--secondary btn--block" href="{{ url_for('render_use_condition', origin='create_user') }}">
+      <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+      Leggi le condizioni di utilizzo
+    </a>
+  </div>
 </div>
 {% endblock %}

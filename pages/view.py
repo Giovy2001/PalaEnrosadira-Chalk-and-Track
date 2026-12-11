@@ -63,7 +63,13 @@ def view_route(route_id: int) -> ResponseReturnValue:
         if "authorName" in request.form:
             return redirect(url_for("edit_name_description", route_id=route_id))
         if "authorHolds" in request.form:
+            if sql_routes.get_parts(conn, route_id):
+                return redirect(
+                    url_for("select_edit_part", route_id=route_id)
+                )
             return redirect(url_for("edit_holds", route_id=route_id))
+        if "authorOrder" in request.form:
+            return redirect(url_for("edit_order", route_id=route_id))
         if "authorArchive" in request.form:
             # Il pulsante inverte lo stato: permette anche di ripristinare una
             # via archiviata per errore senza perdere i suoi dati.

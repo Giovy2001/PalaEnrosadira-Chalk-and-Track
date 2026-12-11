@@ -72,7 +72,8 @@ document.addEventListener('DOMContentLoaded', () => {
       y: clamp(hold.y),
       size: holdSizeValueFrom(hold.size),
       progression_id: hold.progression_id,
-      constraint_id: hold.constraint_id
+      constraint_id: hold.constraint_id,
+      order_numbers: Array.isArray(hold.order_numbers) ? hold.order_numbers : []
     };
     holdId = Math.max(holdId, loadedId + 1);
     addExisting(data);

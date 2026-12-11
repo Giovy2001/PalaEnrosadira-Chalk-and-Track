@@ -81,5 +81,5 @@
   </div>
 </div>
 
-<div class="back"><a class="default-button" href="{{ url_for('render_home_archive') }}">Torna all'archivio</a></div>
+<div class="back"><a class="default-button" href="{{ back_url | default(url_for('render_home_archive')) }}">{{ back_label | default("Torna all'archivio") }}</a></div>
 {% endblock %}

@@ -17,6 +17,7 @@
   const prevButton = document.getElementById('viewerPrev');
   const nextButton = document.getElementById('viewerNext');
   const grayButton = document.getElementById('viewerGray');
+  const orderButton = document.getElementById('viewerOrder');
   const zoomInButton = document.getElementById('viewerZoomIn');
   const zoomOutButton = document.getElementById('viewerZoomOut');
   const closeButton = document.getElementById('viewerClose');
@@ -28,6 +29,7 @@
   let index = 0;
   let built = false;
   let grayscale = window.ROUTE_ARCHIVED === true;
+  let showOrder = false;
   const MIN_ZOOM = 1;
   const MAX_ZOOM = 5;
   const pointers = new Map();
@@ -104,9 +106,25 @@
     track.style.transform = `translateX(${-index * 100}%)`;
     dialog.classList.toggle('is-bw', grayscale);
     grayButton.setAttribute('aria-pressed', grayscale ? 'true' : 'false');
+    updateOrderButton();
     const zoom = state(currentCanvas() || document.createElement('div'));
     if (zoomOutButton) zoomOutButton.disabled = zoom.scale <= 1.01;
     if (zoomInButton) zoomInButton.disabled = zoom.scale >= MAX_ZOOM - 0.01;
+  }
+
+  function hasOrderNumbers() {
+    return images.some((image) => Array.isArray(image.holds) && image.holds.some(
+      (hold) => Array.isArray(hold.order_numbers) && hold.order_numbers.length > 0
+    ));
+  }
+
+  function updateOrderButton() {
+    if (!orderButton) return;
+    const available = hasOrderNumbers();
+    if (!available) showOrder = false;
+    orderButton.disabled = !available;
+    orderButton.setAttribute('aria-pressed', showOrder ? 'true' : 'false');
+    dialog.classList.toggle('is-order', showOrder);
   }
 
   function build() {
@@ -189,6 +207,7 @@
     build();
     index = 0;
     grayscale = window.ROUTE_ARCHIVED === true;
+    showOrder = false;
     Array.from(track.querySelectorAll('.viewer-canvas')).forEach(resetZoom);
     update();
     if (typeof dialog.showModal === 'function') {
@@ -225,6 +244,13 @@
     grayscale = !grayscale;
     update();
   });
+  if (orderButton) {
+    orderButton.addEventListener('click', () => {
+      if (orderButton.disabled) return;
+      showOrder = !showOrder;
+      updateOrderButton();
+    });
+  }
   if (zoomInButton) zoomInButton.addEventListener('click', () => zoomBy(1.25));
   if (zoomOutButton) zoomOutButton.addEventListener('click', () => zoomBy(0.8));
 

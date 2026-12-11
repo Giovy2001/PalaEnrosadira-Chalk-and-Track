@@ -7,7 +7,7 @@
     <i class="fa-solid fa-circle-plus fa-xl nav-icon"></i>
     <span class="nav-label">Crea</span>
   </a>
-  <a class="nav-item{% if request.path == '/archive' or request.path == '/use_condition' or request.path.startswith('/route_') or request.path.startswith('/edit_route_') or request.path.startswith('/edit_holds_') %} active{% endif %}" href="{{ url_for('render_home_archive') }}">
+  <a class="nav-item{% if request.path == '/archive' or request.path == '/use_condition' or request.path.startswith('/route_') or request.path.startswith('/edit_route_') or request.path.startswith('/edit_holds_') or request.path.startswith('/select_edit_part_') or request.path.startswith('/edit_order_') %} active{% endif %}" href="{{ url_for('render_home_archive') }}">
     <i class="fa-solid fa-box-open fa-xl nav-icon"></i>
     <span class="nav-label">Archivio</span>
   </a>

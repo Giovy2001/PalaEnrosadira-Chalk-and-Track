@@ -65,6 +65,8 @@
         <div class="legend-item"><span class="use_character">SV</span><span>Solo volume</span></div>
         <div class="legend-item"><span class="use_character">SM</span><span>Solo mani</span></div>
         <div class="legend-item"><span class="use_character">SP</span><span>Solo piedi</span></div>
+        <div class="legend-item"><span class="use_character">DX</span><span>Destra</span></div>
+        <div class="legend-item"><span class="use_character">SX</span><span>Sinistra</span></div>
       </div>
     </div>
   </section>
@@ -88,6 +90,7 @@
     <div class="controls">
       <button name="authorName" class="btn btn--secondary" type="submit">Modifica nome e descrizione</button>
       <button name="authorHolds" class="btn btn--secondary" type="submit">Modifica prese</button>
+      <button name="authorOrder" class="btn btn--secondary" type="submit">Modifica ordine prese</button>
       <button name="authorArchive" class="btn btn--warning" type="submit">
         {{ 'Ripristina blocco' if route.archived else 'Archivia blocco' }}
       </button>
@@ -172,6 +175,10 @@
       <button type="button" id="viewerGray" class="btn btn--ghost viewer-dialog__button" aria-pressed="false">
         <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
         <span>B/N</span>
+      </button>
+      <button type="button" id="viewerOrder" class="btn btn--ghost viewer-dialog__button" aria-pressed="false">
+        <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
+        <span>Numeri</span>
       </button>
     </div>
   </div>

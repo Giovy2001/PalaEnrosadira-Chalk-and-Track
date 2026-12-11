@@ -103,6 +103,16 @@ def create_app() -> Flask:
         view_func=edit.edit_holds,
         methods=["GET", "POST"],
     )
+    app.add_url_rule(
+        "/select_edit_part_<int:route_id>",
+        view_func=edit.select_edit_part,
+        methods=["GET"],
+    )
+    app.add_url_rule(
+        "/edit_order_<int:route_id>",
+        view_func=edit.edit_order,
+        methods=["GET", "POST"],
+    )
 
     app.add_url_rule(
         "/select_image", view_func=create.select_image, methods=["GET", "POST"]
