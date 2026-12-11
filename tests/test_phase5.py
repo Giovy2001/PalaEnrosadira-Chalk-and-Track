@@ -42,16 +42,21 @@ def _add_route(conn, author: str, name: str, grade: str = "6A") -> int:
 # --- Esplora ----------------------------------------------------------------
 
 
-def test_explore_excludes_completed_routes(client, sample_user, sample_route):
+def test_explore_keeps_completed_routes_with_check(client, sample_user, sample_route):
     conn = global_values.get_connection()
-    second = _add_route(conn, sample_user, "Seconda via")
-    assert second != sample_route
     sql_users.edit_completed_routes(conn, sample_user, [sample_route])
     _login(client, sample_user)
 
     html = client.get("/").get_data(as_text=True)
-    assert "Seconda via" in html
-    assert "Via di prova" not in html
+    assert "Via di prova" in html
+    assert "Completato" in html
+    assert "fa-check" in html
+
+
+def test_explore_does_not_mark_uncompleted_routes(client, sample_route):
+    html = client.get("/").get_data(as_text=True)
+    assert "Via di prova" in html
+    assert "Completato" not in html
 
 
 def test_explore_empty_state(client):

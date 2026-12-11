@@ -46,16 +46,26 @@ def view_route(route_id: int) -> ResponseReturnValue:
         return redirect(url_for("view_route", route_id=route["parent_route_id"]))
 
     if request.method == "POST":
-        if "completeRoute" in request.form:
+        if "completeRoute" in request.form or "uncompleteRoute" in request.form:
             user = auth.require_user()
             if route["archived"]:
                 abort(400)
             user_data = sql_users.get_user(conn, user)
             completed = list(user_data.get("serialized_completed_routes") or [])
-            if route_id not in completed:
-                completed.append(route_id)
+
+            if "completeRoute" in request.form:
+                if route_id not in completed:
+                    completed.append(route_id)
+                    sql_users.edit_completed_routes(conn, user, completed)
+                    sql_users.add_points(conn, user, POINTS_PER_COMPLETED_ROUTE)
+            elif route_id in completed:
+                completed.remove(route_id)
                 sql_users.edit_completed_routes(conn, user, completed)
-                sql_users.add_points(conn, user, POINTS_PER_COMPLETED_ROUTE)
+                # I punti della chiusura vengono restituiti, senza scendere sotto zero.
+                remaining_points = max(
+                    0, int(user_data.get("points") or 0) - POINTS_PER_COMPLETED_ROUTE
+                )
+                sql_users.edit_user(conn, user, {"points": remaining_points})
             return redirect(url_for("view_route", route_id=route_id))
 
         route, username = auth.require_author(route_id)
@@ -97,9 +107,13 @@ def view_route(route_id: int) -> ResponseReturnValue:
         hold["order_numbers"] for part in parts for hold in part["holds"]
     )
     user_points = 0
+    route_completed = False
     if username:
         user_data = sql_users.get_user(conn, username)
         user_points = int(user_data.get("points") or 0)
+        route_completed = route_id in (
+            user_data.get("serialized_completed_routes") or []
+        )
     return render_template(
         "view.html",
         route=route,
@@ -125,6 +139,7 @@ def view_route(route_id: int) -> ResponseReturnValue:
             )
         ),
         user_points=user_points,
+        route_completed=route_completed,
         beta_min_points=MIN_POINTS_TO_ADD_BETA,
         current_user=username,
     )

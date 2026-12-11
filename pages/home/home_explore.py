@@ -30,9 +30,9 @@ def render_home_explore() -> ResponseReturnValue:
     """Mostra il feed dei blocchi non completati a schermo intero."""
 
     conn = global_values.get_connection()
+    completed_ids = set(completed_route_ids(conn, auth.current_username()))
     routes = sql_routes.search_routes(
         conn,
-        excluded_ids=completed_route_ids(conn, auth.current_username()),
         archived=False,
     )
 
@@ -43,5 +43,6 @@ def render_home_explore() -> ResponseReturnValue:
         route_id = int(route["route_id"])
         route["image_count"] = 1 + parts_counts.get(route_id, 0)
         route["has_order"] = route_id in ordered_blocks
+        route["completed"] = route_id in completed_ids
 
     return render_template("home/explore.html", routes=routes, empty=not routes)

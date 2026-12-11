@@ -330,7 +330,8 @@ img#routeImage.is-archived {
   align-items: stretch;
 }
 
-.action-panel button[name="completeRoute"] {
+.action-panel button[name="completeRoute"],
+.action-panel button[name="uncompleteRoute"] {
   width: 100%;
 }
 

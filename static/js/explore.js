@@ -85,6 +85,14 @@
     if (route.has_order) {
       pills.appendChild(element('span', 'chip', 'Ordine'));
     }
+    if (route.completed) {
+      const done = element('span', 'chip');
+      const check = element('i', 'fa-solid fa-check');
+      check.setAttribute('aria-hidden', 'true');
+      done.appendChild(check);
+      done.appendChild(element('span', null, 'Completato'));
+      pills.appendChild(done);
+    }
     if (pills.childElementCount > 0) info.appendChild(pills);
 
     const title = element('h1', 'explore-slide__title');

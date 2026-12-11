@@ -64,6 +64,38 @@ def test_completing_route_awards_points_once(client, sample_user, sample_route):
     assert user["last_seen_date"] == today
 
 
+def test_uncompleting_route_removes_completion_and_points(
+    client, conn, sample_user, sample_route
+):
+    token = auth.issue_token(sample_user)
+    headers = {"X-Auth-Token": token}
+    assert client.post(
+        "/backend_complete_route", json={"route_id": sample_route}, headers=headers
+    ).get_json()["points"] == POINTS_PER_COMPLETED_ROUTE
+    assert client.post(
+        "/backend_login", json={"auth_token": token}
+    ).status_code == 200
+
+    view = client.get(f"/route_{sample_route}").get_data(as_text=True)
+    assert 'name="uncompleteRoute"' in view
+    assert "Segna come non completato" in view
+
+    response = client.post(
+        f"/route_{sample_route}",
+        data={"uncompleteRoute": "1", "auth_token": token},
+    )
+    assert response.status_code == 302
+
+    user = sql_users.get_user(conn, sample_user)
+    assert user["serialized_completed_routes"] == []
+    assert user["points"] == 0
+
+    view = client.get(f"/route_{sample_route}").get_data(as_text=True)
+    assert 'name="completeRoute"' in view
+    assert "Segna come completato" in view
+    assert 'name="uncompleteRoute"' not in view
+
+
 def test_creating_route_awards_points(client, sample_user):
     token = auth.issue_token(sample_user)
     headers = {"X-Auth-Token": token}
