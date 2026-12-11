@@ -33,6 +33,7 @@
         <h1 class="page-title">{{ route.route_name }}</h1>
         <p class="route-hero__meta">
           {% if image_count > 1 %}<span class="chip route-hero__parts">{{ image_count }} parti</span>{% endif %}
+          {% if has_order %}<span class="chip route-hero__order">Ordine</span>{% endif %}
           <span>Tracciatore: {{ route.author }}</span>
         </p>
         {% if route.route_grade %}
@@ -166,19 +167,13 @@
     </button>
     <span id="viewerCounter" class="viewer-dialog__counter" aria-live="polite">1 / 1</span>
     <div class="viewer-dialog__actions">
-      <button type="button" id="viewerZoomOut" class="btn btn--ghost viewer-dialog__button" aria-label="Riduci zoom">
-        <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
-      </button>
-      <button type="button" id="viewerZoomIn" class="btn btn--ghost viewer-dialog__button" aria-label="Aumenta zoom">
-        <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
-      </button>
       <button type="button" id="viewerGray" class="btn btn--ghost viewer-dialog__button" aria-pressed="false">
         <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
         <span>B/N</span>
       </button>
       <button type="button" id="viewerOrder" class="btn btn--ghost viewer-dialog__button" aria-pressed="false">
         <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
-        <span>Numeri</span>
+        <span>Ordine</span>
       </button>
     </div>
   </div>

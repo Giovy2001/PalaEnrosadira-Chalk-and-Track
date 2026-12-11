@@ -93,6 +93,9 @@ def view_route(route_id: int) -> ResponseReturnValue:
     is_author = bool(username and username == route["author"])
     holds = sql_holds.get_holds(conn, route_id)
     parts = _parts_with_holds(conn, route_id)
+    has_order = any(hold["order_numbers"] for hold in holds) or any(
+        hold["order_numbers"] for part in parts for hold in part["holds"]
+    )
     user_points = 0
     if username:
         user_data = sql_users.get_user(conn, username)
@@ -103,6 +106,7 @@ def view_route(route_id: int) -> ResponseReturnValue:
         holds=holds,
         route_parts=parts,
         image_count=1 + len(parts),
+        has_order=has_order,
         viewer_images=[
             {"image_url": route["image_url"], "holds": holds},
             *[

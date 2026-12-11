@@ -138,6 +138,34 @@ def get_holds(conn: libsql.Connection, route_id: int) -> list[dict]:
     return [format_table(hold) for hold in holds]
 
 
+def block_ids_with_order(
+    conn: libsql.Connection, route_ids: list[int] | None = None
+) -> set[int]:
+    """Restituisce gli ID dei blocchi con almeno un numero d'ordine.
+
+    Le prese delle foto aggiuntive appartengono al blocco padre: il risultato
+    contiene sempre l'ID del blocco, mai quello di una singola parte.
+    """
+
+    query = (
+        "SELECT DISTINCT COALESCE(r.parent_route_id, r.route_id) "
+        "FROM holds h JOIN routes r ON r.route_id = h.route_id "
+        "WHERE h.order_numbers IS NOT NULL "
+        "AND h.order_numbers <> '' AND h.order_numbers <> '[]'"
+    )
+    values: list[int] = []
+    if route_ids is not None:
+        values = [int(route_id) for route_id in route_ids]
+        if not values:
+            return set()
+        placeholders = ", ".join("?" for _ in values)
+        query += (
+            f" AND COALESCE(r.parent_route_id, r.route_id) IN ({placeholders})"
+        )
+    rows = conn.cursor().execute(query, values).fetchall()
+    return {int(row[0]) for row in rows if row[0] is not None}
+
+
 ### SETS
 
 

@@ -18,8 +18,6 @@
   const nextButton = document.getElementById('viewerNext');
   const grayButton = document.getElementById('viewerGray');
   const orderButton = document.getElementById('viewerOrder');
-  const zoomInButton = document.getElementById('viewerZoomIn');
-  const zoomOutButton = document.getElementById('viewerZoomOut');
   const closeButton = document.getElementById('viewerClose');
   const viewport = dialog.querySelector('.viewer-dialog__viewport');
   if (!track || !counter || !prevButton || !nextButton || !grayButton || !closeButton || !viewport) {
@@ -107,9 +105,6 @@
     dialog.classList.toggle('is-bw', grayscale);
     grayButton.setAttribute('aria-pressed', grayscale ? 'true' : 'false');
     updateOrderButton();
-    const zoom = state(currentCanvas() || document.createElement('div'));
-    if (zoomOutButton) zoomOutButton.disabled = zoom.scale <= 1.01;
-    if (zoomInButton) zoomInButton.disabled = zoom.scale >= MAX_ZOOM - 0.01;
   }
 
   function hasOrderNumbers() {
@@ -251,8 +246,6 @@
       updateOrderButton();
     });
   }
-  if (zoomInButton) zoomInButton.addEventListener('click', () => zoomBy(1.25));
-  if (zoomOutButton) zoomOutButton.addEventListener('click', () => zoomBy(0.8));
 
   dialog.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft') {

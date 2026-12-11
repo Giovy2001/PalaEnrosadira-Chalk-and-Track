@@ -61,12 +61,18 @@
 
     const info = element('div', 'explore-slide__info');
     const tag = element('div', 'explore-slide__tag');
-    const fire = element('i', 'fa-solid fa-fire');
-    fire.setAttribute('aria-hidden', 'true');
-    tag.appendChild(fire);
-    tag.appendChild(element('span', null, 'Blocco'));
+    const calendar = element('i', 'fa-solid fa-calendar-day');
+    calendar.setAttribute('aria-hidden', 'true');
+    tag.appendChild(calendar);
+    tag.appendChild(element('span', null, route.creation_date || ''));
     if (route.route_grade) {
       tag.appendChild(element('span', 'grade-badge', route.route_grade));
+    }
+    if (Number(route.image_count) > 1) {
+      tag.appendChild(element('span', 'chip', `${route.image_count} parti`));
+    }
+    if (route.has_order) {
+      tag.appendChild(element('span', 'chip', 'Ordine'));
     }
     info.appendChild(tag);
     info.appendChild(element('h1', 'explore-slide__title', name));

@@ -225,6 +225,39 @@ def test_author_holds_asks_which_part_to_edit(client, conn, sample_user, sample_
     assert "/static/part.jpg" in page
 
 
+def test_view_and_explore_show_parts_and_order_chips(
+    client, conn, sample_user, sample_route
+):
+    part_id = _add_part(conn, sample_route)
+    route = sql_routes.get_route(conn, sample_route)
+
+    view_html = client.get(f"/route_{sample_route}").get_data(as_text=True)
+    assert "2 parti" in view_html
+
+    main_hold = sql_holds.get_holds(conn, sample_route)[0]
+    part_hold = sql_holds.get_holds(conn, part_id)[0]
+    sql_holds.set_order_numbers(
+        conn,
+        [sample_route, part_id],
+        [
+            {"hold_id": main_hold["hold_id"], "order_numbers": [1]},
+            {"hold_id": part_hold["hold_id"], "order_numbers": [2]},
+        ],
+    )
+
+    view_html = client.get(f"/route_{sample_route}").get_data(as_text=True)
+    assert "route-hero__order" in view_html
+    assert ">Ordine<" in view_html
+
+    explore_html = client.get("/").get_data(as_text=True)
+    assert route["creation_date"] in explore_html
+    assert ">Blocco<" not in explore_html
+    assert "2 parti" in explore_html
+    assert ">Ordine<" in explore_html
+    assert '"image_count"' in explore_html
+    assert '"has_order"' in explore_html
+
+
 def test_create_user_page_explains_rules_and_links_terms(client):
     html = client.get("/create_user").get_data(as_text=True)
 
