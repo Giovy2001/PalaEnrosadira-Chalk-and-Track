@@ -154,6 +154,7 @@ def test_validate_holds_normalizes_numeric_strings():
             "size": 2.0,
             "progression_id": "zone",
             "constraint_id": "normal",
+            "order_numbers": [],
         }
     ]
 

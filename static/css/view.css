@@ -57,6 +57,7 @@ img#routeImage.is-archived {
 
 .route-hero__scrim .eyebrow {
   margin: 0;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 65%), 0 1px 3px rgb(0 0 0 / 70%);
 }
 
 .route-hero__scrim .page-title {
@@ -142,19 +143,26 @@ img#routeImage.is-archived {
 }
 
 .viewer-dialog__bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   padding: calc(env(safe-area-inset-top, 0px) + var(--space-3))
     var(--space-4) var(--space-3);
   background-color: var(--surface-container-lowest);
 }
 
+.viewer-dialog__bar > * {
+  min-width: 0;
+}
+
 .viewer-dialog__actions {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .viewer-dialog__button {
@@ -162,10 +170,43 @@ img#routeImage.is-archived {
 }
 
 .viewer-dialog__counter {
+  justify-self: center;
+  white-space: nowrap;
   font-family: var(--font-brand);
   font-size: var(--text-body-md);
   font-weight: 700;
   color: var(--on-surface-variant);
+}
+
+/* Barra del visore: sugli schermi stretti i comandi passano su due righe. */
+@media (max-width: 20rem) {
+  .viewer-dialog__bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "close counter"
+      "actions actions";
+  }
+
+  #viewerClose {
+    grid-area: close;
+    justify-self: start;
+  }
+
+  .viewer-dialog__counter {
+    grid-area: counter;
+    justify-self: end;
+  }
+
+  .viewer-dialog__actions {
+    grid-area: actions;
+    justify-content: space-between;
+  }
+
+  .viewer-dialog__actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: var(--space-2);
+  }
 }
 
 .viewer-dialog__stage {

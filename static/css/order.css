@@ -1,0 +1,84 @@
+/* Editor dell'ordine delle prese: sequenza unica per tutto il blocco. */
+
+.order-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.order-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.order-hero .eyebrow,
+.order-hero .page-title,
+.order-hero .section-subtitle {
+  margin: 0;
+}
+
+.order-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: 0;
+}
+
+.order-toolbar .field {
+  flex: 1 1 12rem;
+}
+
+.order-counter {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+.order-counter strong {
+  color: var(--on-surface);
+}
+
+.order-frame {
+  margin: 0;
+}
+
+.order-canvas {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-lowest);
+  touch-action: manipulation;
+}
+
+.order-canvas img#orderImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.order-canvas .hold {
+  cursor: pointer;
+}
+
+.order-canvas .hold:active {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.order-actions {
+  flex-wrap: nowrap;
+}
+
+.order-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.order-save {
+  margin-top: 0;
+}

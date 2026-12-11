@@ -63,7 +63,13 @@ def view_route(route_id: int) -> ResponseReturnValue:
         if "authorName" in request.form:
             return redirect(url_for("edit_name_description", route_id=route_id))
         if "authorHolds" in request.form:
+            if sql_routes.get_parts(conn, route_id):
+                return redirect(
+                    url_for("select_edit_part", route_id=route_id)
+                )
             return redirect(url_for("edit_holds", route_id=route_id))
+        if "authorOrder" in request.form:
+            return redirect(url_for("edit_order", route_id=route_id))
         if "authorArchive" in request.form:
             # Il pulsante inverte lo stato: permette anche di ripristinare una
             # via archiviata per errore senza perdere i suoi dati.
@@ -87,6 +93,9 @@ def view_route(route_id: int) -> ResponseReturnValue:
     is_author = bool(username and username == route["author"])
     holds = sql_holds.get_holds(conn, route_id)
     parts = _parts_with_holds(conn, route_id)
+    has_order = any(hold["order_numbers"] for hold in holds) or any(
+        hold["order_numbers"] for part in parts for hold in part["holds"]
+    )
     user_points = 0
     if username:
         user_data = sql_users.get_user(conn, username)
@@ -97,6 +106,7 @@ def view_route(route_id: int) -> ResponseReturnValue:
         holds=holds,
         route_parts=parts,
         image_count=1 + len(parts),
+        has_order=has_order,
         viewer_images=[
             {"image_url": route["image_url"], "holds": holds},
             *[

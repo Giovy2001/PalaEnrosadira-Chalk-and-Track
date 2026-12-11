@@ -34,9 +34,15 @@ body.explore-page .page {
   align-items: center;
   justify-content: center;
   background: var(--explore-backdrop);
+  cursor: pointer;
   transform: translateY(0);
   transition: transform 320ms var(--ease);
   will-change: transform;
+}
+
+.explore-slide:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -4px;
 }
 
 .explore-slide.is-below {
@@ -47,6 +53,8 @@ body.explore-page .page {
   transform: translateY(-100%);
 }
 
+/* La foto riempie sempre il feed: viene croppata, mai stirata, così non
+   restano bande vuote nella parte alta dello schermo. */
 .explore-slide__media {
   position: absolute;
   inset: 0;
@@ -55,25 +63,15 @@ body.explore-page .page {
   overflow: hidden;
 }
 
-/* La foto resta sempre intera e centrata, senza scroll e senza zoom. */
 .explore-slide__media img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   pointer-events: none;
   -webkit-user-drag: none;
   user-select: none;
-}
-
-/* Il bordo superiore della foto sfuma nello sfondo invece di tagliare netto. */
-.explore-slide__media::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 16%;
-  background: linear-gradient(to bottom, var(--explore-backdrop), transparent);
-  pointer-events: none;
 }
 
 .explore-slide__scrim {
@@ -90,12 +88,13 @@ body.explore-page .page {
 .explore-slide__info {
   position: absolute;
   left: max(var(--space-5), env(safe-area-inset-left, 0px));
+  right: max(var(--space-5), env(safe-area-inset-right, 0px));
   bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-width: min(30rem, calc(100% - 8rem));
+  max-width: 30rem;
   text-shadow: 0 2px 12px rgb(0 0 0 / 65%);
 }
 
@@ -110,11 +109,12 @@ body.explore-page .page {
   text-transform: uppercase;
 }
 
-.explore-slide__tag .grade-badge {
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--text-body-md);
-  letter-spacing: 0;
-  text-transform: none;
+.explore-slide__pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  text-shadow: none;
 }
 
 .explore-slide__title {
@@ -124,6 +124,11 @@ body.explore-page .page {
   overflow-wrap: anywhere;
 }
 
+.explore-slide__link {
+  color: inherit;
+  text-decoration: none;
+}
+
 .explore-slide__author {
   display: flex;
   align-items: center;
@@ -131,14 +136,6 @@ body.explore-page .page {
   margin: 0;
   color: var(--on-surface-variant);
   font-size: var(--text-body-md);
-}
-
-.explore-slide__open {
-  position: absolute;
-  right: max(var(--space-5), env(safe-area-inset-right, 0px));
-  bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
-  z-index: 3;
-  box-shadow: var(--shadow-warm);
 }
 
 .explore-hint {
@@ -193,8 +190,8 @@ body.explore-page .page {
 @media (max-width: 480px) {
   .explore-slide__info {
     left: var(--space-4);
+    right: var(--space-4);
     bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-    max-width: calc(100% - 7rem);
   }
 
   .explore-slide__title {
@@ -202,13 +199,6 @@ body.explore-page .page {
   }
 
   .explore-slide__author {
-    font-size: var(--text-label-md);
-  }
-
-  .explore-slide__open {
-    right: var(--space-4);
-    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-    padding-inline: var(--space-3);
     font-size: var(--text-label-md);
   }
 }

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Chalk &amp; Track - Ordine prese{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/return_button.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/holds.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/order.css') }}">
+{% endblock %}
+{% block scripts %}
+<script>
+  window.ORDER_IMAGES = {{ order_images | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/holds_handler.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/holds_order_editor.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page narrow-page order-page">
+  <header class="order-hero">
+    <p class="eyebrow">Ordine delle prese</p>
+    <h1 class="page-title">{{ route.route_name }}</h1>
+    <p class="section-subtitle">
+      Tocca le prese nell'ordine in cui vanno affrontate. Ogni tocco assegna il numero successivo.
+    </p>
+  </header>
+
+  {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
+  <p id="orderError" class="alert alert--error" role="alert" hidden></p>
+
+  <section class="panel order-toolbar" aria-label="Strumenti ordine">
+    <label class="field" for="orderPartSelect">
+      <span class="cell-title">Foto</span>
+      <select id="orderPartSelect">
+        {% for image in order_images %}
+        <option value="{{ loop.index0 }}">{{ image.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="order-counter" role="status">
+      <strong id="orderCount">0</strong> numeri assegnati
+    </p>
+  </section>
+
+  <div class="photo-frame order-frame">
+    <div id="orderCanvas" class="order-canvas is-order">
+      <img id="orderImage" src="{{ order_images[0].image_url }}" alt="Foto selezionata">
+    </div>
+  </div>
+
+  <div class="controls order-actions">
+    <button type="button" id="orderUndo" class="btn btn--secondary" disabled>
+      <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+      Annulla ultimo
+    </button>
+    <button type="button" id="orderReset" class="btn btn--danger" disabled>
+      <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+      Azzera ordine
+    </button>
+  </div>
+
+  <form method="POST" id="orderForm" class="section order-save">
+    {% if auth_token %}<input type="hidden" name="auth_token" value="{{ auth_token }}">{% endif %}
+    <button type="submit" id="orderSave" class="btn btn--primary btn--block">Salva ordine</button>
+    <input type="hidden" name="jsonOrder" id="jsonOrder">
+  </form>
+</div>
+
+<div class="back"><a class="default-button" href="{{ url_for('view_route', route_id=route.route_id) }}">Torna al blocco</a></div>
+{% endblock %}

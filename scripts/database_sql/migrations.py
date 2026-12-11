@@ -21,7 +21,7 @@ from scripts.database_sql import (
 )
 from scripts.database_sql.transaction import atomic
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 
 def _columns(conn: libsql.Connection, table: str) -> set[str]:
@@ -197,6 +197,15 @@ def _migration_8(conn: libsql.Connection) -> None:
     )
 
 
+def _migration_9(conn: libsql.Connection) -> None:
+    """Aggiunge i numeri d'ordine alle prese, salvati come array JSON."""
+
+    if "order_numbers" not in _columns(conn, "holds"):
+        conn.cursor().execute(
+            "ALTER TABLE holds ADD COLUMN order_numbers TEXT"
+        )
+
+
 MIGRATIONS = {
     1: _migration_1,
     2: _migration_2,
@@ -206,6 +215,7 @@ MIGRATIONS = {
     6: _migration_6,
     7: _migration_7,
     8: _migration_8,
+    9: _migration_9,
 }
 
 

@@ -33,6 +33,35 @@
   white-space: nowrap;
 }
 
+/* I numeri d'ordine compaiono solo nel visore e nell'editor dedicato. */
+.hold-order {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  z-index: 2;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  min-height: 1.35rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-brand);
+  font-size: var(--text-label-md);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+  transform: translateX(-50%);
+}
+
+.is-order .hold-order {
+  display: inline-flex;
+}
+
 /* Lente fissa: la foto e l'anello restano leggibili sopra il dito. */
 .hold-magnifier {
   position: absolute;

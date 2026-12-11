@@ -1,0 +1,76 @@
+/* Creazione profilo: gerarchia chiara, un solo form e note sempre visibili. */
+
+.create-user-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.create-user-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.create-user-hero .eyebrow,
+.create-user-hero .page-title,
+.create-user-hero .section-subtitle {
+  margin: 0;
+}
+
+.create-user-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.create-user-card .alert {
+  margin: 0;
+}
+
+.create-user-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.create-user-form__submit {
+  width: 100%;
+}
+
+.create-user-notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-container-high);
+}
+
+.create-user-notice__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.create-user-notice__item i {
+  margin-top: 0.15rem;
+  color: var(--primary);
+  font-size: var(--text-body-lg);
+}
+
+.create-user-notice__item p {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+.create-user-notice__item strong {
+  color: var(--on-surface);
+}
+
+.create-user-terms {
+  margin-top: var(--space-1);
+}

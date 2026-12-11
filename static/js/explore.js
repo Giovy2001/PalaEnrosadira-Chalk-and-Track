@@ -26,6 +26,8 @@
   let position = 0;
   let busy = false;
   let touchStartY = null;
+  let touchMoved = false;
+  let lastTouchAt = 0;
   let wheelDelta = 0;
   let lastWheelAt = 0;
 
@@ -45,6 +47,12 @@
     const name = route.route_name || 'Via senza nome';
     const slide = element('article', 'explore-slide');
     slide.dataset.routeId = String(route.route_id);
+    slide.tabIndex = 0;
+    slide.setAttribute('role', 'link');
+    slide.setAttribute(
+      'aria-label',
+      `Apri la visualizzazione completa della via ${name}`
+    );
 
     const media = element('div', 'explore-slide__media');
     const image = element('img');
@@ -61,15 +69,29 @@
 
     const info = element('div', 'explore-slide__info');
     const tag = element('div', 'explore-slide__tag');
-    const fire = element('i', 'fa-solid fa-fire');
-    fire.setAttribute('aria-hidden', 'true');
-    tag.appendChild(fire);
-    tag.appendChild(element('span', null, 'Blocco'));
-    if (route.route_grade) {
-      tag.appendChild(element('span', 'grade-badge', route.route_grade));
-    }
+    const calendar = element('i', 'fa-solid fa-calendar-day');
+    calendar.setAttribute('aria-hidden', 'true');
+    tag.appendChild(calendar);
+    tag.appendChild(element('span', null, route.creation_date || ''));
     info.appendChild(tag);
-    info.appendChild(element('h1', 'explore-slide__title', name));
+
+    const pills = element('div', 'explore-slide__pills');
+    if (route.route_grade) {
+      pills.appendChild(element('span', 'chip', route.route_grade));
+    }
+    if (Number(route.image_count) > 1) {
+      pills.appendChild(element('span', 'chip', `${route.image_count} parti`));
+    }
+    if (route.has_order) {
+      pills.appendChild(element('span', 'chip', 'Ordine'));
+    }
+    if (pills.childElementCount > 0) info.appendChild(pills);
+
+    const title = element('h1', 'explore-slide__title');
+    const titleLink = element('a', 'explore-slide__link', name);
+    titleLink.href = `${routeUrlPrefix}${route.route_id}`;
+    title.appendChild(titleLink);
+    info.appendChild(title);
 
     const author = element('p', 'explore-slide__author');
     const user = element('i', 'fa-solid fa-user');
@@ -78,15 +100,6 @@
     author.appendChild(document.createTextNode(` Tracciato da ${route.author || 'sconosciuto'}`));
     info.appendChild(author);
     slide.appendChild(info);
-
-    const open = element('a', 'explore-slide__open btn btn--primary');
-    open.href = `${routeUrlPrefix}${route.route_id}`;
-    open.setAttribute('aria-label', `Apri la visualizzazione completa della via ${name}`);
-    const expand = element('i', 'fa-solid fa-expand');
-    expand.setAttribute('aria-hidden', 'true');
-    open.appendChild(expand);
-    open.appendChild(element('span', null, 'Apri la via'));
-    slide.appendChild(open);
 
     return slide;
   }
@@ -194,9 +207,16 @@
     transitionTo(visited[position], 'previous');
   }
 
+  function openCurrent() {
+    const route = currentRoute();
+    if (!route) return;
+    window.location.href = `${routeUrlPrefix}${route.route_id}`;
+  }
+
   feed.addEventListener(
     'touchstart',
     (event) => {
+      touchMoved = false;
       touchStartY = event.touches.length === 1 ? event.touches[0].clientY : null;
     },
     { passive: true }
@@ -205,14 +225,18 @@
     'touchmove',
     (event) => {
       if (touchStartY === null) return;
-      // Blocca solo lo scorrimento del gesto: un tap sul pulsante resta valido.
-      if (Math.abs(touchStartY - event.touches[0].clientY) > 8) event.preventDefault();
+      // Blocca solo lo scorrimento del gesto: un tap resta valido.
+      if (Math.abs(touchStartY - event.touches[0].clientY) > 8) {
+        touchMoved = true;
+        event.preventDefault();
+      }
     },
     { passive: false }
   );
   feed.addEventListener(
     'touchend',
     (event) => {
+      lastTouchAt = Date.now();
       if (touchStartY === null) return;
       const endY = event.changedTouches.length ? event.changedTouches[0].clientY : touchStartY;
       const delta = touchStartY - endY;
@@ -230,6 +254,20 @@
     },
     { passive: true }
   );
+
+  // Un tap ovunque sul feed apre il blocco; gli swipe non devono aprirlo.
+  feed.addEventListener('click', (event) => {
+    if (busy) return;
+    if (event.target.closest('a, button')) return;
+    if (touchMoved && Date.now() - lastTouchAt < 500) return;
+    openCurrent();
+  });
+
+  feed.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.target !== activeSlide || busy) return;
+    event.preventDefault();
+    openCurrent();
+  });
 
   feed.addEventListener(
     'wheel',

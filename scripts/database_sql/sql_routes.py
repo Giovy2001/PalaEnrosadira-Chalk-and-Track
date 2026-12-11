@@ -223,6 +223,23 @@ def get_parts(conn: libsql.Connection, route_id: int) -> list[dict]:
     return [format_table(row) for row in rows]
 
 
+def get_parts_counts(
+    conn: libsql.Connection, route_ids: list[int]
+) -> dict[int, int]:
+    """Conta le foto aggiuntive di ogni blocco richiesto."""
+
+    ids = [int(route_id) for route_id in route_ids]
+    if not ids:
+        return {}
+    placeholders = ", ".join("?" for _ in ids)
+    rows = conn.cursor().execute(
+        "SELECT parent_route_id, COUNT(*) FROM routes "
+        f"WHERE parent_route_id IN ({placeholders}) GROUP BY parent_route_id",
+        ids,
+    ).fetchall()
+    return {int(row[0]): int(row[1]) for row in rows}
+
+
 ### SETS
 
 

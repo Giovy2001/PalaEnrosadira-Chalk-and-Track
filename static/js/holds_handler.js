@@ -7,7 +7,7 @@
   const LABEL_GAP = 4;
   const CONSTRAINT_LABELS = {
     foot: 'P', only_foot: 'SP', only_hand: 'SM',
-    only_volume: 'SV', no_volume: 'NV', normal: ''
+    only_volume: 'SV', no_volume: 'NV', right: 'DX', left: 'SX', normal: ''
   };
 
   const observedContainers = new WeakSet();
@@ -19,6 +19,22 @@
 
   function holdConstraintLabel(id) {
     return CONSTRAINT_LABELS[id] ?? '';
+  }
+
+  function orderNumbers(data) {
+    if (!data || !Array.isArray(data.order_numbers)) return [];
+    return data.order_numbers
+      .map((value) => Number(value))
+      .filter((value) => Number.isInteger(value) && value > 0);
+  }
+
+  function updateHoldOrder(hold, data) {
+    if (!hold || !data) return;
+    const badge = hold.querySelector('.hold-order');
+    if (!badge) return;
+    const numbers = orderNumbers(data);
+    badge.textContent = numbers.join('·');
+    badge.hidden = numbers.length === 0;
   }
 
   function refreshHoldConstraints(container) {
@@ -53,8 +69,14 @@
     constraint.classList.add('constraint');
     hold.appendChild(constraint);
 
+    const order = document.createElement('span');
+    order.classList.add('hold-order');
+    order.setAttribute('aria-hidden', 'true');
+    hold.appendChild(order);
+
     updateHoldStyle(hold, data);
     updateConstraintStyle(hold, data);
+    updateHoldOrder(hold, data);
     observeContainer(target);
     return hold;
   }
@@ -126,6 +148,7 @@
   window.renderHolds = renderHolds;
   window.updateHoldStyle = updateHoldStyle;
   window.updateConstraintStyle = updateConstraintStyle;
+  window.updateHoldOrder = updateHoldOrder;
   window.refreshHoldConstraints = refreshHoldConstraints;
   window.holdDiameter = holdDiameter;
   window.holdConstraintLabel = holdConstraintLabel;
