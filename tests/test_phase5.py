@@ -73,7 +73,6 @@ def test_explore_is_fullscreen_only(client, sample_route):
     assert "Apri la via" not in html
     assert "explore-slide__open" not in html
     assert 'role="link"' in html
-    assert "explore-slide__backdrop" in html
     assert "explore-slide__pills" in html
     assert '<span class="chip">6A</span>' in html
 
@@ -89,12 +88,9 @@ def test_explore_feed_is_centered_and_zoom_free(client, sample_route):
     css = (Path(__file__).resolve().parents[1] / "static/css/home/explore.css").read_text(
         encoding="utf-8"
     )
-    assert "object-fit: contain" in css
+    assert "object-fit: cover" in css
     assert "touch-action: none" in css
     assert "--explore-backdrop" in css
-    assert ".explore-slide__media::after" in css
-    assert ".explore-slide__backdrop" in css
-    assert "filter: blur(" in css
 
 
 # --- Archivio ---------------------------------------------------------------

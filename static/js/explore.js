@@ -54,14 +54,6 @@
       `Apri la visualizzazione completa della via ${name}`
     );
 
-    const backdrop = element('img', 'explore-slide__backdrop');
-    backdrop.src = route.image_url || '';
-    backdrop.alt = '';
-    backdrop.setAttribute('aria-hidden', 'true');
-    backdrop.draggable = false;
-    backdrop.decoding = 'async';
-    slide.appendChild(backdrop);
-
     const media = element('div', 'explore-slide__media');
     const image = element('img');
     image.src = route.image_url || '';

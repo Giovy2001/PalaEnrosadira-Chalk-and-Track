@@ -53,21 +53,8 @@ body.explore-page .page {
   transform: translateY(-100%);
 }
 
-/* La stessa foto, molto sfocata, riempie lo sfondo dietro la foto intera. */
-.explore-slide__backdrop {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(28px) brightness(0.62) saturate(1.12);
-  transform: scale(1.12);
-  pointer-events: none;
-  -webkit-user-drag: none;
-  user-select: none;
-}
-
+/* La foto riempie sempre il feed: viene croppata, mai stirata, così non
+   restano bande vuote nella parte alta dello schermo. */
 .explore-slide__media {
   position: absolute;
   inset: 0;
@@ -76,24 +63,15 @@ body.explore-page .page {
   overflow: hidden;
 }
 
-/* La foto resta sempre intera e centrata, senza scroll e senza zoom. */
 .explore-slide__media img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   pointer-events: none;
   -webkit-user-drag: none;
   user-select: none;
-}
-
-/* Vignettatura alta: la foto non taglia più nettamente contro lo sfondo. */
-.explore-slide__media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, rgb(0 0 0 / 38%), transparent 18%);
-  pointer-events: none;
 }
 
 .explore-slide__scrim {
