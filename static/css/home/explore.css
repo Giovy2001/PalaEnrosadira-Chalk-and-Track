@@ -34,9 +34,15 @@ body.explore-page .page {
   align-items: center;
   justify-content: center;
   background: var(--explore-backdrop);
+  cursor: pointer;
   transform: translateY(0);
   transition: transform 320ms var(--ease);
   will-change: transform;
+}
+
+.explore-slide:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -4px;
 }
 
 .explore-slide.is-below {
@@ -45,6 +51,21 @@ body.explore-page .page {
 
 .explore-slide.is-above {
   transform: translateY(-100%);
+}
+
+/* La stessa foto, molto sfocata, riempie lo sfondo dietro la foto intera. */
+.explore-slide__backdrop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.62) saturate(1.12);
+  transform: scale(1.12);
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .explore-slide__media {
@@ -66,13 +87,12 @@ body.explore-page .page {
   user-select: none;
 }
 
-/* Il bordo superiore della foto sfuma nello sfondo invece di tagliare netto. */
+/* Vignettatura alta: la foto non taglia più nettamente contro lo sfondo. */
 .explore-slide__media::after {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 16%;
-  background: linear-gradient(to bottom, var(--explore-backdrop), transparent);
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 38%), transparent 18%);
   pointer-events: none;
 }
 
@@ -90,19 +110,19 @@ body.explore-page .page {
 .explore-slide__info {
   position: absolute;
   left: max(var(--space-5), env(safe-area-inset-left, 0px));
+  right: max(var(--space-5), env(safe-area-inset-right, 0px));
   bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-width: min(30rem, calc(100% - 8rem));
+  max-width: 30rem;
   text-shadow: 0 2px 12px rgb(0 0 0 / 65%);
 }
 
 .explore-slide__tag {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--space-2);
   color: var(--tertiary);
   font-size: var(--text-label-md);
@@ -111,16 +131,12 @@ body.explore-page .page {
   text-transform: uppercase;
 }
 
-.explore-slide__tag .chip {
-  color: var(--on-primary-container);
+.explore-slide__pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   text-shadow: none;
-}
-
-.explore-slide__tag .grade-badge {
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--text-body-md);
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .explore-slide__title {
@@ -130,6 +146,11 @@ body.explore-page .page {
   overflow-wrap: anywhere;
 }
 
+.explore-slide__link {
+  color: inherit;
+  text-decoration: none;
+}
+
 .explore-slide__author {
   display: flex;
   align-items: center;
@@ -137,14 +158,6 @@ body.explore-page .page {
   margin: 0;
   color: var(--on-surface-variant);
   font-size: var(--text-body-md);
-}
-
-.explore-slide__open {
-  position: absolute;
-  right: max(var(--space-5), env(safe-area-inset-right, 0px));
-  bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
-  z-index: 3;
-  box-shadow: var(--shadow-warm);
 }
 
 .explore-hint {
@@ -199,8 +212,8 @@ body.explore-page .page {
 @media (max-width: 480px) {
   .explore-slide__info {
     left: var(--space-4);
+    right: var(--space-4);
     bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-    max-width: calc(100% - 7rem);
   }
 
   .explore-slide__title {
@@ -208,13 +221,6 @@ body.explore-page .page {
   }
 
   .explore-slide__author {
-    font-size: var(--text-label-md);
-  }
-
-  .explore-slide__open {
-    right: var(--space-4);
-    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-    padding-inline: var(--space-3);
     font-size: var(--text-label-md);
   }
 }

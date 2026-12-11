@@ -70,6 +70,12 @@ def test_explore_is_fullscreen_only(client, sample_route):
     assert "window.EXPLORE_ROUTES" in html
     assert "Schermo intero" not in html
     assert "Vista griglia" not in html
+    assert "Apri la via" not in html
+    assert "explore-slide__open" not in html
+    assert 'role="link"' in html
+    assert "explore-slide__backdrop" in html
+    assert "explore-slide__pills" in html
+    assert '<span class="chip">6A</span>' in html
 
     # La vecchia query string non cambia più modalità di visualizzazione.
     assert client.get("/?fullscreen=1").get_data(as_text=True) == html
@@ -87,6 +93,8 @@ def test_explore_feed_is_centered_and_zoom_free(client, sample_route):
     assert "touch-action: none" in css
     assert "--explore-backdrop" in css
     assert ".explore-slide__media::after" in css
+    assert ".explore-slide__backdrop" in css
+    assert "filter: blur(" in css
 
 
 # --- Archivio ---------------------------------------------------------------

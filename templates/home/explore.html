@@ -18,7 +18,8 @@
 </main>
 {% else %}
 <main class="explore-feed" id="exploreFeed" aria-label="Feed dei blocchi">
-  <article class="explore-slide" data-route-id="{{ routes[0].route_id }}">
+  <article class="explore-slide" data-route-id="{{ routes[0].route_id }}" role="link" tabindex="0" aria-label="Apri la visualizzazione completa della via {{ routes[0].route_name }}">
+    <img class="explore-slide__backdrop" src="{{ routes[0].image_url }}" alt="" aria-hidden="true" draggable="false">
     <div class="explore-slide__media">
       <img src="{{ routes[0].image_url }}" alt="Foto della via {{ routes[0].route_name }}" draggable="false">
     </div>
@@ -27,22 +28,22 @@
       <div class="explore-slide__tag">
         <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
         <span>{{ routes[0].creation_date }}</span>
-        {% if routes[0].route_grade %}<span class="grade-badge">{{ routes[0].route_grade }}</span>{% endif %}
+      </div>
+      {% if routes[0].route_grade or routes[0].image_count > 1 or routes[0].has_order %}
+      <div class="explore-slide__pills">
+        {% if routes[0].route_grade %}<span class="chip">{{ routes[0].route_grade }}</span>{% endif %}
         {% if routes[0].image_count > 1 %}<span class="chip">{{ routes[0].image_count }} parti</span>{% endif %}
         {% if routes[0].has_order %}<span class="chip">Ordine</span>{% endif %}
       </div>
-      <h1 class="explore-slide__title">{{ routes[0].route_name }}</h1>
+      {% endif %}
+      <h1 class="explore-slide__title">
+        <a class="explore-slide__link" href="{{ url_for('view_route', route_id=routes[0].route_id) }}">{{ routes[0].route_name }}</a>
+      </h1>
       <p class="explore-slide__author">
         <i class="fa-solid fa-user" aria-hidden="true"></i>
         Tracciato da {{ routes[0].author }}
       </p>
     </div>
-    <a class="explore-slide__open btn btn--primary"
-       href="{{ url_for('view_route', route_id=routes[0].route_id) }}"
-       aria-label="Apri la visualizzazione completa della via {{ routes[0].route_name }}">
-      <i class="fa-solid fa-expand" aria-hidden="true"></i>
-      <span>Apri la via</span>
-    </a>
   </article>
 
   <p class="explore-hint" id="exploreHint" aria-hidden="true">
