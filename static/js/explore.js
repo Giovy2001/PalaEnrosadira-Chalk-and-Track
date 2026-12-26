@@ -28,6 +28,7 @@
   let touchStartY = null;
   let touchMoved = false;
   let lastTouchAt = 0;
+  let descriptionScroll = null;
   let wheelDelta = 0;
   let lastWheelAt = 0;
 
@@ -41,6 +42,32 @@
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = String(text);
     return node;
+  }
+
+  function syncDescription(slide) {
+    if (!slide) return;
+    const description = slide.querySelector('.explore-slide__description');
+    const toggle = slide.querySelector('.explore-slide__toggle');
+    if (!description || !toggle) return;
+    const expanded = description.classList.contains('is-expanded');
+    toggle.textContent = expanded ? 'mostra meno' : 'altro';
+    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    if (expanded) {
+      toggle.hidden = false;
+      return;
+    }
+    const truncated = description.scrollHeight > description.clientHeight + 1;
+    toggle.hidden = !truncated;
+  }
+
+  function setDescriptionExpanded(slide, expanded) {
+    if (!slide) return;
+    const description = slide.querySelector('.explore-slide__description');
+    const toggle = slide.querySelector('.explore-slide__toggle');
+    if (!description || !toggle) return;
+    description.classList.toggle('is-expanded', expanded);
+    description.scrollTop = 0;
+    syncDescription(slide);
   }
 
   function buildSlide(route) {
@@ -107,6 +134,22 @@
     author.appendChild(user);
     author.appendChild(document.createTextNode(` Tracciato da ${route.author || 'sconosciuto'}`));
     info.appendChild(author);
+
+    const descriptionText = typeof route.route_description === 'string'
+      ? route.route_description.trim()
+      : '';
+    if (descriptionText) {
+      const caption = element('div', 'explore-slide__caption');
+      const description = element('p', 'explore-slide__description', descriptionText);
+      description.id = `exploreDescription-${route.route_id}`;
+      const toggle = element('button', 'explore-slide__toggle', 'altro');
+      toggle.type = 'button';
+      toggle.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-controls', description.id);
+      caption.append(description, toggle);
+      info.appendChild(caption);
+    }
     slide.appendChild(info);
 
     return slide;
@@ -161,6 +204,7 @@
     const incoming = buildSlide(route);
     incoming.classList.add(direction === 'next' ? 'is-below' : 'is-above');
     feed.appendChild(incoming);
+    syncDescription(incoming);
     // Forza il paint della posizione iniziale prima di animare.
     void incoming.offsetHeight;
 
@@ -225,6 +269,20 @@
     'touchstart',
     (event) => {
       touchMoved = false;
+      const expandedDescription = event.target.closest(
+        '.explore-slide__description.is-expanded'
+      );
+      if (expandedDescription) {
+        descriptionScroll = {
+          element: expandedDescription,
+          startY: event.touches.length === 1 ? event.touches[0].clientY : null,
+          startTop: expandedDescription.scrollTop,
+          moved: false,
+        };
+        touchStartY = null;
+        return;
+      }
+      descriptionScroll = null;
       touchStartY = event.touches.length === 1 ? event.touches[0].clientY : null;
     },
     { passive: true }
@@ -232,6 +290,18 @@
   feed.addEventListener(
     'touchmove',
     (event) => {
+      // Il testo espanso si scorre al suo interno senza cambiare blocco.
+      if (descriptionScroll) {
+        if (descriptionScroll.startY === null || event.touches.length !== 1) return;
+        const delta = descriptionScroll.startY - event.touches[0].clientY;
+        if (Math.abs(delta) > 5) {
+          descriptionScroll.moved = true;
+          descriptionScroll.element.scrollTop = descriptionScroll.startTop + delta;
+          touchMoved = true;
+          event.preventDefault();
+        }
+        return;
+      }
       if (touchStartY === null) return;
       // Blocca solo lo scorrimento del gesto: un tap resta valido.
       if (Math.abs(touchStartY - event.touches[0].clientY) > 8) {
@@ -245,6 +315,12 @@
     'touchend',
     (event) => {
       lastTouchAt = Date.now();
+      if (descriptionScroll) {
+        if (descriptionScroll.moved) touchMoved = true;
+        descriptionScroll = null;
+        touchStartY = null;
+        return;
+      }
       if (touchStartY === null) return;
       const endY = event.changedTouches.length ? event.changedTouches[0].clientY : touchStartY;
       const delta = touchStartY - endY;
@@ -259,12 +335,34 @@
     'touchcancel',
     () => {
       touchStartY = null;
+      descriptionScroll = null;
     },
     { passive: true }
   );
 
   // Un tap ovunque sul feed apre il blocco; gli swipe non devono aprirlo.
   feed.addEventListener('click', (event) => {
+    const toggle = event.target.closest('.explore-slide__toggle');
+    if (toggle) {
+      const slide = toggle.closest('.explore-slide');
+      const description = slide
+        ? slide.querySelector('.explore-slide__description')
+        : null;
+      setDescriptionExpanded(
+        slide,
+        !(description && description.classList.contains('is-expanded'))
+      );
+      return;
+    }
+    const caption = event.target.closest('.explore-slide__caption');
+    if (caption) {
+      const slide = caption.closest('.explore-slide');
+      const toggleButton = caption.querySelector('.explore-slide__toggle');
+      if (slide && toggleButton && !toggleButton.hidden) {
+        setDescriptionExpanded(slide, true);
+      }
+      return;
+    }
     if (busy) return;
     if (event.target.closest('a, button')) return;
     if (touchMoved && Date.now() - lastTouchAt < 500) return;
@@ -280,6 +378,8 @@
   feed.addEventListener(
     'wheel',
     (event) => {
+      // Il testo espanso scorre con la rotellina senza navigare il feed.
+      if (event.target.closest('.explore-slide__description.is-expanded')) return;
       event.preventDefault();
       if (event.ctrlKey || event.metaKey) return;
       if (busy) return;
@@ -302,6 +402,47 @@
   );
 
   document.addEventListener('keydown', (event) => {
+    const interactive = event.target.closest
+      ? event.target.closest('button, a, input, textarea, select')
+      : null;
+    if (interactive && (event.key === ' ' || event.key === 'Enter')) return;
+
+    const expandedDescription =
+      (event.target.closest &&
+        event.target.closest('.explore-slide__description.is-expanded')) ||
+      activeSlide.querySelector('.explore-slide__description.is-expanded');
+    if (expandedDescription) {
+      const page = expandedDescription.clientHeight * 0.85;
+      if (event.key === 'Escape') {
+        const slide = expandedDescription.closest('.explore-slide');
+        const toggle = slide ? slide.querySelector('.explore-slide__toggle') : null;
+        setDescriptionExpanded(slide, false);
+        if (toggle) toggle.focus();
+        event.preventDefault();
+        return;
+      }
+      if (event.key === 'ArrowDown') {
+        expandedDescription.scrollTop += 40;
+        event.preventDefault();
+        return;
+      }
+      if (event.key === 'ArrowUp') {
+        expandedDescription.scrollTop -= 40;
+        event.preventDefault();
+        return;
+      }
+      if (event.key === 'PageDown' || event.key === ' ') {
+        expandedDescription.scrollTop += page;
+        event.preventDefault();
+        return;
+      }
+      if (event.key === 'PageUp') {
+        expandedDescription.scrollTop -= page;
+        event.preventDefault();
+        return;
+      }
+    }
+
     if (event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') {
       event.preventDefault();
       goNext();
@@ -316,6 +457,12 @@
     document.addEventListener(type, (event) => event.preventDefault(), { passive: false });
   });
   feed.addEventListener('dblclick', (event) => event.preventDefault());
+
+  syncDescription(activeSlide);
+  window.addEventListener('resize', () => syncDescription(activeSlide));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncDescription(activeSlide));
+  }
 
   preloadNext();
 })();

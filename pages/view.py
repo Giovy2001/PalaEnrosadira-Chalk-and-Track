@@ -133,6 +133,7 @@ def view_route(route_id: int) -> ResponseReturnValue:
         can_manage=is_author or auth.is_admin(username),
         can_add_beta=bool(
             username
+            and not route["archived"]
             and (
                 auth.is_admin(username)
                 or user_points >= MIN_POINTS_TO_ADD_BETA

@@ -19,6 +19,7 @@
 {% else %}
 <main class="explore-feed" id="exploreFeed" aria-label="Feed dei blocchi">
   <article class="explore-slide" data-route-id="{{ routes[0].route_id }}" role="link" tabindex="0" aria-label="Apri la visualizzazione completa della via {{ routes[0].route_name }}">
+    {% set description = (routes[0].route_description or '') | trim %}
     <div class="explore-slide__media">
       <img src="{{ routes[0].image_url }}" alt="Foto della via {{ routes[0].route_name }}" draggable="false">
     </div>
@@ -45,6 +46,12 @@
         <i class="fa-solid fa-user" aria-hidden="true"></i>
         Tracciato da {{ routes[0].author }}
       </p>
+      {% if description %}
+      <div class="explore-slide__caption">
+        <p class="explore-slide__description" id="exploreDescription-{{ routes[0].route_id }}">{{ description }}</p>
+        <button type="button" class="explore-slide__toggle" aria-expanded="false" aria-controls="exploreDescription-{{ routes[0].route_id }}" hidden>altro</button>
+      </div>
+      {% endif %}
     </div>
   </article>
 

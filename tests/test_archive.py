@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import settings
-from scripts.database_sql import sql_routes, sql_users
+from route_constants import MIN_POINTS_TO_ADD_BETA
+from scripts.database_sql import sql_betas, sql_routes, sql_users
 from utils import auth
 
 
@@ -88,3 +89,30 @@ def test_completing_an_archived_route_is_rejected(client, conn, sample_user, sam
         f"/route_{sample_route}", data={"completeRoute": "1", "auth_token": token}
     )
     assert response.status_code == 400
+
+
+def test_adding_beta_to_archived_route_is_rejected_for_everyone(
+    client, conn, sample_user, sample_route, monkeypatch
+):
+    sql_users.add_user(conn, {"user_name": "Admin", "user_color": 0})
+    monkeypatch.setattr(settings, "ADMIN_USERS", ("Admin",))
+    sql_users.edit_user(conn, sample_user, {"points": MIN_POINTS_TO_ADD_BETA})
+    sql_users.edit_user(conn, "Admin", {"points": 99999})
+    sql_routes.edit_route(conn, sample_route, {"archived": 1})
+    payload = {"route_id": sample_route, "title": "Beta", "body": "Testo"}
+
+    for username in (sample_user, "Admin"):
+        token = _login(client, username)
+        headers = {"X-Auth-Token": token}
+        response = client.post("/backend_add_beta", json=payload, headers=headers)
+        assert response.status_code == 400
+        assert "archiviato" in response.get_json()["message"]
+        html = client.get(
+            f"/route_{sample_route}", headers=headers
+        ).get_data(as_text=True)
+        assert 'id="betaForm"' not in html
+        assert "non è possibile aggiungere nuove beta" in html
+
+    assert sql_betas.get_betas(conn, sample_route) == []
+    assert sql_users.get_user(conn, sample_user)["points"] == MIN_POINTS_TO_ADD_BETA
+    assert sql_users.get_user(conn, "Admin")["points"] == 99999
