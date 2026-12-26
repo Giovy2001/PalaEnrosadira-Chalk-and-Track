@@ -246,6 +246,16 @@ def add_beta() -> ResponseReturnValue:
         return jsonify({"success": False, "message": "Blocco non trovato"}), 404
     if route.get("parent_route_id") is not None:
         return jsonify({"success": False, "message": "Blocco non valido"}), 400
+    if route.get("archived"):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "Non è possibile aggiungere beta a un blocco archiviato",
+                }
+            ),
+            400,
+        )
     user = sql_users.get_user(conn, username)
     if not auth.is_admin(username) and int(user.get("points") or 0) < MIN_POINTS_TO_ADD_BETA:
         return (

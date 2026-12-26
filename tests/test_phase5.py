@@ -42,6 +42,40 @@ def _add_route(conn, author: str, name: str, grade: str = "6A") -> int:
 # --- Esplora ----------------------------------------------------------------
 
 
+def test_explore_shows_description_and_toggle_markup(client, sample_user, sample_route):
+    html = client.get("/").get_data(as_text=True)
+    assert "Descrizione" in html
+    assert 'class="explore-slide__description"' in html
+    assert 'class="explore-slide__toggle"' in html
+    assert 'aria-expanded="false"' in html
+
+    explore_js = (
+        Path(__file__).resolve().parents[1] / "static/js/explore.js"
+    ).read_text(encoding="utf-8")
+    assert "route_description" in explore_js
+    assert "explore-slide__description" in explore_js
+    assert "mostra meno" in explore_js
+
+
+def test_explore_omits_description_block_when_missing(client, sample_user):
+    conn = global_values.get_connection()
+    sql_routes.add_route(
+        conn,
+        {
+            "route_name": "Senza descrizione",
+            "author": sample_user,
+            "route_grade": "6A",
+            "route_description": "",
+            "image_url": "/static/test.jpg",
+        },
+        [],
+    )
+    html = client.get("/").get_data(as_text=True)
+    assert "Senza descrizione" in html
+    assert html.count('class="explore-slide__description"') == 0
+    assert 'class="explore-slide__caption"' not in html
+
+
 def test_explore_keeps_completed_routes_with_check(client, sample_user, sample_route):
     conn = global_values.get_connection()
     sql_users.edit_completed_routes(conn, sample_user, [sample_route])

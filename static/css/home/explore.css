@@ -138,6 +138,74 @@ body.explore-page .page {
   font-size: var(--text-body-md);
 }
 
+/* Didascalia in stile TikTok: due righe chiuse, poi "altro" apre il testo. */
+.explore-slide__caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.explore-slide__description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--on-surface);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.explore-slide__description.is-expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  max-height: min(32vh, 20rem);
+  max-height: min(32dvh, 20rem);
+  padding-right: var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline) transparent;
+}
+
+.explore-slide__toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-surface);
+  font-family: var(--font-brand);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.explore-slide__toggle:hover {
+  color: var(--primary);
+}
+
+.explore-slide__toggle:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
 .explore-hint {
   position: absolute;
   top: max(var(--space-4), env(safe-area-inset-top, 0px));

@@ -127,7 +127,11 @@
     </div>
 
     {% if current_user %}
-    {% if can_add_beta %}
+    {% if route.archived %}
+    <p class="beta-gate beta-gate--archived" role="status">
+      Questo blocco è archiviato: non è possibile aggiungere nuove beta.
+    </p>
+    {% elif can_add_beta %}
     <form id="betaForm" class="beta-form">
       <label class="field">
         <span class="cell-title">Titolo beta</span>
